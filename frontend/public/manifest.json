@@ -1,8 +1,8 @@
 {
-  "name": "AI Exam — Upload Jawaban",
-  "short_name": "Exam Upload",
+  "name": "Exam AI",
+  "short_name": "Exam AI",
   "description": "Form upload lembar jawaban ujian untuk mahasiswa",
-  "start_url": "/upload",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
