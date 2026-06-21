@@ -1,0 +1,104 @@
+# ============================================================
+# .gitignore — AI Exam Assessment System
+# ============================================================
+
+# Credential dan environment variable — JANGAN di-commit!
+.env
+.env.local
+.env.*.local
+*.env
+
+# Google Service Account key — SANGAT RAHASIA
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.json
+
+# ----------------------------------------------------------
+# Python / Backend
+# ----------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# Alembic — jangan ignore versi migrasi, tapi abaikan cache
+backend/alembic/__pycache__/
+
+# ----------------------------------------------------------
+# Node.js / Frontend
+# ----------------------------------------------------------
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm
+
+# ----------------------------------------------------------
+# Docker
+# ----------------------------------------------------------
+.dockerignore
+
+# ----------------------------------------------------------
+# IDE dan editor
+# ----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ----------------------------------------------------------
+# Log files
+# ----------------------------------------------------------
+*.log
+logs/
+celery*.pid
+
+# ----------------------------------------------------------
+# Testing
+# ----------------------------------------------------------
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ----------------------------------------------------------
+# Upload temporary files
+# ----------------------------------------------------------
+/tmp/
+/uploads/
+.oauth_token.json
+client_secret.json
+!.env.example

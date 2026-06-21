@@ -1,0 +1,141 @@
+# ============================================================
+# AI Exam Assessment System — Docker Compose
+# Seluruh service sistem dijalankan di sini
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Frontend: Next.js Dashboard Admin + PWA Form Upload
+  # ----------------------------------------------------------
+  nextjs-dashboard:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    mem_limit: 512m
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_API_URL=${API_URL}
+      - NODE_ENV=production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - fastapi-backend
+    networks:
+      - exam-network
+
+  # ----------------------------------------------------------
+  # Backend: FastAPI — REST API dan logika bisnis utama
+  # ----------------------------------------------------------
+  fastapi-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    mem_limit: 512m
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATALAB_API_KEY=${DATALAB_API_KEY}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+      - GOOGLE_SERVICE_ACCOUNT_JSON=${GOOGLE_SERVICE_ACCOUNT_JSON}
+      - GOOGLE_OAUTH_TOKEN_FILE=/app/.oauth_token.json
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - GOOGLE_DRIVE_FOLDER_ID=${GOOGLE_DRIVE_FOLDER_ID}
+      - EMAIL_DOMAIN=${EMAIL_DOMAIN}
+      - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
+      - PYTHONPATH=/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - exam-network
+
+  # ----------------------------------------------------------
+  # Redis: Message broker untuk Celery queue
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - exam-network
+
+  # ----------------------------------------------------------
+  # PostgreSQL: Database utama sistem
+  # ----------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    mem_limit: 512m
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - exam-network
+
+  # ----------------------------------------------------------
+  # Celery Worker: Batch processor asinkron
+  # Pipeline: OCR → Scoring → Email
+  # ----------------------------------------------------------
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    mem_limit: 1g
+    restart: unless-stopped
+    command: celery -A workers.celery_app worker --concurrency=4 --loglevel=info --queues=default
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATALAB_API_KEY=${DATALAB_API_KEY}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - GOOGLE_SERVICE_ACCOUNT_JSON=${GOOGLE_SERVICE_ACCOUNT_JSON}
+      - GOOGLE_OAUTH_TOKEN_FILE=/app/.oauth_token.json
+      - GOOGLE_DRIVE_FOLDER_ID=${GOOGLE_DRIVE_FOLDER_ID}
+      - EMAIL_DOMAIN=${EMAIL_DOMAIN}
+      - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
+      - PYTHONPATH=/app
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - exam-network
+
+# ----------------------------------------------------------
+# Volumes: Persistent storage untuk PostgreSQL
+# ----------------------------------------------------------
+volumes:
+  postgres_data:
+    driver: local
+
+# ----------------------------------------------------------
+# Network: Internal network untuk komunikasi antar service
+# ----------------------------------------------------------
+networks:
+  exam-network:
+    driver: bridge
