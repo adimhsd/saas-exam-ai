@@ -105,6 +105,8 @@ services:
     mem_limit: 1g
     restart: unless-stopped
     command: celery -A workers.celery_app worker --concurrency=4 --loglevel=info --queues=default
+    healthcheck:
+      disable: true
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - REDIS_URL=${REDIS_URL}
