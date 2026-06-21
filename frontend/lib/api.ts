@@ -1,7 +1,7 @@
 // lib/api.ts — Axios client untuk komunikasi ke FastAPI backend
 import axios from "axios";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:8000");
 
 export const api = axios.create({
   baseURL: API_URL,
