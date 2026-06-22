@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
-import { Bell, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import { authAPI } from "@/lib/api";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -27,17 +28,33 @@ export function DashboardLayout({
   const [countdown, setCountdown] = useState(autoRefreshSeconds || 0);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Cek auth
+  // Cek auth & fetch fresh data
   useEffect(() => {
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/");
       return;
     }
+    
+    // Load local storage values as fast fallback
     const name = localStorage.getItem("admin_name");
     if (name) setAdminName(name);
     const avatar = localStorage.getItem("admin_avatar");
     if (avatar) setAdminAvatar(avatar);
+
+    // Fetch fresh info from backend
+    authAPI.me()
+      .then((res) => {
+        const freshName = res.data.nama || "Admin";
+        const freshAvatar = res.data.foto_profil || "";
+        setAdminName(freshName);
+        setAdminAvatar(freshAvatar);
+        localStorage.setItem("admin_name", freshName);
+        localStorage.setItem("admin_avatar", freshAvatar);
+      })
+      .catch((err) => {
+        console.error("Gagal menyinkronkan data profil admin", err);
+      });
   }, [router]);
 
   // Auto-refresh countdown
@@ -100,20 +117,27 @@ export function DashboardLayout({
                 )}
               </button>
             )}
-            <div className="h-4 w-px bg-gray-200" />
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden border border-gray-200">
+            {onRefresh && <div className="h-4 w-px bg-gray-200" />}
+            
+            {/* Admin profile indicator */}
+            <div className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-full py-1 pl-1 pr-4 shadow-sm hover:bg-gray-100/80 transition-all cursor-pointer">
+              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden border border-gray-200 shadow-sm shrink-0">
                 {adminAvatar ? (
                   <img src={adminAvatar} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-white text-xs font-bold">
+                  <span className="text-white text-xs font-black">
                     {adminName.charAt(0).toUpperCase()}
                   </span>
                 )}
               </div>
-              <span className="text-sm font-medium text-gray-700">
-                {adminName}
-              </span>
+              <div className="flex flex-col text-left">
+                <span className="text-xs font-semibold text-gray-800 leading-tight">
+                  {adminName}
+                </span>
+                <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider leading-none mt-0.5">
+                  Admin
+                </span>
+              </div>
             </div>
           </div>
         </header>

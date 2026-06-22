@@ -16,6 +16,7 @@ from models.submission import Submission
 from models.hasil_penilaian import HasilPenilaian
 from models.email_log import EmailLog
 from models.ujian import Ujian
+from models.mahasiswa import Mahasiswa
 from schemas.hasil import (
     HasilPaginatedResponse,
     HasilListResponse,
@@ -43,17 +44,45 @@ def list_hasil(
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=100),
     ujian_id: Optional[int] = Query(default=None),
+    kelas: Optional[str] = Query(default=None),
+    prodi: Optional[str] = Query(default=None),
+    sort_by: Optional[str] = Query(default=None),
+    sort_order: Optional[str] = Query(default="asc"),
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin),
 ) -> HasilPaginatedResponse:
-    query = db.query(HasilPenilaian).join(HasilPenilaian.submission)
+    query = db.query(HasilPenilaian).join(HasilPenilaian.submission).join(Submission.mahasiswa).join(Submission.ujian)
 
     if ujian_id:
         query = query.filter(Submission.ujian_id == ujian_id)
+    if kelas:
+        query = query.filter(Mahasiswa.kelas == kelas)
+    if prodi:
+        query = query.filter(Mahasiswa.prodi == prodi)
+
+    # Sorting
+    if sort_by:
+        order_col = None
+        if sort_by == "nim":
+            order_col = Mahasiswa.nim
+        elif sort_by == "nama":
+            order_col = Mahasiswa.nama
+        elif sort_by == "ujian":
+            order_col = Ujian.nama
+        elif sort_by == "total_skor" or sort_by == "predikat":
+            order_col = HasilPenilaian.total_skor
+
+        if order_col is not None:
+            if sort_order == "desc":
+                query = query.order_by(order_col.desc())
+            else:
+                query = query.order_by(order_col.asc())
+    else:
+        query = query.order_by(HasilPenilaian.created_at.desc())
 
     total = query.count()
     offset = (page - 1) * size
-    hasil_list = query.order_by(HasilPenilaian.created_at.desc()).offset(offset).limit(size).all()
+    hasil_list = query.offset(offset).limit(size).all()
 
     items = []
     for h in hasil_list:
@@ -173,6 +202,7 @@ def get_hasil_detail(
         is_override=h.is_override,
         email_status=email_status,
         confirmed_at=h.confirmed_at,
+        ocr_confidence=float(sub.ocr_confidence) if sub.ocr_confidence is not None else None,
     )
 
 

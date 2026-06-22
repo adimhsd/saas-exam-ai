@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { hasilAPI, submissionAPI } from "@/lib/api";
-import { getNilaiPredikat } from "@/lib/utils";
+import { getNilaiPredikat, getConfidenceColor } from "@/lib/utils";
 import { ArrowLeft, ExternalLink, Mail, Edit2, Check, X } from "lucide-react";
 
 export default function HasilDetailPage() {
@@ -113,15 +113,27 @@ export default function HasilDetailPage() {
             <p className="text-gray-500 text-sm">NIM: {data.nim as string}</p>
             <p className="text-gray-500 text-sm mt-1">{data.nama_mk as string}</p>
             <p className="text-gray-700 text-sm font-medium">{data.nama_ujian as string}</p>
+            
+            {data.ocr_confidence !== undefined && data.ocr_confidence !== null && (
+              <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                <span className="text-xs text-gray-500 font-medium">Confidence OCR</span>
+                <span className={`text-sm font-bold font-mono ${getConfidenceColor(Number(data.ocr_confidence))}`}>
+                  {(Number(data.ocr_confidence) * 100).toFixed(1)}%
+                </span>
+              </div>
+            )}
+
             {!!data.file_url && (
-              <a
-                href={data.file_url as string}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 mt-3 text-sm text-blue-600 hover:underline"
-              >
-                <ExternalLink size={13} /> Lihat PDF
-              </a>
+              <div className="mt-3">
+                <a
+                  href={data.file_url as string}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline"
+                >
+                  <ExternalLink size={13} /> Lihat PDF
+                </a>
+              </div>
             )}
           </div>
 

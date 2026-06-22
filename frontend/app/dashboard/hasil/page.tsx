@@ -3,14 +3,20 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { hasilAPI, ujianAPI } from "@/lib/api";
+import { hasilAPI, ujianAPI, mahasiswaAPI } from "@/lib/api";
 import { getNilaiPredikat, downloadBlob } from "@/lib/utils";
-import { Download, Eye, Mail } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 
 export default function HasilPage() {
   const [hasil, setHasil] = useState<Record<string, unknown>[]>([]);
   const [ujianList, setUjianList] = useState<Record<string, unknown>[]>([]);
   const [selectedUjian, setSelectedUjian] = useState("");
+  const [kelasFilter, setKelasFilter] = useState("");
+  const [prodiFilter, setProdiFilter] = useState("");
+  const [existingKelas, setExistingKelas] = useState<string[]>([]);
+  const [existingProdi, setExistingProdi] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [page, setPage] = useState(1);
@@ -22,6 +28,12 @@ export default function HasilPage() {
     try {
       const params: Record<string, string | number> = { page, size };
       if (selectedUjian) params.ujian_id = selectedUjian;
+      if (kelasFilter) params.kelas = kelasFilter;
+      if (prodiFilter) params.prodi = prodiFilter;
+      if (sortBy) {
+        params.sort_by = sortBy;
+        params.sort_order = sortOrder;
+      }
       const [hasilRes, ujianRes] = await Promise.allSettled([
         hasilAPI.list(params),
         ujianAPI.list(),
@@ -34,9 +46,37 @@ export default function HasilPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, size, selectedUjian]);
+  }, [page, size, selectedUjian, kelasFilter, prodiFilter, sortBy, sortOrder]);
 
-  useEffect(() => { fetchData(); }, [fetchData]);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // Load dropdown filters on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const [kelasRes, prodiRes] = await Promise.allSettled([
+          mahasiswaAPI.kelasList(),
+          mahasiswaAPI.prodiList(),
+        ]);
+        if (kelasRes.status === "fulfilled") setExistingKelas(kelasRes.value.data || []);
+        if (prodiRes.status === "fulfilled") setExistingProdi(prodiRes.value.data || []);
+      } catch (err) {
+        console.error("Gagal load filters", err);
+      }
+    })();
+  }, []);
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(field);
+      setSortOrder("asc");
+    }
+    setPage(1);
+  };
 
   const exportCSV = async () => {
     if (!selectedUjian) return alert("Pilih ujian terlebih dahulu untuk export");
@@ -58,7 +98,8 @@ export default function HasilPage() {
     >
       {/* Filter + Export */}
       <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          {/* Filter Ujian */}
           <select
             value={selectedUjian}
             onChange={(e) => { setSelectedUjian(e.target.value); setPage(1); }}
@@ -72,6 +113,35 @@ export default function HasilPage() {
             ))}
           </select>
 
+          {/* Filter Program Studi */}
+          <select
+            value={prodiFilter}
+            onChange={(e) => { setProdiFilter(e.target.value); setPage(1); }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Semua Program Studi</option>
+            {existingProdi.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+
+          {/* Filter Kelas */}
+          <select
+            value={kelasFilter}
+            onChange={(e) => { setKelasFilter(e.target.value); setPage(1); }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Semua Kelas</option>
+            {existingKelas.map((k) => (
+              <option key={k} value={k}>
+                Kelas {k}
+              </option>
+            ))}
+          </select>
+
+          {/* Page Size */}
           <select
             value={size}
             onChange={(e) => { setSize(Number(e.target.value)); setPage(1); }}
@@ -87,7 +157,7 @@ export default function HasilPage() {
         <button
           onClick={exportCSV}
           disabled={exporting || !selectedUjian}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40"
+          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 font-medium transition-colors"
         >
           <Download size={14} />
           {exporting ? "Mengexport..." : "Export CSV"}
@@ -95,13 +165,73 @@ export default function HasilPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
-              {["NIM / Nama", "Ujian", "Total Skor", "Predikat", "Status", "Email", "Aksi"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-medium text-gray-500 text-xs">{h}</th>
-              ))}
+              {/* NIM / Nama */}
+              <th
+                onClick={() => handleSort("nama")}
+                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1">
+                  <span>NIM / Nama</span>
+                  {sortBy === "nama" || sortBy === "nim" ? (
+                    sortOrder === "asc" ? "▲" : "▼"
+                  ) : (
+                    <span className="text-gray-300">↕</span>
+                  )}
+                </div>
+              </th>
+
+              {/* Ujian */}
+              <th
+                onClick={() => handleSort("ujian")}
+                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Ujian</span>
+                  {sortBy === "ujian" ? (
+                    sortOrder === "asc" ? "▲" : "▼"
+                  ) : (
+                    <span className="text-gray-300">↕</span>
+                  )}
+                </div>
+              </th>
+
+              {/* Total Skor */}
+              <th
+                onClick={() => handleSort("total_skor")}
+                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Total Skor</span>
+                  {sortBy === "total_skor" ? (
+                    sortOrder === "asc" ? "▲" : "▼"
+                  ) : (
+                    <span className="text-gray-300">↕</span>
+                  )}
+                </div>
+              </th>
+
+              {/* Predikat */}
+              <th
+                onClick={() => handleSort("predikat")}
+                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Predikat</span>
+                  {sortBy === "predikat" ? (
+                    sortOrder === "asc" ? "▲" : "▼"
+                  ) : (
+                    <span className="text-gray-300">↕</span>
+                  )}
+                </div>
+              </th>
+
+              <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Status</th>
+              <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Email</th>
+              <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -130,14 +260,14 @@ export default function HasilPage() {
                 return (
                   <tr key={h.submission_id as number} className="hover:bg-gray-50">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-900">{h.nim as string}</p>
-                      <p className="text-xs text-gray-400">{h.nama_mahasiswa as string}</p>
+                      <p className="font-mono font-semibold text-xs text-gray-500">{h.nim as string}</p>
+                      <p className="font-semibold text-gray-900">{h.nama_mahasiswa as string}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-gray-700 truncate max-w-[140px]">{h.nama_ujian as string}</p>
+                      <p className="text-gray-700 truncate max-w-[140px] font-medium">{h.nama_ujian as string}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-bold text-gray-900">
+                      <span className="font-black text-gray-900">
                         {totalSkor}
                       </span>
                       <span className="text-gray-400 text-xs">/{totalMaks}</span>
@@ -149,17 +279,17 @@ export default function HasilPage() {
                     </td>
                     <td className="px-4 py-3">
                       {h.is_sementara ? (
-                        <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full font-medium">
+                        <span className="text-xs px-2.5 py-1 bg-yellow-50 text-yellow-700 rounded-full font-semibold border border-yellow-100">
                           Sementara
                         </span>
                       ) : (
-                        <span className="text-xs px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full font-medium">
+                        <span className="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-semibold border border-emerald-100">
                           Final
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs font-medium ${
+                      <span className={`text-xs font-semibold ${
                         h.email_status === "SENT" ? "text-emerald-600" :
                         h.email_status === "FAILED" ? "text-red-500" : "text-gray-400"
                       }`}>
@@ -170,7 +300,7 @@ export default function HasilPage() {
                     <td className="px-4 py-3">
                       <Link
                         href={`/dashboard/hasil/${h.submission_id}`}
-                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-bold"
                       >
                         <Eye size={12} />
                         Detail
@@ -193,14 +323,14 @@ export default function HasilPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50 transition-colors"
               >
                 ← Prev
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50 transition-colors"
               >
                 Next →
               </button>

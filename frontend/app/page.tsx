@@ -88,17 +88,17 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 max-w-5xl mx-auto px-4 pt-16 pb-20 text-center">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400 mb-6">
+      <section className="relative z-10 max-w-5xl mx-auto px-4 pt-8 pb-12 sm:pt-14 sm:pb-16 text-center">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400 mb-4 sm:mb-6">
           <Zap className="h-3.5 w-3.5 animate-pulse" />
           <span>Sistem Penilaian Ujian Essay Terpadu</span>
         </div>
         
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-950 dark:text-white max-w-3xl mx-auto leading-[1.15] mb-6">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-950 dark:text-white max-w-3xl mx-auto leading-[1.15] mb-4 sm:mb-6">
           Koreksi Lembar Jawaban Essay Lebih Cepat Dengan <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600 dark:from-blue-400 dark:via-indigo-400 dark:to-blue-500 bg-clip-text text-transparent">Exam AI System</span>
         </h1>
         
-        <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-10">
+        <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-6 sm:mb-8">
           Ubah proses penilaian ujian konvensional menjadi otomatis. Penggabungan teknologi OCR tingkat tinggi dan AI analitis untuk mengkoreksi lembar jawaban mahasiswa secara presisi dan objektif.
         </p>
 
@@ -114,10 +114,10 @@ export default function Home() {
       </section>
 
       {/* Workflow Section */}
-      <section className="relative z-10 border-t border-slate-200 dark:border-slate-900 bg-slate-100/30 dark:bg-slate-900/20 py-20 transition-colors duration-300">
+      <section className="relative z-10 border-t border-slate-200 dark:border-slate-900 bg-slate-100/30 dark:bg-slate-900/20 py-10 sm:py-16 transition-colors duration-300">
         <div className="max-w-5xl mx-auto px-4">
           
-          <div className="text-center mb-16">
+          <div className="text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white mb-3">
               Cara Kerja Sistem
             </h2>
@@ -126,7 +126,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
             
             {/* Step 1 */}
             <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-900 rounded-2xl p-6 relative group hover:border-slate-300 dark:hover:border-slate-800 transition-all">
@@ -182,7 +182,7 @@ export default function Home() {
       </section>
 
       {/* Guidelines Banner Section */}
-      <section className="relative z-10 max-w-5xl mx-auto px-4 py-8">
+      <section className="relative z-10 max-w-5xl mx-auto px-4 py-4 sm:py-6">
         <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 md:p-10 shadow-xl shadow-blue-500/10 text-white flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-2 text-center md:text-left">
             <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
@@ -203,7 +203,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="relative z-10 py-20 max-w-5xl mx-auto px-4">
+      <section className="relative z-10 py-10 sm:py-16 max-w-5xl mx-auto px-4">
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
           
@@ -268,7 +268,7 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-slate-200 dark:border-slate-900 py-8 bg-white dark:bg-slate-950 text-slate-500 text-xs transition-colors duration-300">
+      <footer className="relative z-10 border-t border-slate-200 dark:border-slate-900 py-6 bg-white dark:bg-slate-950 text-slate-500 text-xs transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center space-y-1">
           <p className="text-slate-600 dark:text-slate-400">© 2026 AI Exam Assessment System. Hak Cipta dilindungi</p>
           <p className="text-[10px] text-slate-400 dark:text-slate-500">

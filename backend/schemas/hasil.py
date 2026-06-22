@@ -45,5 +45,6 @@ class HasilDetailResponse(BaseModel):
     is_override: bool
     email_status: Optional[str] = None
     confirmed_at: Optional[datetime] = None
+    ocr_confidence: Optional[float] = None
 
     model_config = {"from_attributes": True}
