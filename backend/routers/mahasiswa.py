@@ -285,6 +285,8 @@ def list_mahasiswa(
     search: Optional[str] = Query(default=None, description="Cari berdasarkan NIM, nama, kelas, atau prodi"),
     kelas: Optional[str] = Query(default=None, description="Filter berdasarkan kelas"),
     prodi: Optional[str] = Query(default=None, description="Filter berdasarkan program studi"),
+    sort_by: Optional[str] = Query(default="nim", description="Urutkan berdasarkan kolom (nim, nama, email, kelas, prodi)"),
+    sort_order: Optional[str] = Query(default="asc", description="Arah pengurutan (asc, desc)"),
     db: Session = Depends(get_db),
 ) -> MahasiswaPaginatedResponse:
     """
@@ -313,10 +315,25 @@ def list_mahasiswa(
     # Hitung total sebelum paginasi
     total = query.count()
 
+    # Terapkan sorting
+    sort_column = Mahasiswa.nim
+    if sort_by == "nama":
+        sort_column = Mahasiswa.nama
+    elif sort_by == "email":
+        sort_column = Mahasiswa.email
+    elif sort_by == "kelas":
+        sort_column = Mahasiswa.kelas
+    elif sort_by == "prodi":
+        sort_column = Mahasiswa.prodi
+
+    if sort_order == "desc":
+        query = query.order_by(sort_column.desc())
+    else:
+        query = query.order_by(sort_column.asc())
+
     # Terapkan paginasi
     offset = (page - 1) * size
-    items = query.order_by(Mahasiswa.nim).offset(offset).limit(size).all()
-
+    items = query.offset(offset).limit(size).all()
 
     pages = math.ceil(total / size) if total > 0 else 1
 

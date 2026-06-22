@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Script from "next/script";
 import { studentUploadAPI } from "@/lib/api";
 import { 
   FileText, 
@@ -52,7 +53,10 @@ export default function UnifiedUploadPage() {
     nim?: string;
     email?: string;
     file?: string;
+    turnstile?: string;
   }>({});
+
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   // Upload States
   const [uploadState, setUploadState] = useState<"idle" | "uploading" | "success" | "failed">("idle");
@@ -73,6 +77,36 @@ export default function UnifiedUploadPage() {
         setLoadingActiveList(false);
       });
   }, []);
+
+  // Set up Turnstile callbacks
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      (window as any).onTurnstileSuccess = (token: string) => {
+        setTurnstileToken(token);
+        setErrors(prev => ({ ...prev, turnstile: undefined }));
+      };
+      (window as any).onTurnstileError = () => {
+        setTurnstileToken("");
+      };
+      (window as any).onTurnstileExpired = () => {
+        setTurnstileToken("");
+      };
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        delete (window as any).onTurnstileSuccess;
+        delete (window as any).onTurnstileError;
+        delete (window as any).onTurnstileExpired;
+      }
+    };
+  }, []);
+
+  const resetTurnstile = () => {
+    if (typeof window !== "undefined" && (window as any).turnstile) {
+      (window as any).turnstile.reset();
+      setTurnstileToken("");
+    }
+  };
 
   // Update classes dropdown options when exam selection changes
   const handleUjianChange = (ujianIdStr: string) => {
@@ -127,6 +161,11 @@ export default function UnifiedUploadPage() {
       }
     }
 
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (siteKey && !turnstileToken) {
+      newErrors.turnstile = "Silakan selesaikan verifikasi bot terlebih dahulu.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -168,6 +207,9 @@ export default function UnifiedUploadPage() {
     formData.append("nama", nama.trim());
     formData.append("nim", nim.trim());
     formData.append("email", email.trim());
+    if (turnstileToken) {
+      formData.append("turnstile_token", turnstileToken);
+    }
     if (file) {
       formData.append("file", file);
     }
@@ -180,12 +222,14 @@ export default function UnifiedUploadPage() {
       } else {
         setUploadState("failed");
         setUploadMessage(response.data.message || "Gagal mengupload file.");
+        resetTurnstile();
       }
     } catch (err: any) {
       console.error("Upload error", err);
       setUploadState("failed");
       const errMsg = err.response?.data?.detail || "Terjadi kesalahan koneksi. Silakan coba lagi.";
       setUploadMessage(errMsg);
+      resetTurnstile();
     }
   };
 
@@ -299,6 +343,7 @@ export default function UnifiedUploadPage() {
               setEmail("");
               setSelectedUjianId("");
               setSelectedKelas("");
+              resetTurnstile();
             }}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98]"
             style={{ minHeight: "48px" }}
@@ -568,6 +613,31 @@ export default function UnifiedUploadPage() {
               <p className="mt-1 text-xs font-semibold text-red-500">{errors.file}</p>
             )}
           </div>
+
+          {/* Cloudflare Turnstile Widget */}
+          {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+            <div className="flex flex-col items-center justify-center my-4 gap-1">
+              <Script
+                src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                async
+                defer
+                strategy="afterInteractive"
+              />
+              <div
+                className="cf-turnstile"
+                data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                data-callback="onTurnstileSuccess"
+                data-error-callback="onTurnstileError"
+                data-expired-callback="onTurnstileExpired"
+                data-theme="auto"
+              ></div>
+              {errors.turnstile && (
+                <p className="mt-1 text-xs font-semibold text-red-500 text-center">
+                  {errors.turnstile}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Submit Button */}
           <button

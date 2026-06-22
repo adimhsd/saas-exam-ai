@@ -22,34 +22,53 @@ export default function MahasiswaPage() {
   const [kelasFilter, setKelasFilter] = useState("");
   const [prodiFilter, setProdiFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [csvPreview, setCsvPreview] = useState<Record<string, string>[] | null>(null);
   const [importing, setImporting] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newMhs, setNewMhs] = useState({ nim: "", nama: "", email: "", kelas: "", prodi: "" });
+  const [isCustomKelas, setIsCustomKelas] = useState(false);
+  const [existingKelas, setExistingKelas] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState("nim");
+  const [sortOrder, setSortOrder] = useState("asc");
   const [msg, setMsg] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const PAGE_SIZE = 20;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await mahasiswaAPI.list({
         page,
-        limit: PAGE_SIZE,
+        size,
         search,
         kelas: kelasFilter,
         prodi: prodiFilter,
+        sort_by: sortBy,
+        sort_order: sortOrder,
       });
       setMahasiswaList(res.data.items || []);
       setTotal(res.data.total || 0);
     } finally {
       setLoading(false);
     }
-  }, [page, search, kelasFilter, prodiFilter]);
+  }, [page, size, search, kelasFilter, prodiFilter, sortBy, sortOrder]);
+
+  const fetchKelasList = useCallback(async () => {
+    try {
+      const res = await mahasiswaAPI.kelasList();
+      setExistingKelas(res.data || []);
+    } catch (err) {
+      console.error("Gagal memuat list kelas", err);
+    }
+  }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
+
+  useEffect(() => {
+    fetchKelasList();
+  }, [fetchKelasList, showAddForm]);
 
   const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -110,14 +129,15 @@ export default function MahasiswaPage() {
       await mahasiswaAPI.create(newMhs);
       setMsg(`✅ Mahasiswa "${newMhs.nama}" berhasil ditambahkan`);
       setNewMhs({ nim: "", nama: "", email: "", kelas: "", prodi: "" });
+      setIsCustomKelas(false);
       setShowAddForm(false);
-      await fetchData();
+      await Promise.all([fetchData(), fetchKelasList()]);
     } catch {
-      setMsg("❌ Gagal menambah mahasiswa. NIM mungkin sudah ada.");
+      setMsg("❌ Gagal menambah mahasiswa. NIM atau Email mungkin sudah terdaftar.");
     }
   };
 
-  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const totalPages = Math.ceil(total / size);
 
   return (
     <DashboardLayout
@@ -158,6 +178,20 @@ export default function MahasiswaPage() {
             placeholder="Filter Prodi..."
             className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-44 bg-white"
           />
+        </div>
+
+        {/* Page Size Selector */}
+        <div>
+          <select
+            value={size}
+            onChange={(e) => { setSize(Number(e.target.value)); setPage(1); }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value={10}>10 per Halaman</option>
+            <option value={20}>20 per Halaman</option>
+            <option value={50}>50 per Halaman</option>
+            <option value={100}>100 per Halaman</option>
+          </select>
         </div>
 
         <div className="flex gap-2 ml-auto">
@@ -205,31 +239,107 @@ export default function MahasiswaPage() {
       {showAddForm && (
         <div className="mb-4 bg-white rounded-xl border border-blue-200 p-5">
           <h3 className="font-semibold text-sm text-gray-900 mb-3">Tambah Mahasiswa Baru</h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {[
-              { key: "nim", label: "NIM *", placeholder: "2110631170xxx" },
-              { key: "nama", label: "Nama Lengkap *", placeholder: "Nama mahasiswa" },
-              { key: "email", label: "Email *", placeholder: "nim@mahasiswa.uniku.ac.id" },
-              { key: "kelas", label: "Kelas", placeholder: "A" },
-              { key: "prodi", label: "Program Studi", placeholder: "Teknik Informatika" },
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="block text-xs font-medium text-gray-500 mb-1">{f.label}</label>
-                <input
-                  type={f.key === "email" ? "email" : "text"}
-                  value={newMhs[f.key as keyof typeof newMhs]}
-                  onChange={(e) => setNewMhs({ ...newMhs, [f.key]: e.target.value })}
-                  placeholder={f.placeholder}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* NIM */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">NIM *</label>
+              <input
+                type="text"
+                value={newMhs.nim}
+                onChange={(e) => setNewMhs({ ...newMhs, nim: e.target.value })}
+                placeholder="2110631170xxx"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
+            
+            {/* Nama */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Nama Lengkap *</label>
+              <input
+                type="text"
+                value={newMhs.nama}
+                onChange={(e) => setNewMhs({ ...newMhs, nama: e.target.value })}
+                placeholder="Nama mahasiswa"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Email *</label>
+              <input
+                type="email"
+                value={newMhs.email}
+                onChange={(e) => setNewMhs({ ...newMhs, email: e.target.value })}
+                placeholder="nim@mahasiswa.uniku.ac.id"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
+
+            {/* Kelas */}
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Kelas</label>
+              {isCustomKelas ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newMhs.kelas}
+                    onChange={(e) => setNewMhs({ ...newMhs, kelas: e.target.value })}
+                    placeholder="Ketik kelas baru..."
+                    className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCustomKelas(false);
+                      setNewMhs({ ...newMhs, kelas: "" });
+                    }}
+                    className="px-2.5 py-2 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg font-medium transition-colors shrink-0"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={newMhs.kelas}
+                  onChange={(e) => {
+                    if (e.target.value === "__NEW__") {
+                      setIsCustomKelas(true);
+                      setNewMhs({ ...newMhs, kelas: "" });
+                    } else {
+                      setNewMhs({ ...newMhs, kelas: e.target.value });
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  <option value="">-- Pilih Kelas --</option>
+                  {existingKelas.map((k) => (
+                    <option key={k} value={k}>
+                      Kelas {k}
+                    </option>
+                  ))}
+                  <option value="__NEW__" className="text-blue-600 font-medium">+ Tambah Kelas Baru...</option>
+                </select>
+              )}
+            </div>
+
+            {/* Prodi */}
+            <div className="md:col-span-2">
+              <label className="block text-xs font-medium text-gray-500 mb-1">Program Studi</label>
+              <input
+                type="text"
+                value={newMhs.prodi}
+                onChange={(e) => setNewMhs({ ...newMhs, prodi: e.target.value })}
+                placeholder="Teknik Informatika"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              />
+            </div>
           </div>
-          <div className="flex gap-2 mt-3">
-            <button onClick={handleAdd} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500">
+          <div className="flex gap-2 mt-4">
+            <button onClick={handleAdd} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-semibold transition-colors">
               Simpan
             </button>
-            <button onClick={() => setShowAddForm(false)} className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200">
+            <button onClick={() => { setShowAddForm(false); setIsCustomKelas(false); }} className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-semibold transition-colors">
               Batal
             </button>
           </div>
@@ -290,9 +400,42 @@ export default function MahasiswaPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-100 bg-gray-50">
-              {["NIM", "Nama", "Email", "Kelas", "Prodi", "Aksi"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-medium text-gray-500 text-xs">{h}</th>
-              ))}
+              {["NIM", "Nama", "Email", "Kelas", "Prodi"].map((col) => {
+                const fieldMap: Record<string, string> = {
+                  NIM: "nim",
+                  Nama: "nama",
+                  Email: "email",
+                  Kelas: "kelas",
+                  Prodi: "prodi"
+                };
+                const field = fieldMap[col];
+                const isSorted = sortBy === field;
+                return (
+                  <th
+                    key={col}
+                    onClick={() => {
+                      if (isSorted) {
+                        setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+                      } else {
+                        setSortBy(field);
+                        setSortOrder("asc");
+                      }
+                      setPage(1);
+                    }}
+                    className="px-4 py-3 text-left font-medium text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span>{col}</span>
+                      {isSorted ? (
+                        sortOrder === "asc" ? "▲" : "▼"
+                      ) : (
+                        <span className="text-gray-300">↕</span>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+              <th className="px-4 py-3 text-left font-medium text-gray-500 text-xs">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50">
@@ -337,13 +480,23 @@ export default function MahasiswaPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between">
+          <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-white">
             <p className="text-xs text-gray-500">Halaman {page} dari {totalPages} ({total} total)</p>
             <div className="flex gap-2">
-              <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40">← Prev</button>
-              <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
-                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40">Next →</button>
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+              >
+                ← Prev
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+              >
+                Next →
+              </button>
             </div>
           </div>
         )}

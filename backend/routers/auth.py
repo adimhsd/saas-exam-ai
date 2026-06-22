@@ -23,8 +23,8 @@ from services.auth_service import (
     verify_password,
     get_password_hash,
 )
+from utils.validators import validate_turnstile
 
-import httpx
 
 settings = get_settings()
 
@@ -54,40 +54,7 @@ def login(
     - 401: Kredensial salah (email atau password tidak cocok)
     """
     # Verifikasi Cloudflare Turnstile jika secret key terkonfigurasi
-    if settings.turnstile_secret_key:
-        if not request.turnstile_token:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Pendeteksi bot: Token Turnstile tidak ditemukan."
-            )
-        
-        try:
-            url = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
-            response = httpx.post(
-                url,
-                data={
-                    "secret": settings.turnstile_secret_key,
-                    "response": request.turnstile_token,
-                },
-                timeout=5.0,
-            )
-            if response.status_code == 200:
-                result = response.json()
-                if not result.get("success", False):
-                    raise HTTPException(
-                        status_code=status.HTTP_400_BAD_REQUEST,
-                        detail="Pendeteksi bot: Verifikasi bot gagal. Silakan coba lagi."
-                    )
-            else:
-                raise HTTPException(
-                    status_code=status.HTTP_502_BAD_GATEWAY,
-                    detail="Gagal menghubungi layanan verifikasi bot."
-                )
-        except httpx.RequestError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Gagal melakukan verifikasi bot (Jaringan bermasalah)."
-            )
+    validate_turnstile(request.turnstile_token)
 
     # Cari admin berdasarkan email
     admin = db.query(Admin).filter(Admin.email == request.email).first()

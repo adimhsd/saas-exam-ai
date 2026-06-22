@@ -13,22 +13,28 @@ export default function HasilPage() {
   const [selectedUjian, setSelectedUjian] = useState("");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+  const [total, setTotal] = useState(0);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const params: Record<string, string | number> = { limit: 100 };
+      const params: Record<string, string | number> = { page, size };
       if (selectedUjian) params.ujian_id = selectedUjian;
       const [hasilRes, ujianRes] = await Promise.allSettled([
         hasilAPI.list(params),
         ujianAPI.list(),
       ]);
-      if (hasilRes.status === "fulfilled") setHasil(hasilRes.value.data.items || []);
+      if (hasilRes.status === "fulfilled") {
+        setHasil(hasilRes.value.data.items || []);
+        setTotal(hasilRes.value.data.total || 0);
+      }
       if (ujianRes.status === "fulfilled") setUjianList(ujianRes.value.data || []);
     } finally {
       setLoading(false);
     }
-  }, [selectedUjian]);
+  }, [page, size, selectedUjian]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -43,25 +49,40 @@ export default function HasilPage() {
     }
   };
 
+  const totalPages = Math.ceil(total / size);
+
   return (
     <DashboardLayout
       title="Hasil Penilaian"
       subtitle="Semua hasil penilaian ujian"
     >
       {/* Filter + Export */}
-      <div className="mb-4 flex items-center gap-3">
-        <select
-          value={selectedUjian}
-          onChange={(e) => setSelectedUjian(e.target.value)}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">Semua Ujian</option>
-          {ujianList.map((u) => (
-            <option key={u.id as number} value={String(u.id)}>
-              {u.nama as string} — {u.nama_mk as string}
-            </option>
-          ))}
-        </select>
+      <div className="mb-4 flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <select
+            value={selectedUjian}
+            onChange={(e) => { setSelectedUjian(e.target.value); setPage(1); }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">Semua Ujian</option>
+            {ujianList.map((u) => (
+              <option key={u.id as number} value={String(u.id)}>
+                {u.nama as string} — {u.nama_mk as string}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={size}
+            onChange={(e) => { setSize(Number(e.target.value)); setPage(1); }}
+            className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value={10}>10 per Halaman</option>
+            <option value={20}>20 per Halaman</option>
+            <option value={50}>50 per Halaman</option>
+            <option value={100}>100 per Halaman</option>
+          </select>
+        </div>
 
         <button
           onClick={exportCSV}
@@ -161,6 +182,31 @@ export default function HasilPage() {
             )}
           </tbody>
         </table>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-white">
+            <p className="text-xs text-gray-500">
+              Halaman {page} dari {totalPages} ({total} total)
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+              >
+                ← Prev
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

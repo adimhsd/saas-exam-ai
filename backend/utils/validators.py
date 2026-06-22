@@ -306,3 +306,46 @@ def validate_student_in_class(nim: str, email: str, kelas: str, db: Session) -> 
 
     return mahasiswa
 
+
+def validate_turnstile(turnstile_token: Optional[str]) -> None:
+    """
+    Validasi Cloudflare Turnstile token dengan memanggil API verification Cloudflare.
+    Hanya dijalankan jika turnstile_secret_key terkonfigurasi.
+    """
+    if settings.turnstile_secret_key:
+        if not turnstile_token:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Pendeteksi bot: Token Turnstile tidak ditemukan."
+            )
+        
+        try:
+            import httpx
+            url = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+            response = httpx.post(
+                url,
+                data={
+                    "secret": settings.turnstile_secret_key,
+                    "response": turnstile_token,
+                },
+                timeout=5.0,
+            )
+            if response.status_code == 200:
+                result = response.json()
+                if not result.get("success", False):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Pendeteksi bot: Verifikasi bot gagal. Silakan coba lagi."
+                    )
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Gagal menghubungi layanan verifikasi bot."
+                )
+        except httpx.RequestError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Gagal melakukan verifikasi bot (Jaringan bermasalah)."
+            )
+
+

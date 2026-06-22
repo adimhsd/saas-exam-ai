@@ -37,6 +37,7 @@ from utils.validators import (
     validate_pdf_file,
     validate_student_in_class,
     validate_ujian_active_by_id,
+    validate_turnstile,
 )
 
 settings = get_settings()
@@ -94,12 +95,16 @@ async def submit_upload_public(
     nim: str = Form(..., description="Nomor Induk Mahasiswa", min_length=5, max_length=20),
     email: str = Form(..., description="Email kampus institusional"),
     file: UploadFile = File(..., description="File PDF lembar jawaban (maks 2MB)"),
+    turnstile_token: Optional[str] = Form(None, description="Cloudflare Turnstile verification token"),
     db: Session = Depends(get_db),
 ) -> SubmitUploadResponse:
     """
     Endpoint submit lembar jawaban PDF oleh mahasiswa dengan validasi kelas, NIM, dan email.
     """
     start_time = datetime.now(timezone.utc)
+
+    # Verifikasi Cloudflare Turnstile terlebih dahulu jika secret key dikonfigurasi
+    validate_turnstile(turnstile_token)
 
     # ==============================================================
     # LAYER 1 — VALIDASI FORMAT

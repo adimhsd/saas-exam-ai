@@ -18,6 +18,7 @@ export default function QueuePage() {
   const [submissions, setSubmissions] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
   const [total, setTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState("Semua");
   const [actionLoading, setActionLoading] = useState<number | null>(null);
@@ -25,7 +26,7 @@ export default function QueuePage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const params: Record<string, string | number> = { page, limit: PAGE_SIZE };
+      const params: Record<string, string | number> = { page, size };
       if (statusFilter !== "Semua") params.status = statusFilter;
       const res = await submissionAPI.list(params);
       setSubmissions(res.data.items || []);
@@ -33,7 +34,7 @@ export default function QueuePage() {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter]);
+  }, [page, size, statusFilter]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -51,7 +52,7 @@ export default function QueuePage() {
     }
   };
 
-  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const totalPages = Math.ceil(total / size);
 
   return (
     <DashboardLayout
@@ -61,20 +62,35 @@ export default function QueuePage() {
       autoRefreshSeconds={10}
     >
       {/* Filter bar */}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {STATUS_FILTER_OPTIONS.map((opt) => (
-          <button
-            key={opt}
-            onClick={() => { setPage(1); setStatusFilter(opt); }}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              statusFilter === opt
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-white border border-gray-200 text-gray-600 hover:border-blue-300"
-            }`}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          {STATUS_FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt}
+              onClick={() => { setPage(1); setStatusFilter(opt); }}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                statusFilter === opt
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "bg-white border border-gray-200 text-gray-600 hover:border-blue-300"
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+
+        <div>
+          <select
+            value={size}
+            onChange={(e) => { setSize(Number(e.target.value)); setPage(1); }}
+            className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold text-gray-600"
           >
-            {opt}
-          </button>
-        ))}
+            <option value={10}>10 per Halaman</option>
+            <option value={20}>20 per Halaman</option>
+            <option value={50}>50 per Halaman</option>
+            <option value={100}>100 per Halaman</option>
+          </select>
+        </div>
       </div>
 
       {/* Table */}
