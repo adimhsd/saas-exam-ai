@@ -55,6 +55,23 @@ export default function HasilDetailPage() {
     }
   };
 
+  const resetSubmission = async () => {
+    if (!confirm("Apakah Anda yakin ingin me-reset/menghapus submission ini?\n\nTindakan ini akan menghapus seluruh data penilaian, email log, dan berkas PDF di Google Drive secara permanen. Mahasiswa terkait akan dapat langsung mengunggah ulang lembar jawabannya.")) {
+      return;
+    }
+    setSaving(true);
+    try {
+      await submissionAPI.reset(parseInt(submission_id as string));
+      setMsg("✅ Submission berhasil di-reset. Mengalihkan...");
+      setTimeout(() => {
+        window.location.href = "/dashboard/hasil";
+      }, 1500);
+    } catch {
+      setMsg("❌ Gagal me-reset submission");
+      setSaving(false);
+    }
+  };
+
   if (loading) return (
     <DashboardLayout title="Detail Hasil">
       <div className="flex items-center justify-center h-64">
@@ -90,7 +107,7 @@ export default function HasilDetailPage() {
         {/* Left: Info + Nilai */}
         <div className="lg:col-span-1 space-y-4">
           {/* Info mahasiswa */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
             <p className="text-xs font-semibold text-gray-400 uppercase mb-3">Identitas</p>
             <p className="font-bold text-lg text-gray-900">{data.nama_mahasiswa as string}</p>
             <p className="text-gray-500 text-sm">NIM: {data.nim as string}</p>
@@ -109,7 +126,7 @@ export default function HasilDetailPage() {
           </div>
 
           {/* Nilai total */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5 text-center">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 text-center shadow-sm">
             <p className="text-xs font-semibold text-gray-400 uppercase mb-3">Nilai Akhir</p>
             <div className="text-6xl font-black text-gray-900 leading-none">
               {totalSkor}
@@ -132,7 +149,7 @@ export default function HasilDetailPage() {
           </div>
 
           {/* Email status + resend */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
+          <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
             <p className="text-xs font-semibold text-gray-400 uppercase mb-3">Status Email</p>
             <p className={`text-sm font-semibold mb-3 ${
               data.email_status === "SENT" ? "text-emerald-600" :
@@ -144,7 +161,7 @@ export default function HasilDetailPage() {
             <button
               onClick={resendEmail}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-blue-50 text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-50 font-medium"
+              className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-blue-50 text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-50 font-medium transition-colors"
             >
               <Mail size={14} />
               Kirim Ulang Email
@@ -154,6 +171,21 @@ export default function HasilDetailPage() {
                 {msg}
               </p>
             )}
+          </div>
+
+          {/* Danger Zone / Reset Submission */}
+          <div className="bg-white rounded-xl border border-red-100 p-5 shadow-sm">
+            <p className="text-xs font-bold text-red-500 uppercase mb-2">Zona Bahaya</p>
+            <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+              Mahasiswa salah mengunggah berkas? Reset submission ini agar ia dapat mengunggah kembali lembar jawabannya dari awal.
+            </p>
+            <button
+              onClick={resetSubmission}
+              disabled={saving}
+              className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50 font-bold transition-colors"
+            >
+              Izinkan Upload Ulang (Reset)
+            </button>
           </div>
         </div>
 

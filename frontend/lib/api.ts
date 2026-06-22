@@ -71,6 +71,7 @@ export const submissionAPI = {
     api.post(`/api/submissions/${id}/confirm-send-email`),
   markFailed: (id: number) => api.post(`/api/submissions/${id}/mark-failed`),
   resendEmail: (id: number) => api.post(`/api/submissions/${id}/resend-email`),
+  reset: (id: number) => api.delete(`/api/submissions/${id}/reset`),
 };
 
 // Ujian

@@ -22,6 +22,7 @@ from schemas.submission import (
 )
 from services.auth_service import get_current_admin
 from services.email_service import resend_email, get_email_status
+from services.google_drive_service import delete_file_from_drive
 from workers.tasks import process_ocr_task, process_scoring_task, process_email_task
 
 logger = logging.getLogger(__name__)
@@ -282,7 +283,7 @@ def trigger_resend_email(
     if not s:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Submission tidak ditemukan.",
+            detail=f"Submission dengan ID {id} tidak ditemukan.",
         )
 
     try:
@@ -294,4 +295,44 @@ def trigger_resend_email(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Gagal mengirim email: {str(e)}",
+        )
+
+
+@router.delete(
+    "/{id}/reset",
+    summary="Reset Submission",
+    description="Menghapus data submission, hasil penilaian, log terkait, dan berkas di Google Drive agar mahasiswa bisa mengunggah ulang.",
+)
+async def reset_submission(
+    id: int,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> dict:
+    s = db.query(Submission).filter(Submission.id == id).first()
+    if not s:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Submission tidak ditemukan.",
+        )
+
+    # 1. Hapus berkas di Google Drive jika ada file_id
+    if s.file_id:
+        logger.info(f"Menghapus berkas Drive file_id={s.file_id} untuk reset submission id={id}")
+        await delete_file_from_drive(s.file_id)
+
+    # 2. Hapus submission dari database (anak-anaknya ter-CASCADE delete otomatis)
+    try:
+        db.delete(s)
+        db.commit()
+        logger.info(f"Submission id={id} berhasil di-reset oleh admin.")
+        return {
+            "success": True,
+            "message": "Submission berhasil di-reset. Mahasiswa sekarang dapat mengunggah kembali lembar jawabannya.",
+        }
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Gagal me-reset submission id={id}: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Gagal me-reset submission: {str(e)}",
         )
