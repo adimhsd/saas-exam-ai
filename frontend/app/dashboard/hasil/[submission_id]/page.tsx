@@ -6,7 +6,19 @@ import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { hasilAPI, submissionAPI } from "@/lib/api";
 import { getNilaiPredikat, getConfidenceColor } from "@/lib/utils";
-import { ArrowLeft, ExternalLink, Mail, Edit2, Check, X } from "lucide-react";
+import { ArrowLeft, ExternalLink, Mail, Edit2, Check, X, Sparkles } from "lucide-react";
+
+const getJawabanBersihFormatted = (jawabanBersih: any): string => {
+  if (!jawabanBersih) return "Teks hasil perbaikan AI tidak tersedia.";
+  if (typeof jawabanBersih === "string") return jawabanBersih;
+  if (typeof jawabanBersih === "object") {
+    return Object.entries(jawabanBersih)
+      .sort(([numA], [numB]) => Number(numA) - Number(numB))
+      .map(([num, text]) => `Soal ${num}:\n${text}`)
+      .join("\n\n");
+  }
+  return String(jawabanBersih);
+};
 
 export default function HasilDetailPage() {
   const { submission_id } = useParams();
@@ -102,6 +114,20 @@ export default function HasilDetailPage() {
       >
         <ArrowLeft size={14} /> Kembali ke Daftar Hasil
       </Link>
+
+      {/* Teks Hasil Perbaikan AI (GPT) */}
+      <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-5">
+        <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2 mb-3">
+          <Sparkles size={16} className="text-emerald-500 animate-pulse" />
+          <span>Teks Hasil Perbaikan AI (Restrukturisasi & Koreksi Typo)</span>
+          <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full font-medium border border-emerald-200">
+            ChatGPT Cleaned
+          </span>
+        </h3>
+        <div className="w-full max-h-[300px] overflow-y-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 whitespace-pre-wrap font-mono leading-relaxed">
+          {getJawabanBersihFormatted(hasilJson?.jawaban_bersih)}
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: Info + Nilai */}

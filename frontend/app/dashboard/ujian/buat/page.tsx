@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ujianAPI, mataKuliahAPI, mahasiswaAPI } from "@/lib/api";
-import { ArrowLeft, CheckCircle, Copy, X } from "lucide-react";
+import { ArrowLeft, CheckCircle, X } from "lucide-react";
 
 export default function BuatUjianPage() {
   const router = useRouter();
@@ -27,7 +27,6 @@ export default function BuatUjianPage() {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     mataKuliahAPI.list().then((res) => setMataKuliahList(res.data || []));
@@ -93,16 +92,6 @@ export default function BuatUjianPage() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const uploadURL = createdUjian
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/upload/${createdUjian.upload_url_token}`
-    : "";
-
-  const copyURL = () => {
-    navigator.clipboard.writeText(uploadURL);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -345,24 +334,6 @@ export default function BuatUjianPage() {
                 Centang semua checklist untuk mengaktifkan ujian
               </p>
             )}
-
-            {/* URL Upload */}
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-gray-500 mb-2 uppercase">
-                URL Form Upload Mahasiswa
-              </p>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 text-xs text-gray-700 bg-white px-3 py-2 rounded-lg border border-gray-200 truncate">
-                  {uploadURL}
-                </code>
-                <button
-                  onClick={copyURL}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-500 shrink-0"
-                >
-                  {copied ? <><CheckCircle size={12} /> Tersalin!</> : <><Copy size={12} /> Copy</>}
-                </button>
-              </div>
-            </div>
           </div>
         )}
       </div>
