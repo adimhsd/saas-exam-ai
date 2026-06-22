@@ -85,7 +85,7 @@ def get_active_ujian_public(
     description="Upload file PDF lembar jawaban untuk ujian dan kelas tertentu.",
     status_code=status.HTTP_200_OK,
 )
-@limiter.limit("5/10 minutes")
+@limiter.limit("60/10 minutes")
 async def submit_upload_public(
     request: Request,
     ujian_id: int = Form(..., description="ID ujian yang dipilih"),
