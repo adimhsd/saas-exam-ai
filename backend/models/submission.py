@@ -97,13 +97,13 @@ class Submission(Base):
     ujian = relationship("Ujian", back_populates="submissions")
     mahasiswa = relationship("Mahasiswa", back_populates="submissions")
     hasil_penilaian = relationship(
-        "HasilPenilaian", back_populates="submission", uselist=False
+        "HasilPenilaian", back_populates="submission", uselist=False, cascade="all, delete-orphan"
     )
     job_logs = relationship("JobLog", back_populates="submission", cascade="all, delete-orphan")
     email_log = relationship(
-        "EmailLog", back_populates="submission", uselist=False
+        "EmailLog", back_populates="submission", uselist=False, cascade="all, delete-orphan"
     )
-    token_usage_logs = relationship("TokenUsageLog", back_populates="submission")
+    token_usage_logs = relationship("TokenUsageLog", back_populates="submission", cascade="all, delete-orphan")
 
     # Constraint: satu mahasiswa hanya bisa submit sekali per ujian
     __table_args__ = (

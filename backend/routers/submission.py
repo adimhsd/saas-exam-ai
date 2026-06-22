@@ -320,8 +320,15 @@ async def reset_submission(
         logger.info(f"Menghapus berkas Drive file_id={s.file_id} untuk reset submission id={id}")
         await delete_file_from_drive(s.file_id)
 
-    # 2. Hapus submission dari database (anak-anaknya ter-CASCADE delete otomatis)
+    # 2. Hapus secara eksplisit anak-anak untuk mencegah violation constraint di ORM
     try:
+        if s.email_log:
+            db.delete(s.email_log)
+        if s.hasil_penilaian:
+            db.delete(s.hasil_penilaian)
+        for log in s.token_usage_logs:
+            db.delete(log)
+        
         db.delete(s)
         db.commit()
         logger.info(f"Submission id={id} berhasil di-reset oleh admin.")
