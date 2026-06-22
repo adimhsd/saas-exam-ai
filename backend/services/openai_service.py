@@ -444,6 +444,7 @@ def build_final_result(
         "total_skor_maksimal": total_maks,
         "rata_rata_skor": round(rata_rata, 2),
         "is_sementara": is_sementara,
+        "jawaban_bersih": structured_answers.get("jawaban", {}),
     }
 
 

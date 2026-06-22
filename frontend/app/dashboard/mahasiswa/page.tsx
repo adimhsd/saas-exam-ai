@@ -5,7 +5,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { mahasiswaAPI } from "@/lib/api";
 import { downloadBlob } from "@/lib/utils";
 import Papa from "papaparse";
-import { Upload, Download, Search, Trash2, Plus, X } from "lucide-react";
+import { Upload, Download, Search, Trash2, Plus, X, Edit } from "lucide-react";
 
 interface Mahasiswa {
   id: number;
@@ -30,7 +30,12 @@ export default function MahasiswaPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [newMhs, setNewMhs] = useState({ nim: "", nama: "", email: "", kelas: "", prodi: "" });
   const [isCustomKelas, setIsCustomKelas] = useState(false);
+  const [isCustomProdi, setIsCustomProdi] = useState(false);
   const [existingKelas, setExistingKelas] = useState<string[]>([]);
+  const [existingProdi, setExistingProdi] = useState<string[]>([]);
+  const [editingMhs, setEditingMhs] = useState<Mahasiswa | null>(null);
+  const [isCustomKelasEdit, setIsCustomKelasEdit] = useState(false);
+  const [isCustomProdiEdit, setIsCustomProdiEdit] = useState(false);
   const [sortBy, setSortBy] = useState("nim");
   const [sortOrder, setSortOrder] = useState("asc");
   const [msg, setMsg] = useState("");
@@ -55,20 +60,24 @@ export default function MahasiswaPage() {
     }
   }, [page, size, search, kelasFilter, prodiFilter, sortBy, sortOrder]);
 
-  const fetchKelasList = useCallback(async () => {
+  const fetchKelasAndProdiList = useCallback(async () => {
     try {
-      const res = await mahasiswaAPI.kelasList();
-      setExistingKelas(res.data || []);
+      const [kelasRes, prodiRes] = await Promise.allSettled([
+        mahasiswaAPI.kelasList(),
+        mahasiswaAPI.prodiList(),
+      ]);
+      if (kelasRes.status === "fulfilled") setExistingKelas(kelasRes.value.data || []);
+      if (prodiRes.status === "fulfilled") setExistingProdi(prodiRes.value.data || []);
     } catch (err) {
-      console.error("Gagal memuat list kelas", err);
+      console.error("Gagal memuat list kelas dan prodi", err);
     }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
   useEffect(() => {
-    fetchKelasList();
-  }, [fetchKelasList, showAddForm]);
+    fetchKelasAndProdiList();
+  }, [fetchKelasAndProdiList, showAddForm]);
 
   const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -130,8 +139,9 @@ export default function MahasiswaPage() {
       setMsg(`✅ Mahasiswa "${newMhs.nama}" berhasil ditambahkan`);
       setNewMhs({ nim: "", nama: "", email: "", kelas: "", prodi: "" });
       setIsCustomKelas(false);
+      setIsCustomProdi(false);
       setShowAddForm(false);
-      await Promise.all([fetchData(), fetchKelasList()]);
+      await Promise.all([fetchData(), fetchKelasAndProdiList()]);
     } catch {
       setMsg("❌ Gagal menambah mahasiswa. NIM atau Email mungkin sudah terdaftar.");
     }
@@ -326,22 +336,238 @@ export default function MahasiswaPage() {
             {/* Prodi */}
             <div className="md:col-span-2">
               <label className="block text-xs font-medium text-gray-500 mb-1">Program Studi</label>
-              <input
-                type="text"
-                value={newMhs.prodi}
-                onChange={(e) => setNewMhs({ ...newMhs, prodi: e.target.value })}
-                placeholder="Teknik Informatika"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              />
+              {isCustomProdi ? (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newMhs.prodi}
+                    onChange={(e) => setNewMhs({ ...newMhs, prodi: e.target.value })}
+                    placeholder="Ketik program studi baru..."
+                    className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCustomProdi(false);
+                      setNewMhs({ ...newMhs, prodi: "" });
+                    }}
+                    className="px-2.5 py-2 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg font-medium transition-colors shrink-0"
+                  >
+                    Batal
+                  </button>
+                </div>
+              ) : (
+                <select
+                  value={newMhs.prodi}
+                  onChange={(e) => {
+                    if (e.target.value === "__NEW__") {
+                      setIsCustomProdi(true);
+                      setNewMhs({ ...newMhs, prodi: "" });
+                    } else {
+                      setNewMhs({ ...newMhs, prodi: e.target.value });
+                    }
+                  }}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  <option value="">-- Pilih Program Studi --</option>
+                  {existingProdi.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                  <option value="__NEW__" className="text-blue-600 font-medium">+ Tambah Prodi Baru...</option>
+                </select>
+              )}
             </div>
           </div>
           <div className="flex gap-2 mt-4">
             <button onClick={handleAdd} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-semibold transition-colors">
               Simpan
             </button>
-            <button onClick={() => { setShowAddForm(false); setIsCustomKelas(false); }} className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-semibold transition-colors">
+            <button onClick={() => { setShowAddForm(false); setIsCustomKelas(false); setIsCustomProdi(false); }} className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-semibold transition-colors">
               Batal
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Edit modal */}
+      {editingMhs && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-2xl p-6 w-full max-w-lg animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+              <h3 className="font-bold text-base text-gray-900">Edit Data Mahasiswa</h3>
+              <button
+                onClick={() => setEditingMhs(null)}
+                className="p-1 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              {/* NIM */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">NIM *</label>
+                <input
+                  type="text"
+                  disabled
+                  value={editingMhs.nim}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50 text-gray-500 cursor-not-allowed"
+                />
+              </div>
+
+              {/* Nama */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">Nama Lengkap *</label>
+                <input
+                  type="text"
+                  value={editingMhs.nama}
+                  onChange={(e) => setEditingMhs({ ...editingMhs, nama: e.target.value })}
+                  placeholder="Nama mahasiswa"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">Email *</label>
+                <input
+                  type="email"
+                  value={editingMhs.email}
+                  onChange={(e) => setEditingMhs({ ...editingMhs, email: e.target.value })}
+                  placeholder="nim@mahasiswa.uniku.ac.id"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </div>
+
+              {/* Kelas */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">Kelas</label>
+                {isCustomKelasEdit ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={editingMhs.kelas || ""}
+                      onChange={(e) => setEditingMhs({ ...editingMhs, kelas: e.target.value })}
+                      placeholder="Ketik kelas baru..."
+                      className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomKelasEdit(false);
+                        setEditingMhs({ ...editingMhs, kelas: "" });
+                      }}
+                      className="px-2.5 py-2 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg font-medium transition-colors shrink-0"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={editingMhs.kelas || ""}
+                    onChange={(e) => {
+                      if (e.target.value === "__NEW__") {
+                        setIsCustomKelasEdit(true);
+                        setEditingMhs({ ...editingMhs, kelas: "" });
+                      } else {
+                        setEditingMhs({ ...editingMhs, kelas: e.target.value });
+                      }
+                    }}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="">-- Pilih Kelas --</option>
+                    {existingKelas.map((k) => (
+                      <option key={k} value={k}>
+                        Kelas {k}
+                      </option>
+                    ))}
+                    <option value="__NEW__" className="text-blue-600 font-medium">+ Tambah Kelas Baru...</option>
+                  </select>
+                )}
+              </div>
+
+              {/* Prodi */}
+              <div>
+                <label className="block text-xs font-semibold text-gray-500 mb-1">Program Studi</label>
+                {isCustomProdiEdit ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={editingMhs.prodi || ""}
+                      onChange={(e) => setEditingMhs({ ...editingMhs, prodi: e.target.value })}
+                      placeholder="Ketik program studi baru..."
+                      className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCustomProdiEdit(false);
+                        setEditingMhs({ ...editingMhs, prodi: "" });
+                      }}
+                      className="px-2.5 py-2 text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg font-medium transition-colors shrink-0"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={editingMhs.prodi || ""}
+                    onChange={(e) => {
+                      if (e.target.value === "__NEW__") {
+                        setIsCustomProdiEdit(true);
+                        setEditingMhs({ ...editingMhs, prodi: "" });
+                      } else {
+                        setEditingMhs({ ...editingMhs, prodi: e.target.value });
+                      }
+                    }}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  >
+                    <option value="">-- Pilih Program Studi --</option>
+                    {existingProdi.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                    <option value="__NEW__" className="text-blue-600 font-medium">+ Tambah Prodi Baru...</option>
+                  </select>
+                )}
+              </div>
+            </div>
+
+            <div className="flex gap-2 justify-end mt-6 border-t border-gray-100 pt-4">
+              <button
+                onClick={async () => {
+                  if (!editingMhs.nama || !editingMhs.email) {
+                    setMsg("❌ Nama dan Email wajib diisi");
+                    return;
+                  }
+                  try {
+                    await mahasiswaAPI.update(editingMhs.id, {
+                      nama: editingMhs.nama,
+                      email: editingMhs.email,
+                      kelas: editingMhs.kelas,
+                      prodi: editingMhs.prodi,
+                    });
+                    setMsg(`✅ Mahasiswa "${editingMhs.nama}" berhasil diperbarui`);
+                    setEditingMhs(null);
+                    await Promise.all([fetchData(), fetchKelasAndProdiList()]);
+                  } catch {
+                    setMsg("❌ Gagal memperbarui data mahasiswa");
+                  }
+                }}
+                className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-semibold transition-colors"
+              >
+                Simpan Perubahan
+              </button>
+              <button
+                onClick={() => setEditingMhs(null)}
+                className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-semibold transition-colors"
+              >
+                Batal
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -464,13 +690,26 @@ export default function MahasiswaPage() {
                   <td className="px-4 py-3 text-gray-500">{m.kelas || "—"}</td>
                   <td className="px-4 py-3 text-gray-500 truncate max-w-[120px]">{m.prodi || "—"}</td>
                   <td className="px-4 py-3">
-                    <button
-                      onClick={() => handleDelete(m.id, m.nama)}
-                      className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
-                      title="Hapus"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => {
+                          setEditingMhs(m);
+                          setIsCustomKelasEdit(false);
+                          setIsCustomProdiEdit(false);
+                        }}
+                        className="p-1.5 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+                        title="Edit"
+                      >
+                        <Edit size={13} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(m.id, m.nama)}
+                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                        title="Hapus"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

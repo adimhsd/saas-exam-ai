@@ -274,6 +274,28 @@ def list_kelas(
 
 
 @router.get(
+    "/prodi-list",
+    response_model=list[str],
+    summary="Daftar Program Studi Mahasiswa",
+    description="Mendapatkan daftar program studi yang unik dari data mahasiswa.",
+)
+def list_prodi(
+    db: Session = Depends(get_db),
+) -> list[str]:
+    """
+    Mengambil semua program studi yang ada di tabel mahasiswa (unik, terurut).
+    """
+    rows = (
+        db.query(Mahasiswa.prodi)
+        .filter(Mahasiswa.prodi.isnot(None), Mahasiswa.prodi != "")
+        .distinct()
+        .order_by(Mahasiswa.prodi)
+        .all()
+    )
+    return [r[0] for r in rows]
+
+
+@router.get(
     "",
     response_model=MahasiswaPaginatedResponse,
     summary="Daftar Mahasiswa",

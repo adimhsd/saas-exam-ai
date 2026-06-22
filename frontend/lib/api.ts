@@ -111,6 +111,7 @@ export const mahasiswaAPI = {
     }),
   exportCSV: () => api.get("/api/mahasiswa/export", { responseType: "blob" }),
   kelasList: () => api.get<string[]>("/api/mahasiswa/kelas-list"),
+  prodiList: () => api.get<string[]>("/api/mahasiswa/prodi-list"),
 };
 
 // Hasil Penilaian
