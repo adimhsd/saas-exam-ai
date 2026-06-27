@@ -257,6 +257,27 @@ def generate_sementara_email_content(data: dict) -> tuple[str, str]:
 # HTML BUILDER — Internal
 # ============================================================
 
+def _format_jawaban_bersih(jawaban_bersih) -> str:
+    if not jawaban_bersih:
+        return "Teks jawaban tidak tersedia."
+    if isinstance(jawaban_bersih, str):
+        return jawaban_bersih
+    if isinstance(jawaban_bersih, dict):
+        try:
+            # Sort keys numerically if they are numbers
+            sorted_keys = sorted(
+                jawaban_bersih.keys(),
+                key=lambda x: int(x) if str(x).isdigit() else 999
+            )
+            items = []
+            for k in sorted_keys:
+                items.append(f"Soal {k}:\n{jawaban_bersih[k]}")
+            return "\n\n".join(items)
+        except Exception:
+            return "\n".join([f"{k}: {v}" for k, v in jawaban_bersih.items()])
+    return str(jawaban_bersih)
+
+
 def _build_email_html(data: dict, is_sementara: bool) -> str:
     """
     Build HTML email yang mobile-friendly, clean, dan profesional.
@@ -284,6 +305,9 @@ def _build_email_html(data: dict, is_sementara: bool) -> str:
     total_maks = hasil_json.get("total_skor_maksimal", 100)
     rata_rata = hasil_json.get("rata_rata_skor", 0)
     file_url = data.get("file_url", "#")
+
+    jawaban_bersih = hasil_json.get("jawaban_bersih")
+    jawaban_bersih_formatted = _format_jawaban_bersih(jawaban_bersih)
 
     nama = data.get("nama_mahasiswa", "-")
     nim = data.get("nim", "-")
@@ -493,6 +517,17 @@ def _build_email_html(data: dict, is_sementara: bool) -> str:
                 {nilai_label}
             </span>
         </div>
+
+        <!-- Lembar Jawaban Hasil Koreksi AI -->
+        <h3 style="margin:0 0 14px;font-size:15px;font-weight:700;
+                   color:#0f172a;border-left:3px solid #10b981;
+                   padding-left:10px;">
+            Lembar Jawaban Anda (Hasil Digitasi & Koreksi AI)
+        </h3>
+        <div style="background-color:#f8fafc; border:1px solid #e2e8f0;
+                    border-radius:10px; padding:16px; margin-bottom:28px;
+                    font-size:13px; color:#334155; font-family:monospace;
+                    white-space:pre-wrap; line-height:1.6;">{jawaban_bersih_formatted}</div>
 
         <!-- Tabel Detail Per Soal -->
         <h3 style="margin:0 0 14px;font-size:15px;font-weight:700;
