@@ -20,6 +20,8 @@ import {
   Pencil,
   Check,
   X,
+  Lock,
+  Unlock,
 } from "lucide-react";
 
 interface Soal {
@@ -94,6 +96,7 @@ export default function UjianDetailPage() {
   const [soalList, setSoalList] = useState<Soal[]>([]);
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState(false);
+  const [statusChanging, setStatusChanging] = useState(false);
   const [error, setError] = useState("");
 
 
@@ -167,6 +170,36 @@ export default function UjianDetailPage() {
       setError(msg);
     } finally {
       setActivating(false);
+    }
+  };
+
+  const toggleStatus = async () => {
+    if (!ujian) return;
+    const newStatus = ujian.status === "AKTIF" ? "DITUTUP" : "AKTIF";
+    const confirmMsg =
+      newStatus === "DITUTUP"
+        ? "Apakah Anda yakin ingin menutup ujian ini sementara?\n\nMahasiswa tidak akan dapat melihat atau mengunggah lembar jawaban untuk ujian ini di halaman upload."
+        : "Apakah Anda yakin ingin mengaktifkan kembali ujian ini?\n\nMahasiswa akan dapat kembali melihat dan mengunggah lembar jawaban untuk ujian ini.";
+    if (!confirm(confirmMsg)) return;
+
+    setStatusChanging(true);
+    setError("");
+    try {
+      if (newStatus === "AKTIF") {
+        await ujianAPI.activate(ujian.id);
+      } else {
+        await ujianAPI.update(ujian.id, { status: "DITUTUP" });
+      }
+      await fetchData();
+      setSaveMsg(`✅ Status ujian berhasil diubah menjadi ${newStatus === "AKTIF" ? "Aktif" : "Ditutup"}`);
+      setTimeout(() => setSaveMsg(""), 3000);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        "Gagal mengubah status ujian.";
+      setError(msg);
+    } finally {
+      setStatusChanging(false);
     }
   };
 
@@ -580,6 +613,28 @@ export default function UjianDetailPage() {
             <Edit3 size={14} />
             Kelola Soal
           </Link>
+
+          {ujian.status === "AKTIF" && (
+            <button
+              onClick={toggleStatus}
+              disabled={statusChanging}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg hover:bg-red-100 font-medium disabled:opacity-50 transition-colors"
+            >
+              <Lock size={14} />
+              {statusChanging ? "Menutup..." : "Tutup Sementara"}
+            </button>
+          )}
+
+          {ujian.status === "DITUTUP" && (
+            <button
+              onClick={toggleStatus}
+              disabled={statusChanging}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-500 font-medium disabled:opacity-50 transition-colors"
+            >
+              <Unlock size={14} />
+              {statusChanging ? "Mengaktifkan..." : "Aktifkan Kembali"}
+            </button>
+          )}
 
           {ujian.status === "DRAFT" && (
             <button
