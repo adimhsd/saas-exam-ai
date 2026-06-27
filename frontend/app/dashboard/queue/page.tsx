@@ -1,6 +1,7 @@
 // app/dashboard/queue/page.tsx — Monitoring Antrian Real-time
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { submissionAPI } from "@/lib/api";
@@ -131,8 +132,10 @@ export default function QueuePage() {
                   return (
                     <tr key={id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-900">{s.nim as string}</p>
-                        <p className="text-xs text-gray-400">{s.nama_mahasiswa as string}</p>
+                        <Link href={`/dashboard/hasil/${id}`} className="group block">
+                          <p className="font-medium text-blue-600 group-hover:text-blue-800 hover:underline">{s.nim as string}</p>
+                          <p className="text-xs text-gray-400 group-hover:text-gray-600">{s.nama_mahasiswa as string}</p>
+                        </Link>
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-gray-700 truncate max-w-[150px]">{s.nama_mk as string}</p>

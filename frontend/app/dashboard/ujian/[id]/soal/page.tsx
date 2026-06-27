@@ -174,7 +174,7 @@ export default function SoalPage() {
               onChange={(e) => updateSoal(activeTab, field.key as keyof Soal, e.target.value)}
               rows={field.rows}
               placeholder={field.placeholder}
-              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none leading-relaxed"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y leading-relaxed"
             />
           </div>
         ))}
