@@ -592,5 +592,35 @@
     "seen": 1793934669.8563201,
     "ast_hash": "3c331a9301a3bef44aafc5793a947817",
     "semantic_hash": "3c331a9301a3bef44aafc5793a947817"
+  },
+  ".agents/rules/frontend-design.md": {
+    "mtime": 1793946246.5620968,
+    "seen": 1793946369.2127218,
+    "ast_hash": "3acc212bb3a050a6f9aa36ede546e42f",
+    "semantic_hash": ""
+  },
+  ".agents/rules/karpathy-guidelines.md": {
+    "mtime": 1793946238.267541,
+    "seen": 1793946369.2127244,
+    "ast_hash": "35b2e378b3b30b649f0398b185cf2e10",
+    "semantic_hash": ""
+  },
+  ".agents/skills/frontend-design/SKILL.md": {
+    "mtime": 1793946230.7850394,
+    "seen": 1793946369.2127259,
+    "ast_hash": "6276c6152c0beefd86fbe9de427953f0",
+    "semantic_hash": ""
+  },
+  ".agents/skills/karpathy-guidelines/SKILL.md": {
+    "mtime": 1793946215.3890073,
+    "seen": 1793946369.2127273,
+    "ast_hash": "568fe33228692e85543530ce376f695f",
+    "semantic_hash": ""
+  },
+  "frontend/package-lock.json": {
+    "mtime": 1788436021.090245,
+    "seen": 1793946369.2127392,
+    "ast_hash": "96884279110bdbac68d2ebd1e3e55bd3",
+    "semantic_hash": ""
   }
 }
