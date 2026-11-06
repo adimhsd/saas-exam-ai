@@ -60,7 +60,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 <div class="container">
 
 <h1>exam-ai-system — Complete Call Flow &amp; Architecture Documentation</h1>
-<p class="subtitle">Generated from graphify knowledge graph: 851 nodes, 1873 edges, 67 communities. Commit: c2acfc0</p>
+<p class="subtitle">Generated from graphify knowledge graph: 853 nodes, 1878 edges, 68 communities. Commit: 0b42f07</p>
 
 <div class="nav">
     <a href="#overview">Architecture Overview</a>
@@ -73,11 +73,11 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
     <a href="#mata-kuliahpy-backend">Mata Kuliahpy Backend</a>
     <a href="#celery-queue-status-dispatch-service">Celery Queue Status &amp; Dispatch Service</a>
     <a href="#docker-healthcheck-redis-service-config">Docker Healthcheck &amp; Redis Service Config</a>
-    <a href="#backend-auth-servicepy">Backend Auth Servicepy</a>
     <a href="#docker-compose-network-volume-orchestration">Docker Compose Network &amp; Volume Orchestration</a>
     <a href="#docker-celery-worker-container-config">Docker Celery Worker Container Config</a>
     <a href="#docker-next-js-dashboard-container-config">Docker Next.js Dashboard Container Config</a>
     <a href="#docker-nginx-reverse-proxy-config">Docker Nginx Reverse Proxy Config</a>
+    <a href="#docker-postgresql-database-container-config">Docker PostgreSQL Database Container Config</a>
     <a href="#other">Other</a>
 </div>
 
@@ -90,24 +90,22 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 flowchart LR
     EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>2 nodes</small>")
     class EXTRACT_PIPELINE_5F350230 module;
-    BUILD_GRAPH_321CBB04("Graph Build<br/><small>207 nodes</small>")
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>149 nodes</small>")
     class BUILD_GRAPH_321CBB04 module;
-    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>43 nodes</small>")
+    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>29 nodes</small>")
     class CLI_SKILLS_9964CBB8 module;
-    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>166 nodes</small>")
+    INGEST_CACHE_UPDATE_FF457338("Ingestion &amp; Updates<br/><small>199 nodes</small>")
     class INGEST_CACHE_UPDATE_FF457338 module;
-    SERVE_API_35EC8E86("Serving API<br/><small>288 nodes</small>")
+    SERVE_API_35EC8E86("Serving API<br/><small>350 nodes</small>")
     class SERVE_API_35EC8E86 module;
-    TESTS_FIXTURES_B84B1DCC("Tests &amp; Fixtures<br/><small>18 nodes</small>")
+    TESTS_FIXTURES_B84B1DCC("Tests &amp; Fixtures<br/><small>8 nodes</small>")
     class TESTS_FIXTURES_B84B1DCC module;
-    MATA_KULIAHPY_BACKEND_4D387BBD("Mata Kuliahpy Backend<br/><small>18 nodes</small>")
+    MATA_KULIAHPY_BACKEND_4D387BBD("Mata Kuliahpy Backend<br/><small>17 nodes</small>")
     class MATA_KULIAHPY_BACKEND_4D387BBD module;
     CELERY_QUEUE_STATUS_DISPATCH_SERVICE_2F3979E3("Celery Queue Status &amp; Dispatch Service<br/><small>11 nodes</small>")
     class CELERY_QUEUE_STATUS_DISPATCH_SERVICE_2F3979E3 module;
     DOCKER_HEALTHCHECK_REDIS_SERVICE_CONFIG_3028A327("Docker Healthcheck &amp; Redis Service Config<br/><small>11 nodes</small>")
     class DOCKER_HEALTHCHECK_REDIS_SERVICE_CONFIG_3028A327 module;
-    BACKEND_AUTH_SERVICEPY_D21E7F51("Backend Auth Servicepy<br/><small>10 nodes</small>")
-    class BACKEND_AUTH_SERVICEPY_D21E7F51 module;
     DOCKER_COMPOSE_NETWORK_VOLUME_ORCHESTRATION_7D6A5392("Docker Compose Network &amp; Volume Orchestration<br/><small>8 nodes</small>")
     class DOCKER_COMPOSE_NETWORK_VOLUME_ORCHESTRATION_7D6A5392 module;
     DOCKER_CELERY_WORKER_CONTAINER_CONFIG_EF369713("Docker Celery Worker Container Config<br/><small>8 nodes</small>")
@@ -116,20 +114,22 @@ flowchart LR
     class DOCKER_NEXT_JS_DASHBOARD_CONTAINER_CONFIG_3DCC0C8B module;
     DOCKER_NGINX_REVERSE_PROXY_CONFIG_0F647715("Docker Nginx Reverse Proxy Config<br/><small>7 nodes</small>")
     class DOCKER_NGINX_REVERSE_PROXY_CONFIG_0F647715 module;
-    OTHER_D0941E68("Other<br/><small>47 nodes</small>")
+    DOCKER_POSTGRESQL_DATABASE_CONTAINER_CONFIG_A19D0E92("Docker PostgreSQL Database Container Config<br/><small>7 nodes</small>")
+    class DOCKER_POSTGRESQL_DATABASE_CONTAINER_CONFIG_A19D0E92 module;
+    OTHER_D0941E68("Other<br/><small>40 nodes</small>")
     class OTHER_D0941E68 module;
-    BUILD_GRAPH_321CBB04 -->|imports x55| SERVE_API_35EC8E86
-    INGEST_CACHE_UPDATE_FF457338 -->|imports x51| SERVE_API_35EC8E86
-    SERVE_API_35EC8E86 -->|imports x47| INGEST_CACHE_UPDATE_FF457338
-    BUILD_GRAPH_321CBB04 -->|uses x33| INGEST_CACHE_UPDATE_FF457338
-    SERVE_API_35EC8E86 -->|imports x31| BUILD_GRAPH_321CBB04
-    INGEST_CACHE_UPDATE_FF457338 -->|imports x25| BUILD_GRAPH_321CBB04
-    SERVE_API_35EC8E86 -->|imports x13| BACKEND_AUTH_SERVICEPY_D21E7F51
-    INGEST_CACHE_UPDATE_FF457338 -->|imports x10| TESTS_FIXTURES_B84B1DCC
-    SERVE_API_35EC8E86 -->|imports x10| TESTS_FIXTURES_B84B1DCC
-    MATA_KULIAHPY_BACKEND_4D387BBD -->|imports x9| SERVE_API_35EC8E86
-    SERVE_API_35EC8E86 -->|imports x7| CELERY_QUEUE_STATUS_DISPATCH_SERVICE_2F3979E3
-    CLI_SKILLS_9964CBB8 -->|imports x7| SERVE_API_35EC8E86
+    SERVE_API_35EC8E86 -->|imports x93| INGEST_CACHE_UPDATE_FF457338
+    INGEST_CACHE_UPDATE_FF457338 -->|imports x64| SERVE_API_35EC8E86
+    BUILD_GRAPH_321CBB04 -->|imports x38| SERVE_API_35EC8E86
+    INGEST_CACHE_UPDATE_FF457338 -->|imports x21| BUILD_GRAPH_321CBB04
+    SERVE_API_35EC8E86 -->|imports x18| BUILD_GRAPH_321CBB04
+    SERVE_API_35EC8E86 -->|imports x11| CELERY_QUEUE_STATUS_DISPATCH_SERVICE_2F3979E3
+    BUILD_GRAPH_321CBB04 -->|uses x11| INGEST_CACHE_UPDATE_FF457338
+    SERVE_API_35EC8E86 -->|imports x8| MATA_KULIAHPY_BACKEND_4D387BBD
+    MATA_KULIAHPY_BACKEND_4D387BBD -->|uses x6| SERVE_API_35EC8E86
+    TESTS_FIXTURES_B84B1DCC -->|imports x5| BUILD_GRAPH_321CBB04
+    TESTS_FIXTURES_B84B1DCC -->|imports x5| SERVE_API_35EC8E86
+    SERVE_API_35EC8E86 -->|contains x5| CLI_SKILLS_9964CBB8
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -146,19 +146,19 @@ flowchart LR
     <h4>Architecture Layers</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
-      <tr><td>Extraction Pipeline</td><td>2</td><td><code>56</code></td></tr><tr><td>Graph Build</td><td>207</td><td><code>3, 12, 15, 17, 19, 22, 25, 33, 35, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>43</td><td><code>6, 34, 65, 48</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>166</td><td><code>1, 7, 11, 18, 20, 39</code></td></tr><tr><td>Serving API</td><td>288</td><td><code>0, 5, 4, 2, 8, 13, 14, 10, 36</code></td></tr><tr><td>Tests &amp; Fixtures</td><td>18</td><td><code>16</code></td></tr><tr><td>Mata Kuliahpy Backend</td><td>18</td><td><code>9</code></td></tr><tr><td>Celery Queue Status &amp; Dispatch Service</td><td>11</td><td><code>23</code></td></tr><tr><td>Docker Healthcheck &amp; Redis Service Config</td><td>11</td><td><code>24</code></td></tr><tr><td>Backend Auth Servicepy</td><td>10</td><td><code>21</code></td></tr><tr><td>Docker Compose Network &amp; Volume Orchestration</td><td>8</td><td><code>26</code></td></tr><tr><td>Docker Celery Worker Container Config</td><td>8</td><td><code>27</code></td></tr><tr><td>Docker Next.js Dashboard Container Config</td><td>7</td><td><code>28</code></td></tr><tr><td>Docker Nginx Reverse Proxy Config</td><td>7</td><td><code>29</code></td></tr><tr><td>Other</td><td>47</td><td><code>30, 31, 32, 64, 66, 37, 38, 40, 57, 58, 59, 60, 61, 62, 63</code></td></tr>
+      <tr><td>Extraction Pipeline</td><td>2</td><td><code>56</code></td></tr><tr><td>Graph Build</td><td>149</td><td><code>12, 15, 17, 20, 19, 22, 25, 33, 35, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>29</td><td><code>6, 34, 65, 36, 48</code></td></tr><tr><td>Ingestion &amp; Updates</td><td>199</td><td><code>1, 7, 3, 11, 18, 39</code></td></tr><tr><td>Serving API</td><td>350</td><td><code>0, 4, 13, 5, 2, 14, 8, 21, 10, 67</code></td></tr><tr><td>Tests &amp; Fixtures</td><td>8</td><td><code>16</code></td></tr><tr><td>Mata Kuliahpy Backend</td><td>17</td><td><code>9</code></td></tr><tr><td>Celery Queue Status &amp; Dispatch Service</td><td>11</td><td><code>23</code></td></tr><tr><td>Docker Healthcheck &amp; Redis Service Config</td><td>11</td><td><code>24</code></td></tr><tr><td>Docker Compose Network &amp; Volume Orchestration</td><td>8</td><td><code>26</code></td></tr><tr><td>Docker Celery Worker Container Config</td><td>8</td><td><code>27</code></td></tr><tr><td>Docker Next.js Dashboard Container Config</td><td>7</td><td><code>28</code></td></tr><tr><td>Docker Nginx Reverse Proxy Config</td><td>7</td><td><code>29</code></td></tr><tr><td>Docker PostgreSQL Database Container Config</td><td>7</td><td><code>30</code></td></tr><tr><td>Other</td><td>40</td><td><code>31, 32, 64, 66, 37, 38, 40, 57, 58, 59, 60, 61, 62, 63</code></td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Core Flow</h4>
-    <div class="arrow-chain">Docker Compose Network &amp; Volume Orchestration -&gt; Other -&gt; Serving API -&gt; Ingestion &amp; Updates -&gt; Graph Build -&gt; CLI &amp; Skill Installers -&gt; Tests &amp; Fixtures</div>
+    <div class="arrow-chain">Docker Compose Network &amp; Volume Orchestration -&gt; Other -&gt; Serving API -&gt; Ingestion &amp; Updates -&gt; Graph Build -&gt; Tests &amp; Fixtures -&gt; Extraction Pipeline</div>
   </div>
 </div>
 <div class="grid">
   <div class="card">
     <h4>Graph Report Highlights</h4>
     <ul>
-      <li>851 nodes · 1873 edges · 67 communities (39 shown, 28 thin omitted)</li>
+      <li>853 nodes · 1878 edges · 68 communities (38 shown, 30 thin omitted)</li>
       <li>Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 176 edges (avg confidence: 0.95)</li>
       <li>Token cost: 0 input · 0 output</li>
       <li>1. `Admin` - 56 edges</li>
@@ -237,81 +237,75 @@ flowchart LR
 
 <!-- ====== 3. Graph Build ====== -->
 <h2 id="build-graph">3. Graph Build</h2>
-<p>Graph Build groups implementation around backend, frontend, packagejson, mahasiswapy, mostly in frontend/package.json, frontend/tsconfig.json, backend/routers/mahasiswa.py. This section covers 207 nodes and 324 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Graph Build groups implementation around frontend, backend, packagejson, openai, mostly in frontend/package.json, frontend/tsconfig.json, backend/workers/tasks.py. This section covers 149 nodes and 202 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Graph Build (207 nodes, 324 edges)
-    subgraph build_graph_backend_routers_hasil_py_0ced15d7["backend/routers/hasil.py"]
-        backend_routers_hasil_7967fa91("hasil.py")
-        backend_routers_hasil_list_hasil_c9b08828("list_hasil()<br/><small>backend/routers/hasil.py</small>")
-        backend_routers_hasil_override_score_6bf80025("override_score()<br/><small>backend/routers/hasil.py</small>")
-        backend_routers_hasil_get_hasil_detail_5e7cc0be("get_hasil_detail()<br/><small>backend/routers/hasil.py</small>")
-        backend_routers_hasil_export_hasil_csv_6252e5df("export_hasil_csv()<br/><small>backend/routers/hasil.py</small>")
-    end
-    subgraph build_graph_External_generated_653891f5["External / generated"]
-        math_7a488390("math")
-        io_5a258230("io")
-        csv_6cc98174("csv")
-    end
-    subgraph build_graph_backend_models_hasil_penilaian_py_336c12c6["backend/models/hasil_penilaian.py"]
-        backend_models_hasil_penilaian_hasilpenilaian_8e895ca2("HasilPenilaian<br/><small>backend/models/hasil_penilaian.py</small>")
-        backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3("__repr__()<br/><small>backend/models/hasil_penilaian.py</small>")
-    end
-    subgraph build_graph_backend_services_auth_service_py_b596da3d["backend/services/auth_service.py"]
-        backend_services_auth_service_get_current_admin_03215bb6("get_current_admin()<br/><small>backend/services/auth_service.py</small>")
-        backend_services_auth_service_verify_token_0547c759("verify_token()<br/><small>backend/services/auth_service.py</small>")
-    end
+    %% Section: Graph Build (149 nodes, 202 edges)
     subgraph build_graph_backend_workers_tasks_py_96647fe9["backend/workers/tasks.py"]
         backend_workers_tasks_process_scoring_task_dc649288("process_scoring_task()<br/><small>backend/workers/tasks.py</small>")
         backend_workers_tasks_0fe97d0c("tasks.py")
+        backend_workers_tasks_process_ocr_task_8e820efa("process_ocr_task()<br/><small>backend/workers/tasks.py</small>")
+        backend_workers_tasks_process_email_task_95d2208c("process_email_task()<br/><small>backend/workers/tasks.py</small>")
+        backend_workers_tasks_get_db_1af6737d("_get_db()<br/><small>backend/workers/tasks.py</small>")
+        backend_workers_tasks_log_job_4c6587f7("_log_job()<br/><small>backend/workers/tasks.py</small>")
+        backend_workers_tasks_extract_drive_file_id_c27174c9("_extract_drive_file_id()<br/><small>backend/workers/tasks.py</small>")
+        backend_workers_tasks_log_token_usage_c81b465d("_log_token_usage()<br/><small>backend/workers/tasks.py</small>")
     end
-    backend_routers_mahasiswa_eed431c9("mahasiswa.py")
-    backend_services_openai_service_validate_scoring_5c9439db("validate_scoring_output()<br/><small>backend/services/openai_service.py</small>")
+    subgraph build_graph_backend_services_openai_service_py_1f576147["backend/services/openai_service.py"]
+        backend_services_openai_service_score_answers_c813ad5d("score_answers()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_cleanup_and_stru_3510c5e9("cleanup_and_structure_ocr()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_build_final_resu_53c839d9("build_final_result()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_extract_json_fro_67203c72("_extract_json_from_text()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_get_client_eb0bd645("_get_client()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_sanitize_scoring_82f1a5e0("_sanitize_scoring_result()<br/><small>backend/services/openai_service.py</small>")
+    end
+    backend_alembic_versions_5342e8e4dd5d_initial_sc_19b4bb0e("5342e8e4dd5d_initial_schema.py")
+    backend_services_datalab_service_evaluate_confid_907e0a53("evaluate_confidence()<br/><small>backend/services/datalab_service.py</small>")
     backend_utils_exceptions_openaiparseerror_220eb811("OpenAIParseError<br/><small>backend/utils/exceptions.py</small>")
     frontend_package_9c7557c1("package.json")
-    backend_models_hasil_penilaian_hasilpenilaian_8e895ca2 -->|method| backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3
-    backend_services_auth_service_get_current_admin_03215bb6 -->|calls| backend_services_auth_service_verify_token_0547c759
-    backend_routers_hasil_override_score_6bf80025 -->|calls| backend_routers_hasil_get_hasil_detail_5e7cc0be
-    backend_routers_hasil_list_hasil_c9b08828 -->|calls| math_7a488390
-    backend_routers_hasil_export_hasil_csv_6252e5df -->|calls| io_5a258230
-    backend_routers_hasil_export_hasil_csv_6252e5df -->|calls| csv_6cc98174
-    backend_services_openai_service_validate_scoring_5c9439db -->|calls| backend_utils_exceptions_openaiparseerror_220eb811
-    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_services_openai_service_validate_scoring_5c9439db
-    backend_workers_tasks_0fe97d0c -->|imports| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    backend_workers_tasks_0fe97d0c -->|imports| backend_services_openai_service_validate_scoring_5c9439db
+    backend_workers_tasks_process_email_task_95d2208c -->|calls| backend_workers_tasks_get_db_1af6737d
+    backend_workers_tasks_process_email_task_95d2208c -->|calls| backend_workers_tasks_log_job_4c6587f7
+    backend_workers_tasks_process_ocr_task_8e820efa -->|calls| backend_workers_tasks_get_db_1af6737d
+    backend_workers_tasks_process_ocr_task_8e820efa -->|calls| backend_workers_tasks_extract_drive_file_id_c27174c9
+    backend_workers_tasks_process_ocr_task_8e820efa -->|calls| backend_services_datalab_service_evaluate_confid_907e0a53
+    backend_workers_tasks_process_ocr_task_8e820efa -->|calls| backend_workers_tasks_log_job_4c6587f7
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_workers_tasks_get_db_1af6737d
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_services_openai_service_cleanup_and_stru_3510c5e9
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_workers_tasks_log_token_usage_c81b465d
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_services_openai_service_score_answers_c813ad5d
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_services_openai_service_build_final_resu_53c839d9
+    backend_workers_tasks_process_scoring_task_dc649288 -->|calls| backend_workers_tasks_log_job_4c6587f7
+    backend_services_openai_service_cleanup_and_stru_3510c5e9 -->|calls| backend_services_openai_service_extract_json_fro_67203c72
+    backend_services_openai_service_cleanup_and_stru_3510c5e9 -->|calls| backend_utils_exceptions_openaiparseerror_220eb811
+    backend_services_openai_service_cleanup_and_stru_3510c5e9 -->|calls| backend_services_openai_service_get_client_eb0bd645
+    backend_services_openai_service_score_answers_c813ad5d -->|calls| backend_services_openai_service_get_client_eb0bd645
+    backend_services_openai_service_score_answers_c813ad5d -->|calls| backend_services_openai_service_extract_json_fro_67203c72
+    backend_services_openai_service_score_answers_c813ad5d -->|calls| backend_utils_exceptions_openaiparseerror_220eb811
+    backend_services_openai_service_score_answers_c813ad5d -->|calls| backend_services_openai_service_sanitize_scoring_82f1a5e0
+    backend_workers_tasks_0fe97d0c -->|imports| backend_services_datalab_service_evaluate_confid_907e0a53
+    backend_workers_tasks_0fe97d0c -->|imports| backend_services_openai_service_build_final_resu_53c839d9
+    backend_workers_tasks_0fe97d0c -->|imports| backend_services_openai_service_cleanup_and_stru_3510c5e9
+    backend_workers_tasks_0fe97d0c -->|imports| backend_services_openai_service_score_answers_c813ad5d
     backend_workers_tasks_0fe97d0c -->|imports| backend_utils_exceptions_openaiparseerror_220eb811
-    backend_routers_hasil_7967fa91 -->|imports| io_5a258230
-    backend_routers_hasil_7967fa91 -->|imports| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    backend_routers_hasil_7967fa91 -->|imports| csv_6cc98174
-    backend_routers_hasil_7967fa91 -->|imports| backend_services_auth_service_get_current_admin_03215bb6
-    backend_routers_hasil_7967fa91 -->|imports| math_7a488390
-    backend_routers_mahasiswa_eed431c9 -->|imports| csv_6cc98174
-    backend_routers_mahasiswa_eed431c9 -->|imports| io_5a258230
-    backend_routers_mahasiswa_eed431c9 -->|imports| math_7a488390
-    backend_routers_mahasiswa_eed431c9 -->|imports| backend_services_auth_service_get_current_admin_03215bb6
-    backend_routers_hasil_get_hasil_detail_5e7cc0be -->|uses| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    backend_routers_hasil_override_score_6bf80025 -->|uses| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    backend_routers_hasil_list_hasil_c9b08828 -->|uses| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    backend_routers_hasil_export_hasil_csv_6252e5df -->|uses| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
-    %% Omitted for readability: 189 nodes, 2 edges
-    class backend_routers_hasil_7967fa91 api;
-    class backend_routers_hasil_list_hasil_c9b08828 function;
-    class backend_routers_hasil_override_score_6bf80025 function;
-    class backend_routers_hasil_get_hasil_detail_5e7cc0be function;
-    class backend_routers_hasil_export_hasil_csv_6252e5df function;
-    class math_7a488390 function;
-    class io_5a258230 function;
-    class csv_6cc98174 function;
-    class backend_models_hasil_penilaian_hasilpenilaian_8e895ca2 klass;
-    class backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3 function;
-    class backend_services_auth_service_get_current_admin_03215bb6 function;
-    class backend_services_auth_service_verify_token_0547c759 function;
+    %% Omitted for readability: 131 nodes, 1 edges
     class backend_workers_tasks_process_scoring_task_dc649288 function;
     class backend_workers_tasks_0fe97d0c module;
-    class backend_routers_mahasiswa_eed431c9 api;
-    class backend_services_openai_service_validate_scoring_5c9439db function;
+    class backend_workers_tasks_process_ocr_task_8e820efa function;
+    class backend_workers_tasks_process_email_task_95d2208c function;
+    class backend_workers_tasks_get_db_1af6737d function;
+    class backend_workers_tasks_log_job_4c6587f7 function;
+    class backend_workers_tasks_extract_drive_file_id_c27174c9 function;
+    class backend_workers_tasks_log_token_usage_c81b465d function;
+    class backend_services_openai_service_score_answers_c813ad5d function;
+    class backend_services_openai_service_cleanup_and_stru_3510c5e9 function;
+    class backend_services_openai_service_build_final_resu_53c839d9 function;
+    class backend_services_openai_service_extract_json_fro_67203c72 function;
+    class backend_services_openai_service_get_client_eb0bd645 entry;
+    class backend_services_openai_service_sanitize_scoring_82f1a5e0 function;
+    class backend_alembic_versions_5342e8e4dd5d_initial_sc_19b4bb0e module;
+    class backend_services_datalab_service_evaluate_confid_907e0a53 function;
     class backend_utils_exceptions_openaiparseerror_220eb811 klass;
     class frontend_package_9c7557c1 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
@@ -337,243 +331,243 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>HasilPenilaian</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>__init__.py</code><br><small style="color:var(--muted)">backend/models/__init__.py</small><br><code>analytics.py</code><br><small style="color:var(--muted)">backend/routers/analytics.py</small><br><code>email_service.py</code><br><small style="color:var(--muted)">backend/services/email_service.py</small><br>+10 more</td>
-  <td><code>__repr__()</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small></td>
-  <td>HasilPenilaian node in backend/models/hasil_penilaian.py.</td>
+  <td><code>evaluate_confidence()</code><br><small style="color:var(--muted)">backend/services/datalab_service.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_ocr_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>test_pipeline.py</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
+  <td>No direct outbound edge</td>
+  <td>evaluate_confidence() node in backend/services/datalab_service.py.</td>
 </tr>
 <tr>
   <td>2</td>
-  <td><code>HasilDetailResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>get_hasil_detail()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>override_score()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
+  <td><code>build_final_result()</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
   <td>No direct outbound edge</td>
-  <td>HasilDetailResponse node in backend/schemas/hasil.py.</td>
+  <td>build_final_result() node in backend/services/openai_service.py.</td>
 </tr>
 <tr>
   <td>3</td>
-  <td><code>HasilListResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>list_hasil()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
+  <td><code>_extract_drive_file_id()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_ocr_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
   <td>No direct outbound edge</td>
-  <td>HasilListResponse node in backend/schemas/hasil.py.</td>
+  <td>_extract_drive_file_id() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>4</td>
-  <td><code>HasilPaginatedResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>list_hasil()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
+  <td><code>_get_db()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_email_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>process_ocr_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
   <td>No direct outbound edge</td>
-  <td>HasilPaginatedResponse node in backend/schemas/hasil.py.</td>
+  <td>_get_db() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>5</td>
-  <td><code>OverrideScoreRequest</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>override_score()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>OverrideScoreRequest node in backend/schemas/hasil.py.</td>
+  <td><code>_log_job()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_email_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>process_ocr_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><code>JobLog</code><br><small style="color:var(--muted)">backend/models/job_log.py</small></td>
+  <td>_log_job() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>6</td>
-  <td><code>ImportCSVResult</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>import_csv()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>mahasiswa.py</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>ImportCSVResult node in backend/schemas/mahasiswa.py.</td>
+  <td><code>_log_token_usage()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><code>Submission</code><br><small style="color:var(--muted)">backend/models/submission.py</small><br><code>TokenUsageLog</code><br><small style="color:var(--muted)">backend/models/token_usage_log.py</small></td>
+  <td>_log_token_usage() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>7</td>
-  <td><code>ImportCSVRow</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>ImportCSVRow node in backend/schemas/mahasiswa.py.</td>
+  <td><code>process_email_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small></td>
+  <td><code>_get_db()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>_log_job()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>send_result_email()</code><br><small style="color:var(--muted)">backend/services/email_service.py</small><br>+1 more</td>
+  <td>process_email_task() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>8</td>
-  <td><code>MahasiswaBase</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>MahasiswaBase node in backend/schemas/mahasiswa.py.</td>
+  <td><code>process_ocr_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>queue_service.py</code><br><small style="color:var(--muted)">backend/workers/queue_service.py</small><br><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small></td>
+  <td><code>_extract_drive_file_id()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>_get_db()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>_log_job()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br>+7 more</td>
+  <td>process_ocr_task() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>9</td>
-  <td><code>MahasiswaCreate</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>create_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>mahasiswa.py</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>MahasiswaCreate node in backend/schemas/mahasiswa.py.</td>
+  <td><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small></td>
+  <td><code>_get_db()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>_log_job()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>_log_token_usage()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br>+8 more</td>
+  <td>process_scoring_task() node in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>10</td>
-  <td><code>MahasiswaPaginatedResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>list_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>mahasiswa.py</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>MahasiswaPaginatedResponse node in backend/schemas/mahasiswa.py.</td>
+  <td><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><code>celery</code><br><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small><br><code>get_settings()</code><br><small style="color:var(--muted)">backend/config.py</small></td>
+  <td>Module file in backend/workers/celery_app.py.</td>
 </tr>
 <tr>
   <td>11</td>
-  <td><code>MahasiswaResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>create_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>get_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>list_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br>+2 more</td>
-  <td>No direct outbound edge</td>
-  <td>MahasiswaResponse node in backend/schemas/mahasiswa.py.</td>
+  <td><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small></td>
+  <td><code>build_final_result()</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small><br><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small><br><code>cleanup_and_structure_ocr()</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small><br>+17 more</td>
+  <td>Module file in backend/workers/tasks.py.</td>
 </tr>
 <tr>
   <td>12</td>
-  <td><code>MahasiswaUpdate</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>mahasiswa.py</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>update_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
+  <td><code>task</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>MahasiswaUpdate node in backend/schemas/mahasiswa.py.</td>
+  <td>task node in project.</td>
 </tr>
 <tr>
   <td>13</td>
-  <td><code>get_current_admin()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>analytics.py</code><br><small style="color:var(--muted)">backend/routers/analytics.py</small><br><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>dashboard.py</code><br><small style="color:var(--muted)">backend/routers/dashboard.py</small><br>+5 more</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>verify_token()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td>get_current_admin() node in backend/services/auth_service.py.</td>
+  <td><code>Evaluasi confidence score OCR dan tentukan status. Threshold sesuai PRD: - ≥…</code><br><small style="color:var(--muted)">backend/services/datalab_service.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Evaluasi confidence score OCR dan tentukan status. Threshold sesuai PRD: - ≥….</td>
 </tr>
 <tr>
   <td>14</td>
-  <td><code>get_hasil_detail()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>override_score()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>HasilDetailResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small><br><code>HasilPenilaian</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small></td>
-  <td>get_hasil_detail() node in backend/routers/hasil.py.</td>
+  <td><code>Susun output JSON final dari semua hasil pipeline. Args: submission: Instance…</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Susun output JSON final dari semua hasil pipeline. Args: submission: Instance….</td>
 </tr>
 <tr>
   <td>15</td>
-  <td><code>override_score()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>workers/celery_app.py — Konfigurasi Celery Application AI Exam Assessment…</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>get_hasil_detail()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>HasilDetailResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small><br>+2 more</td>
-  <td>override_score() node in backend/routers/hasil.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for workers/celery_app.py — Konfigurasi Celery Application AI Exam Assessment….</td>
 </tr>
 <tr>
   <td>16</td>
-  <td><code>list_hasil()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>workers/tasks.py — Celery Background Tasks AI Exam Assessment System Pipeline…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>HasilListResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small><br><code>HasilPaginatedResponse</code><br><small style="color:var(--muted)">backend/schemas/hasil.py</small><br>+5 more</td>
-  <td>list_hasil() node in backend/routers/hasil.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for workers/tasks.py — Celery Background Tasks AI Exam Assessment System Pipeline….</td>
 </tr>
 <tr>
   <td>17</td>
-  <td><code>import_csv()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Task 1: OCR lembar jawaban via Datalab API. Alur: 1. Ambil submission dari…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>ImportCSVResult</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small><br><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small></td>
-  <td>import_csv() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Task 1: OCR lembar jawaban via Datalab API. Alur: 1. Ambil submission dari….</td>
 </tr>
 <tr>
   <td>18</td>
-  <td><code>list_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Buat database session baru untuk digunakan dalam Celery task.</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small><br><code>MahasiswaPaginatedResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small><br><code>MahasiswaResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td>list_mahasiswa() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Buat database session baru untuk digunakan dalam Celery task..</td>
 </tr>
 <tr>
   <td>19</td>
-  <td><code>create_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Task 2: Penilaian jawaban menggunakan GPT-4.1 mini. Alur: 1. Ambil submission +…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small><br><code>MahasiswaCreate</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small><br>+1 more</td>
-  <td>create_mahasiswa() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Task 2: Penilaian jawaban menggunakan GPT-4.1 mini. Alur: 1. Ambil submission +….</td>
 </tr>
 <tr>
   <td>20</td>
-  <td><code>get_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Catat entry ke tabel job_log. Args: db: SQLAlchemy session submission_id: ID…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small><br><code>MahasiswaResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td>get_mahasiswa() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Catat entry ke tabel job_log. Args: db: SQLAlchemy session submission_id: ID….</td>
 </tr>
 <tr>
   <td>21</td>
-  <td><code>update_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Task 3: Kirim email hasil penilaian via Resend. Alur: 1. Ambil hasil penilaian…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small><br><code>MahasiswaResponse</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small><br><code>MahasiswaUpdate</code><br><small style="color:var(--muted)">backend/schemas/mahasiswa.py</small></td>
-  <td>update_mahasiswa() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Task 3: Kirim email hasil penilaian via Resend. Alur: 1. Ambil hasil penilaian….</td>
 </tr>
 <tr>
   <td>22</td>
-  <td><code>export_hasil_csv()</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Ekstrak Google Drive File ID dari berbagai format URL. Format yang didukung: -…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>csv</code><br><code>HasilPenilaian</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small><br>+3 more</td>
-  <td>Exports documentation data to a target format.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Ekstrak Google Drive File ID dari berbagai format URL. Format yang didukung: -….</td>
 </tr>
 <tr>
   <td>23</td>
-  <td><code>export_csv()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
+  <td><code>Catat penggunaan token OpenAI ke tabel token_usage_log. Args: db: SQLAlchemy…</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small></td>
-  <td>Exports documentation data to a target format.</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Catat penggunaan token OpenAI ke tabel token_usage_log. Args: db: SQLAlchemy….</td>
 </tr>
 <tr>
   <td>24</td>
-  <td><code>.__repr__()</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small></td>
+  <td><code>celery</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>HasilPenilaian</code><br><small style="color:var(--muted)">backend/models/hasil_penilaian.py</small></td>
+  <td><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
   <td>No direct outbound edge</td>
-  <td>.__repr__() node in backend/models/hasil_penilaian.py.</td>
+  <td>celery node in project.</td>
 </tr>
 <tr>
   <td>25</td>
-  <td><code>delete_mahasiswa()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
+  <td><code>tsconfig.json</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small></td>
-  <td>delete_mahasiswa() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 <tr>
   <td>26</td>
-  <td><code>list_kelas()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
+  <td><code>compilerOptions</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small></td>
-  <td>list_kelas() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>compilerOptions node in frontend/tsconfig.json.</td>
 </tr>
 <tr>
   <td>27</td>
-  <td><code>list_prodi()</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small></td>
+  <td><code>allowJs</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
-  <td><code>Mahasiswa</code><br><small style="color:var(--muted)">backend/models/mahasiswa.py</small></td>
-  <td>list_prodi() node in backend/routers/mahasiswa.py.</td>
+  <td>No direct outbound edge</td>
+  <td>allowJs node in frontend/tsconfig.json.</td>
 </tr>
 <tr>
   <td>28</td>
-  <td><code>verify_token()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
+  <td><code>baseUrl</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>get_current_admin()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
+  <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>verify_token() node in backend/services/auth_service.py.</td>
+  <td>baseUrl node in frontend/tsconfig.json.</td>
 </tr>
 <tr>
   <td>29</td>
-  <td><code>Base</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
+  <td><code>esModuleInterop</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Base node in project.</td>
+  <td>esModuleInterop node in frontend/tsconfig.json.</td>
 </tr>
 <tr>
   <td>30</td>
-  <td><code>routers/hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>admin.py</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small><br>+28 more</td>
-  <td>Module file in backend/routers/hasil.py.</td>
+  <td><code>incremental</code><br><small style="color:var(--muted)">frontend/tsconfig.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>incremental node in frontend/tsconfig.json.</td>
 </tr>
 </table>
 
@@ -584,77 +578,91 @@ flowchart LR
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>frontend/package.json</code></td><td>55 nodes</td></tr>
 <tr><td><code>frontend/tsconfig.json</code></td><td>20 nodes</td></tr>
-<tr><td><code>backend/routers/mahasiswa.py</code></td><td>19 nodes</td></tr>
-<tr><td><code>backend/schemas/mahasiswa.py</code></td><td>16 nodes</td></tr>
-<tr><td><code>backend/services/openai_service.py</code></td><td>16 nodes</td></tr>
 <tr><td><code>backend/workers/tasks.py</code></td><td>16 nodes</td></tr>
-<tr><td><code>backend/routers/hasil.py</code></td><td>5 nodes</td></tr>
-<tr><td><code>backend/schemas/hasil.py</code></td><td>5 nodes</td></tr>
+<tr><td><code>backend/schemas/mahasiswa.py</code></td><td>14 nodes</td></tr>
+<tr><td><code>backend/services/openai_service.py</code></td><td>14 nodes</td></tr>
+<tr><td><code>docker-compose.yml</code></td><td>5 nodes</td></tr>
+<tr><td><code>alembic/versions/0b2a3a3cf4cd_extend_ujian_kelas_to_varchar200.py</code></td><td>3 nodes</td></tr>
+<tr><td><code>alembic/versions/5342e8e4dd5d_initial_schema.py</code></td><td>3 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x105, imports x49, explains x40, references x35. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x86, imports x29, explains x27, calls x24. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 4. CLI & Skill Installers ====== -->
 <h2 id="cli-skills">4. CLI &amp; Skill Installers</h2>
-<p>CLI &amp; Skill Installers groups implementation around skillmd, backend, mainpy, agents, mostly in backend/main.py, skills/frontend-design/SKILL.md, skills/karpathy-guidelines/SKILL.md. This section covers 43 nodes and 43 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>CLI &amp; Skill Installers groups implementation around skillmd, agents, skills, frontend, mostly in backend/main.py, skills/frontend-design/SKILL.md, skills/karpathy-guidelines/SKILL.md. This section covers 29 nodes and 26 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: CLI &amp; Skill Installers (43 nodes, 43 edges)
+    %% Section: CLI &amp; Skill Installers (29 nodes, 26 edges)
     subgraph cli_skills_External_generated_0c226fa1["External / generated"]
-        fastapi_middleware_cors_2b7bf539("fastapi_middleware_cors")
-        fastapi_responses_a75a9e69("fastapi_responses")
-        slowapi_eb5ff904("slowapi")
-        slowapi_errors_b331a650("slowapi_errors")
-        slowapi_middleware_77acde42("slowapi_middleware")
-        slowapi_util_ff54f20f("slowapi_util")
-        contextlib_534e5e22("contextlib")
+        exception_handler_fd6a21bb("exception_handler")
         backend_main_py_exception_4a25ca32("Exception")
+        backend_main_py_request_ef69cb77("Request")
         jsonresponse_ac9458b3("JSONResponse")
         ratelimitexceeded_96d6420e("RateLimitExceeded")
-        backend_main_py_request_ef69cb77("Request")
-        exception_handler_fd6a21bb("exception_handler")
         backend_main_py_get_33edb66b("get")
     end
     subgraph cli_skills_backend_main_py_4cd387b2["backend/main.py"]
-        backend_main_abdb2b1a("main.py")
         backend_main_general_exception_handler_62f46762("general_exception_handler()<br/><small>backend/main.py</small>")
-        backend_main_health_check_5fa6a0db("health_check()<br/><small>backend/main.py</small>")
-        backend_main_lifespan_7f2efca5("lifespan()<br/><small>backend/main.py</small>")
         backend_main_rate_limit_handler_404ee5aa("rate_limit_handler()<br/><small>backend/main.py</small>")
+        backend_main_health_check_5fa6a0db("health_check()<br/><small>backend/main.py</small>")
+        backend_main_root_5158ba1c("root()<br/><small>backend/main.py</small>")
     end
-    backend_main_abdb2b1a -->|imports| fastapi_middleware_cors_2b7bf539
-    backend_main_abdb2b1a -->|imports| fastapi_responses_a75a9e69
-    backend_main_abdb2b1a -->|imports| slowapi_eb5ff904
-    backend_main_abdb2b1a -->|imports| slowapi_errors_b331a650
-    backend_main_abdb2b1a -->|imports| slowapi_middleware_77acde42
-    backend_main_abdb2b1a -->|imports| slowapi_util_ff54f20f
-    backend_main_abdb2b1a -->|imports| contextlib_534e5e22
-    %% Omitted for readability: 25 nodes, 0 edges
-    class fastapi_middleware_cors_2b7bf539 api;
-    class fastapi_responses_a75a9e69 api;
-    class slowapi_eb5ff904 api;
-    class slowapi_errors_b331a650 api;
-    class slowapi_middleware_77acde42 api;
-    class slowapi_util_ff54f20f api;
-    class contextlib_534e5e22 function;
+    subgraph cli_skills_skills_frontend_design_SKILL_md_13834ea0["skills/frontend-design/SKILL.md"]
+        agents_skills_frontend_design_skill_frontend_des_a1aef99a("Frontend Design<br/><small>skills/frontend-design/SKILL.md</small>")
+        agents_skills_frontend_design_skill_1b09e2b3("frontend-design/SKILL.md")
+        agents_skills_frontend_design_skill_design_princ_c8a9b2ff("Design principles<br/><small>skills/frontend-design/SKILL.md</small>")
+        agents_skills_frontend_design_skill_ground_your_b7c4cf17("Ground your designs in the subject matter<br/><small>skills/frontend-design/SKILL.md</small>")
+    end
+    subgraph cli_skills_frontend_package_json_868dd451["frontend/package.json"]
+        frontend_package_dependencies_react_hook_form_ce60dc09("react-hook-form@^7.51.4<br/><small>frontend/package.json</small>")
+        ref_react_hook_form_386643e6("react-hook-form<br/><small>frontend/package.json</small>")
+    end
+    subgraph cli_skills_skills_karpathy_guidelines_SKILL_md_c6432f7a["skills/karpathy-guidelines/SKILL.md"]
+        agents_skills_karpathy_guidelines_skill_karpathy_d2a8deba("Karpathy Guidelines<br/><small>skills/karpathy-guidelines/SKILL.md</small>")
+        agents_skills_karpathy_guidelines_skill_53620e1a("karpathy-guidelines/SKILL.md")
+    end
+    backend_main_general_exception_handler_62f46762 -->|references| exception_handler_fd6a21bb
+    backend_main_general_exception_handler_62f46762 -->|references| backend_main_py_exception_4a25ca32
+    backend_main_general_exception_handler_62f46762 -->|references| backend_main_py_request_ef69cb77
+    backend_main_general_exception_handler_62f46762 -->|references| jsonresponse_ac9458b3
+    backend_main_rate_limit_handler_404ee5aa -->|references| exception_handler_fd6a21bb
+    backend_main_rate_limit_handler_404ee5aa -->|references| backend_main_py_request_ef69cb77
+    backend_main_rate_limit_handler_404ee5aa -->|references| ratelimitexceeded_96d6420e
+    backend_main_rate_limit_handler_404ee5aa -->|references| jsonresponse_ac9458b3
+    backend_main_health_check_5fa6a0db -->|references| backend_main_py_get_33edb66b
+    backend_main_root_5158ba1c -->|references| backend_main_py_get_33edb66b
+    frontend_package_dependencies_react_hook_form_ce60dc09 -->|declares| ref_react_hook_form_386643e6
+    agents_skills_frontend_design_skill_1b09e2b3 -->|contains| agents_skills_frontend_design_skill_frontend_des_a1aef99a
+    agents_skills_frontend_design_skill_frontend_des_a1aef99a -->|contains| agents_skills_frontend_design_skill_ground_your_b7c4cf17
+    agents_skills_frontend_design_skill_frontend_des_a1aef99a -->|contains| agents_skills_frontend_design_skill_design_princ_c8a9b2ff
+    agents_skills_karpathy_guidelines_skill_53620e1a -->|contains| agents_skills_karpathy_guidelines_skill_karpathy_d2a8deba
+    %% Omitted for readability: 11 nodes, 0 edges
+    class exception_handler_fd6a21bb function;
     class backend_main_py_exception_4a25ca32 klass;
+    class backend_main_py_request_ef69cb77 klass;
     class jsonresponse_ac9458b3 klass;
     class ratelimitexceeded_96d6420e klass;
-    class backend_main_py_request_ef69cb77 klass;
-    class exception_handler_fd6a21bb function;
     class backend_main_py_get_33edb66b function;
-    class backend_main_abdb2b1a module;
     class backend_main_general_exception_handler_62f46762 function;
-    class backend_main_health_check_5fa6a0db function;
-    class backend_main_lifespan_7f2efca5 function;
     class backend_main_rate_limit_handler_404ee5aa function;
+    class backend_main_health_check_5fa6a0db function;
+    class backend_main_root_5158ba1c function;
+    class agents_skills_frontend_design_skill_frontend_des_a1aef99a concept;
+    class agents_skills_frontend_design_skill_1b09e2b3 concept;
+    class agents_skills_frontend_design_skill_design_princ_c8a9b2ff concept;
+    class agents_skills_frontend_design_skill_ground_your_b7c4cf17 concept;
+    class frontend_package_dependencies_react_hook_form_ce60dc09 ui;
+    class ref_react_hook_form_386643e6 ui;
+    class agents_skills_karpathy_guidelines_skill_karpathy_d2a8deba concept;
+    class agents_skills_karpathy_guidelines_skill_53620e1a concept;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -694,38 +702,6 @@ flowchart LR
 </tr>
 <tr>
   <td>3</td>
-  <td><code>health_check()</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>health_check() node in backend/main.py.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>lifespan()</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>lifespan() node in backend/main.py.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>root()</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>root() node in backend/main.py.</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>analytics.py</code><br><small style="color:var(--muted)">backend/routers/analytics.py</small><br><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small><br>+17 more</td>
-  <td>Module file in backend/main.py.</td>
-</tr>
-<tr>
-  <td>7</td>
   <td><code>Exception</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -733,15 +709,7 @@ flowchart LR
   <td>Exception node in project.</td>
 </tr>
 <tr>
-  <td>8</td>
-  <td><code>get</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>get node in project.</td>
-</tr>
-<tr>
-  <td>9</td>
+  <td>4</td>
   <td><code>Request</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -749,7 +717,7 @@ flowchart LR
   <td>Request node in project.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>5</td>
   <td><code>exception_handler</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -757,7 +725,7 @@ flowchart LR
   <td>exception_handler node in project.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>6</td>
   <td><code>JSONResponse</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -765,7 +733,7 @@ flowchart LR
   <td>JSONResponse node in project.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>7</td>
   <td><code>RateLimitExceeded</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -773,15 +741,7 @@ flowchart LR
   <td>RateLimitExceeded node in project.</td>
 </tr>
 <tr>
-  <td>13</td>
-  <td><code>main.py — Entry point FastAPI AI Exam Assessment System Mengintegrasikan semua…</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for main.py — Entry point FastAPI AI Exam Assessment System Mengintegrasikan semua….</td>
-</tr>
-<tr>
-  <td>14</td>
+  <td>8</td>
   <td><code>Handler untuk rate limit exceeded — tampilkan pesan dalam Bahasa Indonesia.</code><br><small style="color:var(--muted)">backend/main.py</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -789,7 +749,7 @@ flowchart LR
   <td>Design note for Handler untuk rate limit exceeded — tampilkan pesan dalam Bahasa Indonesia..</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>9</td>
   <td><code>Handler untuk exception yang tidak tertangkap.</code><br><small style="color:var(--muted)">backend/main.py</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -797,111 +757,7 @@ flowchart LR
   <td>Design note for Handler untuk exception yang tidak tertangkap..</td>
 </tr>
 <tr>
-  <td>16</td>
-  <td><code>Health check endpoint untuk Docker healthcheck dan monitoring. Mengembalikan…</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Health check endpoint untuk Docker healthcheck dan monitoring. Mengembalikan….</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>Root endpoint — informasi API.</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Root endpoint — informasi API..</td>
-</tr>
-<tr>
-  <td>18</td>
-  <td><code>Lifecycle context manager — dijalankan saat startup dan shutdown.</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Lifecycle context manager — dijalankan saat startup dan shutdown..</td>
-</tr>
-<tr>
-  <td>19</td>
-  <td><code>Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)</code><br><small style="color:var(--muted)">backend/requirements.txt</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend).</td>
-</tr>
-<tr>
-  <td>20</td>
-  <td><code>Cloudflare Tunnel Ingress (exam.adi-muhamad.my.id -&gt; :80)</code><br><small style="color:var(--muted)">SERVER_ARCHITECTURE_AND_PORTS.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing Cloudflare Tunnel Ingress (exam.adi-muhamad.my.id -&gt; :80).</td>
-</tr>
-<tr>
-  <td>21</td>
-  <td><code>Proxmox VM 102 Server Architecture (192.168.1.102)</code><br><small style="color:var(--muted)">SERVER_ARCHITECTURE_AND_PORTS.md</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Documentation node describing Proxmox VM 102 Server Architecture (192.168.1.102).</td>
-</tr>
-<tr>
-  <td>22</td>
-  <td><code>contextlib</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>contextlib node in project.</td>
-</tr>
-<tr>
-  <td>23</td>
-  <td><code>fastapi_middleware_cors</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>fastapi_middleware_cors node in project.</td>
-</tr>
-<tr>
-  <td>24</td>
-  <td><code>fastapi_responses</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>hasil.py</code><br><small style="color:var(--muted)">backend/routers/hasil.py</small><br><code>mahasiswa.py</code><br><small style="color:var(--muted)">backend/routers/mahasiswa.py</small><br><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>fastapi_responses node in project.</td>
-</tr>
-<tr>
-  <td>25</td>
-  <td><code>slowapi</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small><br><code>upload.py</code><br><small style="color:var(--muted)">backend/routers/upload.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>slowapi node in project.</td>
-</tr>
-<tr>
-  <td>26</td>
-  <td><code>slowapi_errors</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>slowapi_errors node in project.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>slowapi_middleware</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>slowapi_middleware node in project.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>slowapi_util</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small><br><code>upload.py</code><br><small style="color:var(--muted)">backend/routers/upload.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>slowapi_util node in project.</td>
-</tr>
-<tr>
-  <td>29</td>
+  <td>10</td>
   <td><code>frontend-design/SKILL.md</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -909,12 +765,156 @@ flowchart LR
   <td>Documentation node describing frontend-design/SKILL.md.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>11</td>
   <td><code>Design principles</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Documentation node describing Design principles.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>Frontend Design</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Frontend Design.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>Ground your designs in the subject matter</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Ground your designs in the subject matter.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>More on writing in design</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing More on writing in design.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>Process: plan, review against the brief, build, critique</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Process: plan, review against the brief, build, critique.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>Restraint and self-critique</code><br><small style="color:var(--muted)">skills/frontend-design/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Restraint and self-critique.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>karpathy-guidelines/SKILL.md</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing karpathy-guidelines/SKILL.md.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>1. Think Before Coding</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing 1. Think Before Coding.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>2. Simplicity First</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing 2. Simplicity First.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>3. Surgical Changes</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing 3. Surgical Changes.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>4. Goal-Driven Execution</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing 4. Goal-Driven Execution.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>Karpathy Guidelines</code><br><small style="color:var(--muted)">skills/karpathy-guidelines/SKILL.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing Karpathy Guidelines.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>health_check()</code><br><small style="color:var(--muted)">backend/main.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>health_check() node in backend/main.py.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>root()</code><br><small style="color:var(--muted)">backend/main.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>root() node in backend/main.py.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>get</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>get node in project.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>Health check endpoint untuk Docker healthcheck dan monitoring. Mengembalikan…</code><br><small style="color:var(--muted)">backend/main.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Health check endpoint untuk Docker healthcheck dan monitoring. Mengembalikan….</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>Root endpoint — informasi API.</code><br><small style="color:var(--muted)">backend/main.py</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Design note for Root endpoint — informasi API..</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>react-hook-form@^7.51.4</code><br><small style="color:var(--muted)">frontend/package.json</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>react-hook-form@^7.51.4 node in frontend/package.json.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>react-hook-form</code><br><small style="color:var(--muted)">frontend/package.json</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>package.json</code><br><small style="color:var(--muted)">frontend/package.json</small><br><code>page.tsx</code><br><small style="color:var(--muted)">app/login/page.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>react-hook-form node in frontend/package.json.</td>
 </tr>
 </table>
 
@@ -923,35 +923,31 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>backend/main.py</code></td><td>12 nodes</td></tr>
+      <tr><td><code>backend/main.py</code></td><td>8 nodes</td></tr>
 <tr><td><code>skills/frontend-design/SKILL.md</code></td><td>7 nodes</td></tr>
 <tr><td><code>skills/karpathy-guidelines/SKILL.md</code></td><td>6 nodes</td></tr>
-<tr><td><code>SERVER_ARCHITECTURE_AND_PORTS.md</code></td><td>2 nodes</td></tr>
 <tr><td><code>frontend/package.json</code></td><td>2 nodes</td></tr>
-<tr><td><code>backend/requirements.txt</code></td><td>1 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x16, references x12, imports x7, explains x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x11, references x10, explains x4, declares x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 5. Ingestion & Updates ====== -->
 <h2 id="ingest-cache-update">5. Ingestion &amp; Updates</h2>
-<p>Ingestion &amp; Updates groups implementation around backend, email, drive, servicepy, mostly in backend/services/google_drive_service.py, backend/services/email_service.py, frontend/public/manifest.json. This section covers 166 nodes and 308 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Ingestion &amp; Updates groups implementation around backend, email, drive, models, mostly in backend/services/google_drive_service.py, backend/services/email_service.py, backend/routers/mahasiswa.py. This section covers 199 nodes and 374 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Ingestion &amp; Updates (166 nodes, 308 edges)
-    subgraph ingest_cache_update_backend_services_google_driv_d4609d8c["backend/services/google_drive_service.py"]
-        backend_services_google_drive_service_upload_fil_7ff009cc("upload_file_to_drive()<br/><small>backend/services/google_drive_service.py</small>")
-        backend_services_google_drive_service_build_fold_561cd074("_build_folder_path()<br/><small>backend/services/google_drive_service.py</small>")
-        backend_services_google_drive_service_get_or_cre_53ef7fc3("_get_or_create_folder()<br/><small>backend/services/google_drive_service.py</small>")
-        backend_services_google_drive_service_delete_fil_ed7c0519("delete_file_from_drive()<br/><small>backend/services/google_drive_service.py</small>")
-        backend_services_google_drive_service_get_drive_3fae0d81("_get_drive_service()<br/><small>backend/services/google_drive_service.py</small>")
+    %% Section: Ingestion &amp; Updates (199 nodes, 374 edges)
+    subgraph ingest_cache_update_backend_alembic_env_py_6dc40f8e["backend/alembic/env.py"]
+        backend_alembic_env_bfb7bf4f("env.py")
+        backend_alembic_env_run_migrations_offline_bf8fa44b("run_migrations_offline()<br/><small>backend/alembic/env.py</small>")
+        backend_alembic_env_get_url_c033c657("get_url()<br/><small>backend/alembic/env.py</small>")
     end
     subgraph ingest_cache_update_backend_routers_submission_p_2d3ba184["backend/routers/submission.py"]
         backend_routers_submission_606ab907("submission.py")
@@ -962,6 +958,10 @@ flowchart LR
         backend_models_email_log_emaillog_beb7b425("EmailLog<br/><small>backend/models/email_log.py</small>")
         backend_models_email_log_emaillog_repr_81f2e221("__repr__()<br/><small>backend/models/email_log.py</small>")
     end
+    subgraph ingest_cache_update_backend_models_job_log_py_e5c333ac["backend/models/job_log.py"]
+        backend_models_job_log_joblog_a8384823("JobLog<br/><small>backend/models/job_log.py</small>")
+        backend_models_job_log_joblog_repr_73d9dda9("__repr__()<br/><small>backend/models/job_log.py</small>")
+    end
     subgraph ingest_cache_update_backend_models_mahasiswa_py_5286bda7["backend/models/mahasiswa.py"]
         backend_models_mahasiswa_mahasiswa_f81d8449("Mahasiswa<br/><small>backend/models/mahasiswa.py</small>")
         backend_models_mahasiswa_mahasiswa_repr_f2573dc0("__repr__()<br/><small>backend/models/mahasiswa.py</small>")
@@ -970,47 +970,44 @@ flowchart LR
         backend_models_submission_submission_30f9ac08("Submission<br/><small>backend/models/submission.py</small>")
         backend_models_submission_submission_repr_c963bac9("__repr__()<br/><small>backend/models/submission.py</small>")
     end
-    backend_alembic_env_bfb7bf4f("env.py")
     backend_scratch_update_submission_6acbc083("scratch_update_submission.py")
+    backend_services_google_drive_service_upload_fil_7ff009cc("upload_file_to_drive()<br/><small>backend/services/google_drive_service.py</small>")
+    backend_test_drive_connection_44fb1a03("test_drive_connection.py")
     backend_test_drive_upload_0ee3785a("test_drive_upload.py")
-    backend_utils_manage_admin_bf6ee5cb("manage_admin.py")
     backend_models_mahasiswa_mahasiswa_f81d8449 -->|method| backend_models_mahasiswa_mahasiswa_repr_f2573dc0
     backend_models_email_log_emaillog_beb7b425 -->|method| backend_models_email_log_emaillog_repr_81f2e221
+    backend_models_job_log_joblog_a8384823 -->|method| backend_models_job_log_joblog_repr_73d9dda9
     backend_models_submission_submission_30f9ac08 -->|method| backend_models_submission_submission_repr_c963bac9
     backend_routers_submission_update_ocr_text_b5bd8941 -->|calls| backend_routers_submission_get_submission_23a9be7c
-    backend_services_google_drive_service_build_fold_561cd074 -->|calls| backend_services_google_drive_service_get_or_cre_53ef7fc3
-    backend_services_google_drive_service_delete_fil_ed7c0519 -->|calls| backend_services_google_drive_service_get_drive_3fae0d81
-    backend_services_google_drive_service_upload_fil_7ff009cc -->|calls| backend_services_google_drive_service_get_drive_3fae0d81
-    backend_services_google_drive_service_upload_fil_7ff009cc -->|calls| backend_services_google_drive_service_build_fold_561cd074
-    backend_test_drive_upload_0ee3785a -->|imports| backend_services_google_drive_service_delete_fil_ed7c0519
+    backend_alembic_env_run_migrations_offline_bf8fa44b -->|calls| backend_alembic_env_get_url_c033c657
     backend_test_drive_upload_0ee3785a -->|imports| backend_services_google_drive_service_upload_fil_7ff009cc
     backend_scratch_update_submission_6acbc083 -->|imports| backend_models_mahasiswa_mahasiswa_f81d8449
     backend_scratch_update_submission_6acbc083 -->|imports| backend_models_submission_submission_30f9ac08
     backend_routers_submission_606ab907 -->|imports| backend_models_submission_submission_30f9ac08
     backend_routers_submission_606ab907 -->|imports| backend_models_mahasiswa_mahasiswa_f81d8449
+    backend_routers_submission_606ab907 -->|imports| backend_models_job_log_joblog_a8384823
     backend_routers_submission_606ab907 -->|imports| backend_models_email_log_emaillog_beb7b425
-    backend_routers_submission_606ab907 -->|imports| backend_services_google_drive_service_delete_fil_ed7c0519
     backend_routers_submission_get_submission_23a9be7c -->|uses| backend_models_submission_submission_30f9ac08
     backend_routers_submission_update_ocr_text_b5bd8941 -->|uses| backend_models_submission_submission_30f9ac08
-    %% Omitted for readability: 148 nodes, 0 edges
-    class backend_services_google_drive_service_upload_fil_7ff009cc function;
-    class backend_services_google_drive_service_build_fold_561cd074 function;
-    class backend_services_google_drive_service_get_or_cre_53ef7fc3 function;
-    class backend_services_google_drive_service_delete_fil_ed7c0519 function;
-    class backend_services_google_drive_service_get_drive_3fae0d81 function;
+    %% Omitted for readability: 181 nodes, 0 edges
+    class backend_alembic_env_bfb7bf4f module;
+    class backend_alembic_env_run_migrations_offline_bf8fa44b function;
+    class backend_alembic_env_get_url_c033c657 function;
     class backend_routers_submission_606ab907 api;
     class backend_routers_submission_update_ocr_text_b5bd8941 function;
     class backend_routers_submission_get_submission_23a9be7c function;
     class backend_models_email_log_emaillog_beb7b425 klass;
     class backend_models_email_log_emaillog_repr_81f2e221 function;
+    class backend_models_job_log_joblog_a8384823 klass;
+    class backend_models_job_log_joblog_repr_73d9dda9 function;
     class backend_models_mahasiswa_mahasiswa_f81d8449 klass;
     class backend_models_mahasiswa_mahasiswa_repr_f2573dc0 function;
     class backend_models_submission_submission_30f9ac08 klass;
     class backend_models_submission_submission_repr_c963bac9 function;
-    class backend_alembic_env_bfb7bf4f module;
     class backend_scratch_update_submission_6acbc083 module;
+    class backend_services_google_drive_service_upload_fil_7ff009cc function;
+    class backend_test_drive_connection_44fb1a03 test;
     class backend_test_drive_upload_0ee3785a test;
-    class backend_utils_manage_admin_bf6ee5cb module;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1058,6 +1055,30 @@ flowchart LR
 </tr>
 <tr>
   <td>4</td>
+  <td><code>get_url()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>run_migrations_offline()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small><br><code>run_migrations_online()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td>No direct outbound edge</td>
+  <td>get_url() node in backend/alembic/env.py.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>run_migrations_offline()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>get_url()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td>run_migrations_offline() node in backend/alembic/env.py.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>run_migrations_online()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>get_url()</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td>run_migrations_online() node in backend/alembic/env.py.</td>
+</tr>
+<tr>
+  <td>7</td>
   <td><code>_build_folder_path()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1065,7 +1086,7 @@ flowchart LR
   <td>_build_folder_path() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>8</td>
   <td><code>_delete_existing_file()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1073,7 +1094,7 @@ flowchart LR
   <td>_delete_existing_file() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>6</td>
+  <td>9</td>
   <td><code>delete_file_from_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small><br><code>reset_submission()</code><br><small style="color:var(--muted)">backend/routers/submission.py</small><br><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small><br>+1 more</td>
@@ -1081,7 +1102,7 @@ flowchart LR
   <td>delete_file_from_drive() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>7</td>
+  <td>10</td>
   <td><code>_get_drive_service()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>delete_file_from_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small><br><code>test_drive_connection()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small><br><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1089,7 +1110,7 @@ flowchart LR
   <td>_get_drive_service() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>8</td>
+  <td>11</td>
   <td><code>_get_or_create_folder()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>_build_folder_path()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1097,7 +1118,7 @@ flowchart LR
   <td>_get_or_create_folder() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>12</td>
   <td><code>_sanitize_folder_name()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>_get_or_create_folder()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small><br><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1105,7 +1126,7 @@ flowchart LR
   <td>_sanitize_folder_name() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>13</td>
   <td><code>_set_public_reader_permission()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
@@ -1113,7 +1134,7 @@ flowchart LR
   <td>_set_public_reader_permission() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>14</td>
   <td><code>test_drive_connection()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small><br><code>setup_oauth.py</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small><br><code>test_drive_connection.py</code><br><small style="color:var(--muted)">backend/test_drive_connection.py</small></td>
@@ -1121,7 +1142,7 @@ flowchart LR
   <td>Verifies imports, entry points, or version behavior.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>15</td>
   <td><code>upload_file_to_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small><br><code>submit_upload_public()</code><br><small style="color:var(--muted)">backend/routers/upload.py</small><br><code>test_drive_upload.py</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small><br>+1 more</td>
@@ -1129,7 +1150,7 @@ flowchart LR
   <td>upload_file_to_drive() node in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>16</td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1137,7 +1158,7 @@ flowchart LR
   <td>main() node in backend/setup_oauth.py.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>17</td>
   <td><code>do_GET()</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1145,7 +1166,7 @@ flowchart LR
   <td>do_GET() node in backend/setup_oauth.py.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>18</td>
   <td><code>log_message()</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1153,7 +1174,7 @@ flowchart LR
   <td>log_message() node in backend/setup_oauth.py.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>19</td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td>External entry / no inbound edge</td>
@@ -1161,7 +1182,7 @@ flowchart LR
   <td>main() node in backend/test_drive_upload.py.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>20</td>
   <td><code>create_admin()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
@@ -1169,7 +1190,7 @@ flowchart LR
   <td>create_admin() node in backend/utils/manage_admin.py.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>21</td>
   <td><code>get_password_hash()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>create_admin()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small><br><code>reset_password()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
@@ -1177,7 +1198,7 @@ flowchart LR
   <td>Caches analysis results or computes cache keys.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>22</td>
   <td><code>list_admins()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
@@ -1185,7 +1206,7 @@ flowchart LR
   <td>list_admins() node in backend/utils/manage_admin.py.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>23</td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1193,7 +1214,7 @@ flowchart LR
   <td>main() node in backend/utils/manage_admin.py.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>24</td>
   <td><code>reset_password()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
@@ -1201,7 +1222,7 @@ flowchart LR
   <td>reset_password() node in backend/utils/manage_admin.py.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>25</td>
   <td><code>get_password_hash()</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>seed_admin()</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
@@ -1209,7 +1230,7 @@ flowchart LR
   <td>Caches analysis results or computes cache keys.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>26</td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -1217,7 +1238,7 @@ flowchart LR
   <td>main() node in backend/utils/seed_admin.py.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>27</td>
   <td><code>seed_admin()</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>main()</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
@@ -1225,7 +1246,15 @@ flowchart LR
   <td>seed_admin() node in backend/utils/seed_admin.py.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>28</td>
+  <td><code>env.py</code><br><small style="color:var(--muted)">backend/alembic/env.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>__init__.py</code><br><small style="color:var(--muted)">backend/models/__init__.py</small><br><code>database.py</code><br><small style="color:var(--muted)">backend/database.py</small><br><code>logging_config</code><br>+3 more</td>
+  <td>Module file in backend/alembic/env.py.</td>
+</tr>
+<tr>
+  <td>29</td>
   <td><code>google_drive_service.py</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small></td>
   <td><span class="tag tag-class">Module</span></td>
   <td><code>submission.py</code><br><small style="color:var(--muted)">backend/routers/submission.py</small><br><code>test_drive_connection.py</code><br><small style="color:var(--muted)">backend/test_drive_connection.py</small><br><code>test_drive_upload.py</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small></td>
@@ -1233,44 +1262,12 @@ flowchart LR
   <td>Module file in backend/services/google_drive_service.py.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>30</td>
   <td><code>setup_oauth.py</code><br><small style="color:var(--muted)">backend/setup_oauth.py</small></td>
   <td><span class="tag tag-class">Module</span></td>
   <td>External entry / no inbound edge</td>
   <td><code>json</code><br><code>os</code><br><code>sys</code><br>+1 more</td>
   <td>Module file in backend/setup_oauth.py.</td>
-</tr>
-<tr>
-  <td>27</td>
-  <td><code>test_drive_connection.py</code><br><small style="color:var(--muted)">backend/test_drive_connection.py</small></td>
-  <td><span class="tag tag-func">Test</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small><br><code>get_settings()</code><br><small style="color:var(--muted)">backend/config.py</small><br><code>google_drive_service.py</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small><br>+4 more</td>
-  <td>Module file in backend/test_drive_connection.py.</td>
-</tr>
-<tr>
-  <td>28</td>
-  <td><code>test_drive_upload.py</code><br><small style="color:var(--muted)">backend/test_drive_upload.py</small></td>
-  <td><span class="tag tag-func">Test</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>asyncio</code><br><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small><br><code>delete_file_from_drive()</code><br><small style="color:var(--muted)">backend/services/google_drive_service.py</small><br>+6 more</td>
-  <td>Module file in backend/test_drive_upload.py.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>manage_admin.py</code><br><small style="color:var(--muted)">backend/utils/manage_admin.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>admin.py</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>argparse</code><br>+4 more</td>
-  <td>Module file in backend/utils/manage_admin.py.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>seed_admin.py</code><br><small style="color:var(--muted)">backend/utils/seed_admin.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td>External entry / no inbound edge</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>admin.py</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>bcrypt</code><br>+4 more</td>
-  <td>Module file in backend/utils/seed_admin.py.</td>
 </tr>
 </table>
 
@@ -1281,29 +1278,29 @@ flowchart LR
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>backend/services/google_drive_service.py</code></td><td>20 nodes</td></tr>
 <tr><td><code>backend/services/email_service.py</code></td><td>19 nodes</td></tr>
+<tr><td><code>backend/routers/mahasiswa.py</code></td><td>17 nodes</td></tr>
 <tr><td><code>frontend/public/manifest.json</code></td><td>13 nodes</td></tr>
 <tr><td><code>backend/routers/submission.py</code></td><td>10 nodes</td></tr>
 <tr><td><code>backend/alembic/env.py</code></td><td>8 nodes</td></tr>
 <tr><td><code>backend/utils/manage_admin.py</code></td><td>8 nodes</td></tr>
 <tr><td><code>backend/utils/seed_admin.py</code></td><td>8 nodes</td></tr>
-<tr><td><code>backend/test_drive_upload.py</code></td><td>7 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x65, calls x50, imports x48, explains x48. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x67, explains x59, calls x50, imports x50. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 6. Serving API ====== -->
 <h2 id="serve-api">6. Serving API</h2>
-<p>Serving API groups implementation around backend, frontend, pagetsx, app, mostly in backend/utils/validators.py, backend/utils/exceptions.py, backend/schemas/upload.py. This section covers 288 nodes and 668 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Serving API groups implementation around backend, frontend, pagetsx, app, mostly in backend/utils/validators.py, backend/schemas/upload.py, backend/utils/exceptions.py. This section covers 350 nodes and 843 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Serving API (288 nodes, 668 edges)
+    %% Section: Serving API (350 nodes, 843 edges)
     subgraph serve_api_backend_schemas_upload_py_f8285ff7["backend/schemas/upload.py"]
         backend_schemas_upload_submituploadform_e7590208("SubmitUploadForm<br/><small>backend/schemas/upload.py</small>")
         backend_schemas_upload_submituploadform_nama_tid_72fa8c6f("nama_tidak_boleh_kosong()<br/><small>backend/schemas/upload.py</small>")
@@ -1313,9 +1310,9 @@ flowchart LR
         backend_models_admin_admin_983ca68e("Admin<br/><small>backend/models/admin.py</small>")
         backend_models_admin_admin_repr_ef0674a2("__repr__()<br/><small>backend/models/admin.py</small>")
     end
-    subgraph serve_api_backend_models_job_log_py_8fc54769["backend/models/job_log.py"]
-        backend_models_job_log_joblog_a8384823("JobLog<br/><small>backend/models/job_log.py</small>")
-        backend_models_job_log_joblog_repr_73d9dda9("__repr__()<br/><small>backend/models/job_log.py</small>")
+    subgraph serve_api_backend_models_hasil_penilaian_py_305acadb["backend/models/hasil_penilaian.py"]
+        backend_models_hasil_penilaian_hasilpenilaian_8e895ca2("HasilPenilaian<br/><small>backend/models/hasil_penilaian.py</small>")
+        backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3("__repr__()<br/><small>backend/models/hasil_penilaian.py</small>")
     end
     subgraph serve_api_backend_models_soal_py_49a2465e["backend/models/soal.py"]
         backend_models_soal_soal_e6599840("Soal<br/><small>backend/models/soal.py</small>")
@@ -1325,46 +1322,55 @@ flowchart LR
         backend_models_token_usage_log_tokenusagelog_7f5ea01e("TokenUsageLog<br/><small>backend/models/token_usage_log.py</small>")
         backend_models_token_usage_log_tokenusagelog_rep_ecfe06fd("__repr__()<br/><small>backend/models/token_usage_log.py</small>")
     end
-    frontend_app_dashboard_page_e5ca775f("page.tsx")
+    backend_main_abdb2b1a("main.py")
     backend_models_ujian_ujian_88e79a39("Ujian<br/><small>backend/models/ujian.py</small>")
     backend_routers_analytics_5d1d1cb3("analytics.py")
+    backend_routers_auth_2738ca15("auth.py")
+    backend_routers_hasil_7967fa91("hasil.py")
     backend_routers_ujian_f9491040("ujian.py")
     backend_routers_upload_19e2cc12("upload.py")
-    frontend_app_dashboard_hasil_page_30e98a3e("page.tsx")
-    frontend_app_dashboard_queue_page_a863c38b("page.tsx")
+    backend_models_hasil_penilaian_hasilpenilaian_8e895ca2 -->|method| backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3
     backend_models_token_usage_log_tokenusagelog_7f5ea01e -->|method| backend_models_token_usage_log_tokenusagelog_rep_ecfe06fd
     backend_schemas_upload_submituploadform_e7590208 -->|method| backend_schemas_upload_submituploadform_nama_tid_72fa8c6f
     backend_schemas_upload_submituploadform_e7590208 -->|method| backend_schemas_upload_submituploadform_nim_hany_65d732d7
-    backend_models_job_log_joblog_a8384823 -->|method| backend_models_job_log_joblog_repr_73d9dda9
     backend_models_admin_admin_983ca68e -->|method| backend_models_admin_admin_repr_ef0674a2
     backend_models_soal_soal_e6599840 -->|method| backend_models_soal_soal_repr_a0385f8b
     backend_routers_analytics_5d1d1cb3 -->|imports| backend_models_admin_admin_983ca68e
     backend_routers_analytics_5d1d1cb3 -->|imports| backend_models_ujian_ujian_88e79a39
+    backend_routers_analytics_5d1d1cb3 -->|imports| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
     backend_routers_analytics_5d1d1cb3 -->|imports| backend_models_token_usage_log_tokenusagelog_7f5ea01e
-    backend_routers_upload_19e2cc12 -->|imports| backend_models_job_log_joblog_a8384823
+    backend_routers_hasil_7967fa91 -->|imports| backend_models_admin_admin_983ca68e
+    backend_routers_hasil_7967fa91 -->|imports| backend_models_hasil_penilaian_hasilpenilaian_8e895ca2
+    backend_routers_hasil_7967fa91 -->|imports| backend_models_ujian_ujian_88e79a39
+    backend_main_abdb2b1a -->|imports| backend_routers_auth_2738ca15
+    backend_main_abdb2b1a -->|imports| backend_routers_upload_19e2cc12
+    backend_main_abdb2b1a -->|imports| backend_routers_ujian_f9491040
+    backend_main_abdb2b1a -->|imports| backend_routers_hasil_7967fa91
+    backend_main_abdb2b1a -->|imports| backend_routers_analytics_5d1d1cb3
+    backend_routers_auth_2738ca15 -->|imports| backend_models_admin_admin_983ca68e
     backend_routers_upload_19e2cc12 -->|imports| backend_models_ujian_ujian_88e79a39
     backend_routers_ujian_f9491040 -->|imports| backend_models_admin_admin_983ca68e
     backend_routers_ujian_f9491040 -->|imports| backend_models_ujian_ujian_88e79a39
     backend_routers_ujian_f9491040 -->|imports| backend_models_soal_soal_e6599840
-    %% Omitted for readability: 270 nodes, 0 edges
+    %% Omitted for readability: 332 nodes, 0 edges
     class backend_schemas_upload_submituploadform_e7590208 klass;
     class backend_schemas_upload_submituploadform_nama_tid_72fa8c6f function;
     class backend_schemas_upload_submituploadform_nim_hany_65d732d7 function;
     class backend_models_admin_admin_983ca68e klass;
     class backend_models_admin_admin_repr_ef0674a2 function;
-    class backend_models_job_log_joblog_a8384823 klass;
-    class backend_models_job_log_joblog_repr_73d9dda9 function;
+    class backend_models_hasil_penilaian_hasilpenilaian_8e895ca2 klass;
+    class backend_models_hasil_penilaian_hasilpenilaian_re_d39248b3 function;
     class backend_models_soal_soal_e6599840 klass;
     class backend_models_soal_soal_repr_a0385f8b function;
     class backend_models_token_usage_log_tokenusagelog_7f5ea01e klass;
     class backend_models_token_usage_log_tokenusagelog_rep_ecfe06fd function;
-    class frontend_app_dashboard_page_e5ca775f ui;
+    class backend_main_abdb2b1a module;
     class backend_models_ujian_ujian_88e79a39 klass;
     class backend_routers_analytics_5d1d1cb3 api;
+    class backend_routers_auth_2738ca15 api;
+    class backend_routers_hasil_7967fa91 api;
     class backend_routers_ujian_f9491040 api;
     class backend_routers_upload_19e2cc12 api;
-    class frontend_app_dashboard_hasil_page_30e98a3e ui;
-    class frontend_app_dashboard_queue_page_a863c38b ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1484,6 +1490,22 @@ flowchart LR
 </tr>
 <tr>
   <td>13</td>
+  <td><code>NavGroup</code><br><small style="color:var(--muted)">components/layout/Sidebar.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NavGroup node in components/layout/Sidebar.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>NavItem</code><br><small style="color:var(--muted)">components/layout/Sidebar.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>NavItem node in components/layout/Sidebar.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
   <td><code>StatusBadgeProps</code><br><small style="color:var(--muted)">components/ui/StatusBadge.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1491,7 +1513,7 @@ flowchart LR
   <td>StatusBadgeProps node in components/ui/StatusBadge.tsx.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>16</td>
   <td><code>AnalyticsPage()</code><br><small style="color:var(--muted)">dashboard/analytics/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1499,7 +1521,7 @@ flowchart LR
   <td>Orchestrates analysis and returns structured documentation data.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>17</td>
   <td><code>HasilPage()</code><br><small style="color:var(--muted)">dashboard/hasil/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1507,7 +1529,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>18</td>
   <td><code>getJawabanBersihFormatted()</code><br><small style="color:var(--muted)">hasil/[submission_id]/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>HasilDetailPage()</code><br><small style="color:var(--muted)">hasil/[submission_id]/page.tsx</small></td>
@@ -1515,7 +1537,7 @@ flowchart LR
   <td>getJawabanBersihFormatted() node in hasil/[submission_id]/page.tsx.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>19</td>
   <td><code>HasilDetailPage()</code><br><small style="color:var(--muted)">hasil/[submission_id]/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1523,7 +1545,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>20</td>
   <td><code>MahasiswaPage()</code><br><small style="color:var(--muted)">dashboard/mahasiswa/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1531,7 +1553,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>21</td>
   <td><code>MataKuliahPage()</code><br><small style="color:var(--muted)">dashboard/mata-kuliah/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1539,7 +1561,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>22</td>
   <td><code>DashboardPage()</code><br><small style="color:var(--muted)">app/dashboard/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1547,7 +1569,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>23</td>
   <td><code>StatCard()</code><br><small style="color:var(--muted)">app/dashboard/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>DashboardPage()</code><br><small style="color:var(--muted)">app/dashboard/page.tsx</small></td>
@@ -1555,7 +1577,7 @@ flowchart LR
   <td>StatCard() node in app/dashboard/page.tsx.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>24</td>
   <td><code>ProfilPage()</code><br><small style="color:var(--muted)">dashboard/profil/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1563,7 +1585,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>25</td>
   <td><code>QueuePage()</code><br><small style="color:var(--muted)">dashboard/queue/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1571,7 +1593,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>26</td>
   <td><code>getEmbedUrl()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>ReviewPageContent()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
@@ -1579,7 +1601,7 @@ flowchart LR
   <td>getEmbedUrl() node in dashboard/review/page.tsx.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>27</td>
   <td><code>getJawabanBersihFormatted()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>ReviewPageContent()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
@@ -1587,7 +1609,7 @@ flowchart LR
   <td>getJawabanBersihFormatted() node in dashboard/review/page.tsx.</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>28</td>
   <td><code>ReviewPage()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
@@ -1595,7 +1617,7 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>29</td>
   <td><code>ReviewPageContent()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td><code>ReviewPage()</code><br><small style="color:var(--muted)">dashboard/review/page.tsx</small></td>
@@ -1603,28 +1625,12 @@ flowchart LR
   <td>Organizes documentation pages, navigation, or content lookup.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>30</td>
   <td><code>BuatUjianPage()</code><br><small style="color:var(--muted)">ujian/buat/page.tsx</small></td>
   <td><span class="tag tag-hook">UI</span></td>
   <td>External entry / no inbound edge</td>
   <td><code>DashboardLayout()</code><br><small style="color:var(--muted)">components/layout/DashboardLayout.tsx</small></td>
   <td>Organizes documentation pages, navigation, or content lookup.</td>
-</tr>
-<tr>
-  <td>29</td>
-  <td><code>formatDateTime()</code><br><small style="color:var(--muted)">ujian/[id]/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>UjianDetailPage()</code><br><small style="color:var(--muted)">ujian/[id]/page.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>formatDateTime() node in ujian/[id]/page.tsx.</td>
-</tr>
-<tr>
-  <td>30</td>
-  <td><code>toLocalDatetimeInput()</code><br><small style="color:var(--muted)">ujian/[id]/page.tsx</small></td>
-  <td><span class="tag tag-hook">UI</span></td>
-  <td><code>UjianDetailPage()</code><br><small style="color:var(--muted)">ujian/[id]/page.tsx</small></td>
-  <td>No direct outbound edge</td>
-  <td>toLocalDatetimeInput() node in ujian/[id]/page.tsx.</td>
 </tr>
 </table>
 
@@ -1636,43 +1642,28 @@ flowchart LR
       <tr><td><code>backend/utils/validators.py</code></td><td>20 nodes</td></tr>
 <tr><td><code>backend/schemas/upload.py</code></td><td>14 nodes</td></tr>
 <tr><td><code>backend/utils/exceptions.py</code></td><td>14 nodes</td></tr>
+<tr><td><code>backend/services/auth_service.py</code></td><td>12 nodes</td></tr>
 <tr><td><code>backend/services/datalab_service.py</code></td><td>11 nodes</td></tr>
 <tr><td><code>frontend/lib/api.ts</code></td><td>11 nodes</td></tr>
 <tr><td><code>backend/routers/auth.py</code></td><td>10 nodes</td></tr>
 <tr><td><code>backend/schemas/auth.py</code></td><td>10 nodes</td></tr>
-<tr><td><code>frontend/lib/utils.ts</code></td><td>10 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x143, contains x139, imports x109, calls x65. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x201, contains x156, imports x152, uses x79. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 7. Tests & Fixtures ====== -->
 <h2 id="tests-fixtures">7. Tests &amp; Fixtures</h2>
-<p>Tests &amp; Fixtures groups implementation around backend, configpy, test, celery, mostly in backend/config.py, backend/test_pipeline.py, backend/workers/celery_app.py. This section covers 18 nodes and 20 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Tests &amp; Fixtures groups implementation around test, backend, pipelinepy, scoring, mostly in backend/test_pipeline.py, backend/services/openai_service.py. This section covers 8 nodes and 7 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Tests &amp; Fixtures (18 nodes, 20 edges)
-    subgraph tests_fixtures_backend_config_py_b60f82e1["backend/config.py"]
-        backend_config_b9e47c5e("config.py")
-        backend_config_get_settings_c159af28("get_settings()<br/><small>backend/config.py</small>")
-        backend_config_settings_49ef54f8("Settings<br/><small>backend/config.py</small>")
-        backend_config_rationale_14_1684ce1e("Kelas konfigurasi utama menggunakan Pyd...<br/><small>backend/config.py</small>")
-        backend_config_rationale_101_57823990("Mengembalikan instance Settings yang di...<br/><small>backend/config.py</small>")
-        backend_config_rationale_1_f800f73f("config.py — Konfigurasi aplikasi dari e...<br/><small>backend/config.py</small>")
-    end
-    subgraph tests_fixtures_External_generated_473753cb["External / generated"]
-        functools_080913a9("functools")
-        pydantic_settings_3e506e75("pydantic_settings")
-        traceback_efac37b5("traceback")
-        celery_641e83ce("celery")
-        basesettings_10620791("BaseSettings")
-    end
+    %% Section: Tests &amp; Fixtures (8 nodes, 7 edges)
     subgraph tests_fixtures_backend_test_pipeline_py_f151cf7c["backend/test_pipeline.py"]
         backend_test_pipeline_3bd1a5f0("test_pipeline.py")
         backend_test_pipeline_mocksoal_3a7cb93b("MockSoal<br/><small>backend/test_pipeline.py</small>")
@@ -1680,38 +1671,22 @@ flowchart LR
         backend_test_pipeline_test_ocr_88027e3c("test_ocr()<br/><small>backend/test_pipeline.py</small>")
         backend_test_pipeline_rationale_2_1b9527a2("Script test end-to-end pipeline (OCR →...<br/><small>backend/test_pipeline.py</small>")
     end
-    subgraph tests_fixtures_backend_workers_celery_app_py_5066e5f1["backend/workers/celery_app.py"]
-        backend_workers_celery_app_e79ece63("celery_app.py")
-        backend_workers_celery_app_rationale_1_b8d88049("workers/celery_app.py — Konfigurasi Cel...<br/><small>backend/workers/celery_app.py</small>")
+    subgraph tests_fixtures_backend_services_openai_service_p_72fd1cc9["backend/services/openai_service.py"]
+        backend_services_openai_service_validate_scoring_5c9439db("validate_scoring_output()<br/><small>backend/services/openai_service.py</small>")
+        backend_services_openai_service_rationale_333_7912d9cb("Validasi output scoring sebelum disimpa...<br/><small>backend/services/openai_service.py</small>")
     end
+    traceback_efac37b5("traceback")
     backend_test_pipeline_mocksoal_3a7cb93b -->|method| backend_test_pipeline_mocksoal_init_9c7b45c2
-    backend_config_get_settings_c159af28 -->|calls| backend_config_settings_49ef54f8
-    backend_config_b9e47c5e -->|imports| functools_080913a9
-    backend_config_b9e47c5e -->|imports| pydantic_settings_3e506e75
+    backend_test_pipeline_3bd1a5f0 -->|imports| backend_services_openai_service_validate_scoring_5c9439db
     backend_test_pipeline_3bd1a5f0 -->|imports| traceback_efac37b5
-    backend_test_pipeline_3bd1a5f0 -->|imports| backend_config_get_settings_c159af28
-    backend_test_pipeline_3bd1a5f0 -->|imports| backend_config_b9e47c5e
-    backend_workers_celery_app_e79ece63 -->|imports| backend_config_get_settings_c159af28
-    backend_workers_celery_app_e79ece63 -->|imports| backend_config_b9e47c5e
-    backend_workers_celery_app_e79ece63 -->|imports| celery_641e83ce
-    class backend_config_b9e47c5e module;
-    class backend_config_get_settings_c159af28 function;
-    class backend_config_settings_49ef54f8 klass;
-    class backend_config_rationale_14_1684ce1e concept;
-    class backend_config_rationale_101_57823990 concept;
-    class backend_config_rationale_1_f800f73f concept;
-    class functools_080913a9 function;
-    class pydantic_settings_3e506e75 function;
-    class traceback_efac37b5 function;
-    class celery_641e83ce function;
-    class basesettings_10620791 klass;
     class backend_test_pipeline_3bd1a5f0 test;
     class backend_test_pipeline_mocksoal_3a7cb93b test;
     class backend_test_pipeline_mocksoal_init_9c7b45c2 test;
     class backend_test_pipeline_test_ocr_88027e3c test;
     class backend_test_pipeline_rationale_2_1b9527a2 concept;
-    class backend_workers_celery_app_e79ece63 module;
-    class backend_workers_celery_app_rationale_1_b8d88049 concept;
+    class backend_services_openai_service_validate_scoring_5c9439db function;
+    class backend_services_openai_service_rationale_333_7912d9cb concept;
+    class traceback_efac37b5 function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -1735,14 +1710,6 @@ flowchart LR
 </tr>
 <tr>
   <td>1</td>
-  <td><code>Settings</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td><code>get_settings()</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>Settings node in backend/config.py.</td>
-</tr>
-<tr>
-  <td>2</td>
   <td><code>MockSoal</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td>External entry / no inbound edge</td>
@@ -1750,15 +1717,15 @@ flowchart LR
   <td>MockSoal node in backend/test_pipeline.py.</td>
 </tr>
 <tr>
-  <td>3</td>
-  <td><code>get_settings()</code><br><small style="color:var(--muted)">backend/config.py</small></td>
+  <td>2</td>
+  <td><code>validate_scoring_output()</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small></td>
   <td><span class="tag tag-func">Function</span></td>
-  <td><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small><br><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small><br>+12 more</td>
-  <td><code>Settings</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td>get_settings() node in backend/config.py.</td>
+  <td><code>process_scoring_task()</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small><br><code>test_pipeline.py</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
+  <td><code>OpenAIParseError</code><br><small style="color:var(--muted)">backend/utils/exceptions.py</small></td>
+  <td>validate_scoring_output() node in backend/services/openai_service.py.</td>
 </tr>
 <tr>
-  <td>4</td>
+  <td>3</td>
   <td><code>.__init__()</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td><code>MockSoal</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
@@ -1766,7 +1733,7 @@ flowchart LR
   <td>.__init__() node in backend/test_pipeline.py.</td>
 </tr>
 <tr>
-  <td>5</td>
+  <td>4</td>
   <td><code>test_ocr()</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td>External entry / no inbound edge</td>
@@ -1774,15 +1741,7 @@ flowchart LR
   <td>Verifies imports, entry points, or version behavior.</td>
 </tr>
 <tr>
-  <td>6</td>
-  <td><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small><br><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small><br>+12 more</td>
-  <td><code>functools</code><br><code>pydantic_settings</code></td>
-  <td>Module file in backend/config.py.</td>
-</tr>
-<tr>
-  <td>7</td>
+  <td>5</td>
   <td><code>test_pipeline.py</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
   <td><span class="tag tag-func">Test</span></td>
   <td>External entry / no inbound edge</td>
@@ -1790,47 +1749,15 @@ flowchart LR
   <td>Module file in backend/test_pipeline.py.</td>
 </tr>
 <tr>
-  <td>8</td>
-  <td><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>tasks.py</code><br><small style="color:var(--muted)">backend/workers/tasks.py</small></td>
-  <td><code>celery</code><br><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small><br><code>get_settings()</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td>Module file in backend/workers/celery_app.py.</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>BaseSettings</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-class">Class</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>BaseSettings node in project.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>config.py — Konfigurasi aplikasi dari environment variables AI Exam Assessment…</code><br><small style="color:var(--muted)">backend/config.py</small></td>
+  <td>6</td>
+  <td><code>Validasi output scoring sebelum disimpan ke database. Cek: - Semua field wajib…</code><br><small style="color:var(--muted)">backend/services/openai_service.py</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
-  <td>Design note for config.py — Konfigurasi aplikasi dari environment variables AI Exam Assessment….</td>
+  <td>Design note for Validasi output scoring sebelum disimpan ke database. Cek: - Semua field wajib….</td>
 </tr>
 <tr>
-  <td>11</td>
-  <td><code>Mengembalikan instance Settings yang di-cache. Gunakan sebagai dependency di…</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Mengembalikan instance Settings yang di-cache. Gunakan sebagai dependency di….</td>
-</tr>
-<tr>
-  <td>12</td>
-  <td><code>Kelas konfigurasi utama menggunakan Pydantic Settings. Nilai diambil otomatis…</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Kelas konfigurasi utama menggunakan Pydantic Settings. Nilai diambil otomatis….</td>
-</tr>
-<tr>
-  <td>13</td>
+  <td>7</td>
   <td><code>Script test end-to-end pipeline (OCR → Scoring) secara langsung (tanpa Celery).…</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -1838,39 +1765,7 @@ flowchart LR
   <td>Design note for Script test end-to-end pipeline (OCR → Scoring) secara langsung (tanpa Celery).….</td>
 </tr>
 <tr>
-  <td>14</td>
-  <td><code>workers/celery_app.py — Konfigurasi Celery Application AI Exam Assessment…</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for workers/celery_app.py — Konfigurasi Celery Application AI Exam Assessment….</td>
-</tr>
-<tr>
-  <td>15</td>
-  <td><code>celery</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>celery_app.py</code><br><small style="color:var(--muted)">backend/workers/celery_app.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>celery node in project.</td>
-</tr>
-<tr>
-  <td>16</td>
-  <td><code>functools</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>functools node in project.</td>
-</tr>
-<tr>
-  <td>17</td>
-  <td><code>pydantic_settings</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>config.py</code><br><small style="color:var(--muted)">backend/config.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>pydantic_settings node in project.</td>
-</tr>
-<tr>
-  <td>18</td>
+  <td>8</td>
   <td><code>traceback</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td><code>test_pipeline.py</code><br><small style="color:var(--muted)">backend/test_pipeline.py</small></td>
@@ -1884,26 +1779,25 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>backend/config.py</code></td><td>6 nodes</td></tr>
-<tr><td><code>backend/test_pipeline.py</code></td><td>5 nodes</td></tr>
-<tr><td><code>backend/workers/celery_app.py</code></td><td>2 nodes</td></tr>
+      <tr><td><code>backend/test_pipeline.py</code></td><td>5 nodes</td></tr>
+<tr><td><code>backend/services/openai_service.py</code></td><td>2 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: imports x5, explains x5, contains x4, imports x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x2, contains x2, explains x2, method x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
 
 <!-- ====== 8. Mata Kuliahpy Backend ====== -->
 <h2 id="mata-kuliahpy-backend">8. Mata Kuliahpy Backend</h2>
-<p>Mata Kuliahpy Backend groups implementation around mata, kuliahpy, backend, schemas, mostly in backend/schemas/mata_kuliah.py, backend/routers/mata_kuliah.py, backend/models/mata_kuliah.py. This section covers 18 nodes and 33 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<p>Mata Kuliahpy Backend groups implementation around mata, kuliahpy, backend, schemas, mostly in backend/schemas/mata_kuliah.py, backend/models/mata_kuliah.py, backend/routers/mata_kuliah.py. This section covers 17 nodes and 25 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Mata Kuliahpy Backend (18 nodes, 33 edges)
+    %% Section: Mata Kuliahpy Backend (17 nodes, 25 edges)
     subgraph mata_kuliahpy_backend_External_generated_eb47b1bc["External / generated"]
         backend_models_mata_kuliah_py_base_ca2b9164("Base")
         backend_schemas_mata_kuliah_py_basemodel_5c15c820("BaseModel")
@@ -1916,26 +1810,20 @@ flowchart LR
         backend_schemas_mata_kuliah_matakuliahcreate_61bfecf6("MataKuliahCreate<br/><small>backend/schemas/mata_kuliah.py</small>")
         backend_schemas_mata_kuliah_matakuliahresponse_0f689e31("MataKuliahResponse<br/><small>backend/schemas/mata_kuliah.py</small>")
         backend_schemas_mata_kuliah_matakuliahupdate_2dd28b95("MataKuliahUpdate<br/><small>backend/schemas/mata_kuliah.py</small>")
-        backend_schemas_mata_kuliah_3fd19df5("mata_kuliah.py")
         backend_schemas_mata_kuliah_matakuliahbase_603110c6("MataKuliahBase<br/><small>backend/schemas/mata_kuliah.py</small>")
-    end
-    subgraph mata_kuliahpy_backend_backend_routers_mata_kulia_e55715d9["backend/routers/mata_kuliah.py"]
-        backend_routers_mata_kuliah_e1d93189("mata_kuliah.py")
-        backend_routers_mata_kuliah_create_mata_kuliah_1959530c("create_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
-        backend_routers_mata_kuliah_update_mata_kuliah_ef1a493b("update_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
-        backend_routers_mata_kuliah_list_mata_kuliah_b267395b("list_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
+        backend_schemas_mata_kuliah_3fd19df5("mata_kuliah.py")
     end
     subgraph mata_kuliahpy_backend_backend_models_mata_kuliah_a9c6bc1c["backend/models/mata_kuliah.py"]
         backend_models_mata_kuliah_matakuliah_55fe0c58("MataKuliah<br/><small>backend/models/mata_kuliah.py</small>")
         backend_models_mata_kuliah_matakuliah_repr_564a2ae2("__repr__()<br/><small>backend/models/mata_kuliah.py</small>")
         backend_models_mata_kuliah_rationale_17_4ba82230("Model tabel mata_kuliah. Dikelola oleh...<br/><small>backend/models/mata_kuliah.py</small>")
     end
+    subgraph mata_kuliahpy_backend_backend_routers_mata_kulia_e55715d9["backend/routers/mata_kuliah.py"]
+        backend_routers_mata_kuliah_create_mata_kuliah_1959530c("create_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
+        backend_routers_mata_kuliah_update_mata_kuliah_ef1a493b("update_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
+        backend_routers_mata_kuliah_list_mata_kuliah_b267395b("list_mata_kuliah()<br/><small>backend/routers/mata_kuliah.py</small>")
+    end
     backend_models_mata_kuliah_matakuliah_55fe0c58 -->|method| backend_models_mata_kuliah_matakuliah_repr_564a2ae2
-    backend_routers_mata_kuliah_e1d93189 -->|imports| backend_models_mata_kuliah_matakuliah_55fe0c58
-    backend_routers_mata_kuliah_e1d93189 -->|imports| backend_schemas_mata_kuliah_matakuliahcreate_61bfecf6
-    backend_routers_mata_kuliah_e1d93189 -->|imports| backend_schemas_mata_kuliah_matakuliahresponse_0f689e31
-    backend_routers_mata_kuliah_e1d93189 -->|imports| backend_schemas_mata_kuliah_matakuliahupdate_2dd28b95
-    backend_routers_mata_kuliah_e1d93189 -->|imports| backend_schemas_mata_kuliah_3fd19df5
     backend_routers_mata_kuliah_create_mata_kuliah_1959530c -->|uses| backend_schemas_mata_kuliah_matakuliahcreate_61bfecf6
     backend_routers_mata_kuliah_create_mata_kuliah_1959530c -->|uses| backend_schemas_mata_kuliah_matakuliahresponse_0f689e31
     backend_routers_mata_kuliah_create_mata_kuliah_1959530c -->|uses| backend_models_mata_kuliah_matakuliah_55fe0c58
@@ -1953,15 +1841,14 @@ flowchart LR
     class backend_schemas_mata_kuliah_matakuliahcreate_61bfecf6 klass;
     class backend_schemas_mata_kuliah_matakuliahresponse_0f689e31 klass;
     class backend_schemas_mata_kuliah_matakuliahupdate_2dd28b95 klass;
-    class backend_schemas_mata_kuliah_3fd19df5 module;
     class backend_schemas_mata_kuliah_matakuliahbase_603110c6 klass;
-    class backend_routers_mata_kuliah_e1d93189 api;
-    class backend_routers_mata_kuliah_create_mata_kuliah_1959530c function;
-    class backend_routers_mata_kuliah_update_mata_kuliah_ef1a493b function;
-    class backend_routers_mata_kuliah_list_mata_kuliah_b267395b function;
+    class backend_schemas_mata_kuliah_3fd19df5 module;
     class backend_models_mata_kuliah_matakuliah_55fe0c58 klass;
     class backend_models_mata_kuliah_matakuliah_repr_564a2ae2 function;
     class backend_models_mata_kuliah_rationale_17_4ba82230 concept;
+    class backend_routers_mata_kuliah_create_mata_kuliah_1959530c function;
+    class backend_routers_mata_kuliah_update_mata_kuliah_ef1a493b function;
+    class backend_routers_mata_kuliah_list_mata_kuliah_b267395b function;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -2065,14 +1952,6 @@ flowchart LR
 </tr>
 <tr>
   <td>11</td>
-  <td><code>routers/mata_kuliah.py</code><br><small style="color:var(--muted)">backend/routers/mata_kuliah.py</small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>main.py</code><br><small style="color:var(--muted)">backend/main.py</small></td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>admin.py</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small><br>+14 more</td>
-  <td>Module file in backend/routers/mata_kuliah.py.</td>
-</tr>
-<tr>
-  <td>12</td>
   <td><code>get</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -2080,7 +1959,7 @@ flowchart LR
   <td>get node in project.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>12</td>
   <td><code>post</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -2088,7 +1967,7 @@ flowchart LR
   <td>post node in project.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>13</td>
   <td><code>put</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -2096,7 +1975,7 @@ flowchart LR
   <td>put node in project.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>14</td>
   <td><code>Session</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -2104,7 +1983,7 @@ flowchart LR
   <td>Session node in project.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>15</td>
   <td><code>schemas/mata_kuliah.py</code><br><small style="color:var(--muted)">backend/schemas/mata_kuliah.py</small></td>
   <td><span class="tag tag-class">Module</span></td>
   <td><code>mata_kuliah.py</code><br><small style="color:var(--muted)">backend/routers/mata_kuliah.py</small></td>
@@ -2112,7 +1991,7 @@ flowchart LR
   <td>Module file in backend/schemas/mata_kuliah.py.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>16</td>
   <td><code>BaseModel</code><br><small style="color:var(--muted)"></small></td>
   <td><span class="tag tag-class">Class</span></td>
   <td>External entry / no inbound edge</td>
@@ -2120,7 +1999,7 @@ flowchart LR
   <td>BaseModel node in project.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>17</td>
   <td><code>Model tabel mata_kuliah. Dikelola oleh dosen melalui dashboard admin.</code><br><small style="color:var(--muted)">backend/models/mata_kuliah.py</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -2135,13 +2014,13 @@ flowchart LR
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
       <tr><td><code>backend/schemas/mata_kuliah.py</code></td><td>5 nodes</td></tr>
-<tr><td><code>backend/routers/mata_kuliah.py</code></td><td>4 nodes</td></tr>
 <tr><td><code>backend/models/mata_kuliah.py</code></td><td>3 nodes</td></tr>
+<tr><td><code>backend/routers/mata_kuliah.py</code></td><td>3 nodes</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: uses x8, contains x7, references x6, inherits x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: uses x8, references x6, inherits x5, contains x4. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -2475,164 +2354,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 11. Backend Auth Servicepy ====== -->
-<h2 id="backend-auth-servicepy">11. Backend Auth Servicepy</h2>
-<p>Backend Auth Servicepy groups implementation around backend, auth, servicepy, services, mostly in backend/services/auth_service.py, backend/database.py. This section covers 10 nodes and 9 internal edges; the diagram shows only representative relationships to stay readable.</p>
-
-<div class="mermaid">
-%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
-flowchart LR
-    %% Section: Backend Auth Servicepy (10 nodes, 9 edges)
-    subgraph backend_auth_servicepy_backend_services_auth_ser_dff9d3ba["backend/services/auth_service.py"]
-        backend_services_auth_service_70e2eb73("auth_service.py")
-        backend_services_auth_service_get_password_hash_e0611e7e("get_password_hash()<br/><small>backend/services/auth_service.py</small>")
-        backend_services_auth_service_verify_password_98b649fb("verify_password()<br/><small>backend/services/auth_service.py</small>")
-        backend_services_auth_service_rationale_35_626de86d("Hash password menggunakan bcrypt. Selal...<br/><small>backend/services/auth_service.py</small>")
-        backend_services_auth_service_rationale_46_6bffbd5c("Verifikasi password plain text terhadap...<br/><small>backend/services/auth_service.py</small>")
-        backend_services_auth_service_rationale_1_42d67991("services/auth_service.py — Layanan aute...<br/><small>backend/services/auth_service.py</small>")
-    end
-    subgraph backend_auth_servicepy_External_generated_3fdde015["External / generated"]
-        fastapi_security_5cd16ee7("fastapi_security")
-        jose_4a3487e5("jose")
-    end
-    subgraph backend_auth_servicepy_backend_database_py_745c7df0["backend/database.py"]
-        backend_database_get_db_1e1fd2d1("get_db()<br/><small>backend/database.py</small>")
-        backend_database_rationale_32_277003bc("Dependency function untuk mendapatkan d...<br/><small>backend/database.py</small>")
-    end
-    backend_services_auth_service_70e2eb73 -->|imports| backend_database_get_db_1e1fd2d1
-    backend_services_auth_service_70e2eb73 -->|imports| fastapi_security_5cd16ee7
-    backend_services_auth_service_70e2eb73 -->|imports| jose_4a3487e5
-    class backend_services_auth_service_70e2eb73 module;
-    class backend_services_auth_service_get_password_hash_e0611e7e function;
-    class backend_services_auth_service_verify_password_98b649fb function;
-    class backend_services_auth_service_rationale_35_626de86d concept;
-    class backend_services_auth_service_rationale_46_6bffbd5c concept;
-    class backend_services_auth_service_rationale_1_42d67991 concept;
-    class fastapi_security_5cd16ee7 api;
-    class jose_4a3487e5 function;
-    class backend_database_get_db_1e1fd2d1 function;
-    class backend_database_rationale_32_277003bc concept;
-    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
-    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
-    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
-    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
-    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
-    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
-    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
-    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
-    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
-</div>
-
-<h3>Call Details</h3>
-<table class="call-table">
-<tr>
-  <th style="width:5%">#</th>
-  <th style="width:28%">Node</th>
-  <th style="width:10%">Type</th>
-  <th style="width:17%">Caller</th>
-  <th style="width:20%">Callees</th>
-  <th style="width:20%">Description</th>
-</tr>
-<tr>
-  <td>1</td>
-  <td><code>get_db()</code><br><small style="color:var(--muted)">backend/database.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>analytics.py</code><br><small style="color:var(--muted)">backend/routers/analytics.py</small><br><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small><br>+7 more</td>
-  <td>No direct outbound edge</td>
-  <td>get_db() node in backend/database.py.</td>
-</tr>
-<tr>
-  <td>2</td>
-  <td><code>get_password_hash()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>update_me()</code><br><small style="color:var(--muted)">backend/routers/auth.py</small></td>
-  <td><code>bcrypt</code></td>
-  <td>Caches analysis results or computes cache keys.</td>
-</tr>
-<tr>
-  <td>3</td>
-  <td><code>verify_password()</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>login()</code><br><small style="color:var(--muted)">backend/routers/auth.py</small></td>
-  <td><code>bcrypt</code></td>
-  <td>verify_password() node in backend/services/auth_service.py.</td>
-</tr>
-<tr>
-  <td>4</td>
-  <td><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-class">Module</span></td>
-  <td><code>analytics.py</code><br><small style="color:var(--muted)">backend/routers/analytics.py</small><br><code>auth.py</code><br><small style="color:var(--muted)">backend/routers/auth.py</small><br><code>dashboard.py</code><br><small style="color:var(--muted)">backend/routers/dashboard.py</small><br>+5 more</td>
-  <td><code>Admin</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>admin.py</code><br><small style="color:var(--muted)">backend/models/admin.py</small><br><code>bcrypt</code><br>+10 more</td>
-  <td>Module file in backend/services/auth_service.py.</td>
-</tr>
-<tr>
-  <td>5</td>
-  <td><code>Dependency function untuk mendapatkan database session. Digunakan sebagai: db:…</code><br><small style="color:var(--muted)">backend/database.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Dependency function untuk mendapatkan database session. Digunakan sebagai: db:….</td>
-</tr>
-<tr>
-  <td>6</td>
-  <td><code>services/auth_service.py — Layanan autentikasi JWT AI Exam Assessment System…</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for services/auth_service.py — Layanan autentikasi JWT AI Exam Assessment System….</td>
-</tr>
-<tr>
-  <td>7</td>
-  <td><code>Hash password menggunakan bcrypt. Selalu gunakan fungsi ini — JANGAN simpan…</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Hash password menggunakan bcrypt. Selalu gunakan fungsi ini — JANGAN simpan….</td>
-</tr>
-<tr>
-  <td>8</td>
-  <td><code>Verifikasi password plain text terhadap hash yang tersimpan di DB. Return True…</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td><span class="tag tag-func">Concept</span></td>
-  <td>External entry / no inbound edge</td>
-  <td>No direct outbound edge</td>
-  <td>Design note for Verifikasi password plain text terhadap hash yang tersimpan di DB. Return True….</td>
-</tr>
-<tr>
-  <td>9</td>
-  <td><code>fastapi_security</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-endpoint">API</span></td>
-  <td><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>fastapi_security node in project.</td>
-</tr>
-<tr>
-  <td>10</td>
-  <td><code>jose</code><br><small style="color:var(--muted)"></small></td>
-  <td><span class="tag tag-func">Function</span></td>
-  <td><code>auth_service.py</code><br><small style="color:var(--muted)">backend/services/auth_service.py</small></td>
-  <td>No direct outbound edge</td>
-  <td>jose node in project.</td>
-</tr>
-</table>
-
-<div class="grid">
-  <div class="card">
-    <h4>Key Files</h4>
-    <table style="width:100%;font-size:0.85rem;">
-      <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>backend/services/auth_service.py</code></td><td>6 nodes</td></tr>
-<tr><td><code>backend/database.py</code></td><td>2 nodes</td></tr>
-    </table>
-  </div>
-  <div class="card">
-    <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: explains x4, imports x2, contains x2, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
-  </div>
-</div>
-<hr>
-
-<!-- ====== 12. Docker Compose Network & Volume Orchestration ====== -->
-<h2 id="docker-compose-network-volume-orchestration">12. Docker Compose Network &amp; Volume Orchestration</h2>
+<!-- ====== 11. Docker Compose Network & Volume Orchestration ====== -->
+<h2 id="docker-compose-network-volume-orchestration">11. Docker Compose Network &amp; Volume Orchestration</h2>
 <p>Docker Compose Network &amp; Volume Orchestration groups implementation around docker, composeyml, driver, networks, mostly in docker-compose.yml. This section covers 8 nodes and 7 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -2764,8 +2487,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 13. Docker Celery Worker Container Config ====== -->
-<h2 id="docker-celery-worker-container-config">13. Docker Celery Worker Container Config</h2>
+<!-- ====== 12. Docker Celery Worker Container Config ====== -->
+<h2 id="docker-celery-worker-container-config">12. Docker Celery Worker Container Config</h2>
 <p>Docker Celery Worker Container Config groups implementation around docker, composeyml, command, environment, mostly in docker-compose.yml. This section covers 8 nodes and 7 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -2897,8 +2620,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 14. Docker Next.js Dashboard Container Config ====== -->
-<h2 id="docker-next-js-dashboard-container-config">14. Docker Next.js Dashboard Container Config</h2>
+<!-- ====== 13. Docker Next.js Dashboard Container Config ====== -->
+<h2 id="docker-next-js-dashboard-container-config">13. Docker Next.js Dashboard Container Config</h2>
 <p>Docker Next.js Dashboard Container Config groups implementation around docker, composeyml, depends, environment, mostly in docker-compose.yml. This section covers 7 nodes and 6 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3019,8 +2742,8 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 15. Docker Nginx Reverse Proxy Config ====== -->
-<h2 id="docker-nginx-reverse-proxy-config">15. Docker Nginx Reverse Proxy Config</h2>
+<!-- ====== 14. Docker Nginx Reverse Proxy Config ====== -->
+<h2 id="docker-nginx-reverse-proxy-config">14. Docker Nginx Reverse Proxy Config</h2>
 <p>Docker Nginx Reverse Proxy Config groups implementation around docker, composeyml, container, name, mostly in docker-compose.yml. This section covers 7 nodes and 6 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
@@ -3141,54 +2864,34 @@ flowchart LR
 </div>
 <hr>
 
-<!-- ====== 16. Other ====== -->
-<h2 id="other">16. Other</h2>
-<p>Other groups implementation around docker, composeyml, frontend, rules, mostly in docker-compose.yml, .agents/rules/karpathy-guidelines.md, .agents/rules/frontend-design.md. This section covers 47 nodes and 34 internal edges; the diagram shows only representative relationships to stay readable.</p>
+<!-- ====== 15. Docker PostgreSQL Database Container Config ====== -->
+<h2 id="docker-postgresql-database-container-config">15. Docker PostgreSQL Database Container Config</h2>
+<p>Docker PostgreSQL Database Container Config groups implementation around docker, composeyml, environment, image, mostly in docker-compose.yml. This section covers 7 nodes and 6 internal edges; the diagram shows only representative relationships to stay readable.</p>
 
 <div class="mermaid">
 %%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
 flowchart LR
-    %% Section: Other (47 nodes, 34 edges)
-    subgraph other_docker_compose_yml_26d8f190["docker-compose.yml"]
-        docker_compose_postgres_condition_0830b931("condition<br/><small>docker-compose.yml</small>")
-        docker_compose_redis_condition_650221eb("condition<br/><small>docker-compose.yml</small>")
-        docker_compose_celery_worker_depends_on_6e509ac5("depends_on<br/><small>docker-compose.yml</small>")
-        docker_compose_fastapi_backend_depends_on_901735fd("depends_on<br/><small>docker-compose.yml</small>")
-        docker_compose_postgres_environment_71ad1d57("environment<br/><small>docker-compose.yml</small>")
-        docker_compose_fastapi_backend_environment_e4a704d1("environment<br/><small>docker-compose.yml</small>")
-        docker_compose_services_fastapi_backend_8eb2e8bd("fastapi-backend<br/><small>docker-compose.yml</small>")
-        docker_compose_postgres_image_43709a14("image<br/><small>docker-compose.yml</small>")
-        docker_compose_postgres_mem_limit_403e4514("mem_limit<br/><small>docker-compose.yml</small>")
-        docker_compose_fastapi_backend_mem_limit_bc7eafcb("mem_limit<br/><small>docker-compose.yml</small>")
-        docker_compose_postgres_networks_176a0949("networks<br/><small>docker-compose.yml</small>")
-    end
-    frontend_app_globals_4ef29317("frontend_app_globals")
-    backend_routers_init_d3a31e4a("__init__.py")
-    backend_schemas_init_843b2a9c("__init__.py")
-    backend_services_init_b481be4d("__init__.py")
-    backend_utils_init_888af439("__init__.py")
-    backend_workers_init_7e4b826a("__init__.py")
-    frontend_app_layout_5c2240e9("layout.tsx")
-    frontend_app_layout_5c2240e9 -->|imports| frontend_app_globals_4ef29317
-    %% Omitted for readability: 29 nodes, 0 edges
-    class docker_compose_postgres_condition_0830b931 function;
-    class docker_compose_redis_condition_650221eb function;
-    class docker_compose_celery_worker_depends_on_6e509ac5 function;
-    class docker_compose_fastapi_backend_depends_on_901735fd function;
-    class docker_compose_postgres_environment_71ad1d57 function;
-    class docker_compose_fastapi_backend_environment_e4a704d1 function;
-    class docker_compose_services_fastapi_backend_8eb2e8bd api;
+    %% Section: Docker PostgreSQL Database Container Config (7 nodes, 6 edges)
+    docker_compose_services_postgres_829def75("postgres<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_image_43709a14("image<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_mem_limit_403e4514("mem_limit<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_restart_ac04aa34("restart<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_environment_71ad1d57("environment<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_volumes_4acaf66b("volumes<br/><small>docker-compose.yml</small>")
+    docker_compose_postgres_networks_176a0949("networks<br/><small>docker-compose.yml</small>")
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_image_43709a14
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_mem_limit_403e4514
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_restart_ac04aa34
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_environment_71ad1d57
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_volumes_4acaf66b
+    docker_compose_services_postgres_829def75 -->|contains| docker_compose_postgres_networks_176a0949
+    class docker_compose_services_postgres_829def75 function;
     class docker_compose_postgres_image_43709a14 function;
     class docker_compose_postgres_mem_limit_403e4514 function;
-    class docker_compose_fastapi_backend_mem_limit_bc7eafcb function;
+    class docker_compose_postgres_restart_ac04aa34 function;
+    class docker_compose_postgres_environment_71ad1d57 function;
+    class docker_compose_postgres_volumes_4acaf66b function;
     class docker_compose_postgres_networks_176a0949 function;
-    class frontend_app_globals_4ef29317 function;
-    class backend_routers_init_d3a31e4a api;
-    class backend_schemas_init_843b2a9c module;
-    class backend_services_init_b481be4d module;
-    class backend_utils_init_888af439 module;
-    class backend_workers_init_7e4b826a module;
-    class frontend_app_layout_5c2240e9 ui;
     classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
     classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
     classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
@@ -3266,8 +2969,94 @@ flowchart LR
   <td>No direct outbound edge</td>
   <td>postgres node in docker-compose.yml.</td>
 </tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>docker-compose.yml</code></td><td>7 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x6. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 16. Other ====== -->
+<h2 id="other">16. Other</h2>
+<p>Other groups implementation around frontend, rules, docker, composeyml, mostly in docker-compose.yml, .agents/rules/karpathy-guidelines.md, .agents/rules/frontend-design.md. This section covers 40 nodes and 28 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Other (40 nodes, 28 edges)
+    subgraph other_docker_compose_yml_26d8f190["docker-compose.yml"]
+        docker_compose_postgres_condition_0830b931("condition<br/><small>docker-compose.yml</small>")
+        docker_compose_redis_condition_650221eb("condition<br/><small>docker-compose.yml</small>")
+        docker_compose_celery_worker_depends_on_6e509ac5("depends_on<br/><small>docker-compose.yml</small>")
+        docker_compose_fastapi_backend_depends_on_901735fd("depends_on<br/><small>docker-compose.yml</small>")
+        docker_compose_fastapi_backend_environment_e4a704d1("environment<br/><small>docker-compose.yml</small>")
+        docker_compose_services_fastapi_backend_8eb2e8bd("fastapi-backend<br/><small>docker-compose.yml</small>")
+        docker_compose_fastapi_backend_mem_limit_bc7eafcb("mem_limit<br/><small>docker-compose.yml</small>")
+        docker_compose_fastapi_backend_networks_280aec34("networks<br/><small>docker-compose.yml</small>")
+        docker_compose_fastapi_backend_ports_b1376015("ports<br/><small>docker-compose.yml</small>")
+        docker_compose_depends_on_postgres_458b54ed("postgres<br/><small>docker-compose.yml</small>")
+        docker_compose_depends_on_redis_eb24e8d1("redis<br/><small>docker-compose.yml</small>")
+    end
+    frontend_app_globals_4ef29317("frontend_app_globals")
+    backend_routers_init_d3a31e4a("__init__.py")
+    backend_schemas_init_843b2a9c("__init__.py")
+    backend_services_init_b481be4d("__init__.py")
+    backend_utils_init_888af439("__init__.py")
+    backend_workers_init_7e4b826a("__init__.py")
+    frontend_app_layout_5c2240e9("layout.tsx")
+    frontend_app_layout_5c2240e9 -->|imports| frontend_app_globals_4ef29317
+    %% Omitted for readability: 22 nodes, 0 edges
+    class docker_compose_postgres_condition_0830b931 function;
+    class docker_compose_redis_condition_650221eb function;
+    class docker_compose_celery_worker_depends_on_6e509ac5 function;
+    class docker_compose_fastapi_backend_depends_on_901735fd function;
+    class docker_compose_fastapi_backend_environment_e4a704d1 function;
+    class docker_compose_services_fastapi_backend_8eb2e8bd api;
+    class docker_compose_fastapi_backend_mem_limit_bc7eafcb function;
+    class docker_compose_fastapi_backend_networks_280aec34 function;
+    class docker_compose_fastapi_backend_ports_b1376015 function;
+    class docker_compose_depends_on_postgres_458b54ed function;
+    class docker_compose_depends_on_redis_eb24e8d1 function;
+    class frontend_app_globals_4ef29317 function;
+    class backend_routers_init_d3a31e4a api;
+    class backend_schemas_init_843b2a9c module;
+    class backend_services_init_b481be4d module;
+    class backend_utils_init_888af439 module;
+    class backend_workers_init_7e4b826a module;
+    class frontend_app_layout_5c2240e9 ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
 <tr>
-  <td>8</td>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
   <td><code>depends_on</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3275,7 +3064,7 @@ flowchart LR
   <td>depends_on node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>9</td>
+  <td>2</td>
   <td><code>postgres</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3283,7 +3072,7 @@ flowchart LR
   <td>postgres node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>10</td>
+  <td>3</td>
   <td><code>redis</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3291,7 +3080,7 @@ flowchart LR
   <td>redis node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>11</td>
+  <td>4</td>
   <td><code>depends_on</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3299,7 +3088,7 @@ flowchart LR
   <td>depends_on node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>12</td>
+  <td>5</td>
   <td><code>condition</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3307,7 +3096,7 @@ flowchart LR
   <td>condition node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>13</td>
+  <td>6</td>
   <td><code>condition</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3315,7 +3104,7 @@ flowchart LR
   <td>condition node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>14</td>
+  <td>7</td>
   <td><code>environment</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3323,7 +3112,7 @@ flowchart LR
   <td>environment node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>15</td>
+  <td>8</td>
   <td><code>mem_limit</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3331,7 +3120,7 @@ flowchart LR
   <td>mem_limit node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>16</td>
+  <td>9</td>
   <td><code>networks</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3339,7 +3128,7 @@ flowchart LR
   <td>networks node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>17</td>
+  <td>10</td>
   <td><code>ports</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3347,7 +3136,7 @@ flowchart LR
   <td>ports node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>18</td>
+  <td>11</td>
   <td><code>restart</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-func">Function</span></td>
   <td>External entry / no inbound edge</td>
@@ -3355,7 +3144,7 @@ flowchart LR
   <td>restart node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>19</td>
+  <td>12</td>
   <td><code>fastapi-backend</code><br><small style="color:var(--muted)">docker-compose.yml</small></td>
   <td><span class="tag tag-endpoint">API</span></td>
   <td>External entry / no inbound edge</td>
@@ -3363,7 +3152,7 @@ flowchart LR
   <td>fastapi-backend node in docker-compose.yml.</td>
 </tr>
 <tr>
-  <td>20</td>
+  <td>13</td>
   <td><code>karpathy-guidelines.md</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3371,7 +3160,7 @@ flowchart LR
   <td>Documentation node describing karpathy-guidelines.md.</td>
 </tr>
 <tr>
-  <td>21</td>
+  <td>14</td>
   <td><code>1. Think Before Coding</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3379,7 +3168,7 @@ flowchart LR
   <td>Documentation node describing 1. Think Before Coding.</td>
 </tr>
 <tr>
-  <td>22</td>
+  <td>15</td>
   <td><code>2. Simplicity First</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3387,7 +3176,7 @@ flowchart LR
   <td>Documentation node describing 2. Simplicity First.</td>
 </tr>
 <tr>
-  <td>23</td>
+  <td>16</td>
   <td><code>3. Surgical Changes</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3395,7 +3184,7 @@ flowchart LR
   <td>Documentation node describing 3. Surgical Changes.</td>
 </tr>
 <tr>
-  <td>24</td>
+  <td>17</td>
   <td><code>4. Goal-Driven Execution</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3403,7 +3192,7 @@ flowchart LR
   <td>Documentation node describing 4. Goal-Driven Execution.</td>
 </tr>
 <tr>
-  <td>25</td>
+  <td>18</td>
   <td><code>Karpathy Guidelines (Always-On Coding Rules)</code><br><small style="color:var(--muted)">.agents/rules/karpathy-guidelines.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3411,7 +3200,7 @@ flowchart LR
   <td>Documentation node describing Karpathy Guidelines (Always-On Coding Rules).</td>
 </tr>
 <tr>
-  <td>26</td>
+  <td>19</td>
   <td><code>frontend-design.md</code><br><small style="color:var(--muted)">.agents/rules/frontend-design.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3419,7 +3208,7 @@ flowchart LR
   <td>Documentation node describing frontend-design.md.</td>
 </tr>
 <tr>
-  <td>27</td>
+  <td>20</td>
   <td><code>1. Grounded in Subject Matter &amp; User Persona</code><br><small style="color:var(--muted)">.agents/rules/frontend-design.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3427,7 +3216,7 @@ flowchart LR
   <td>Documentation node describing 1. Grounded in Subject Matter &amp; User Persona.</td>
 </tr>
 <tr>
-  <td>28</td>
+  <td>21</td>
   <td><code>2. Avoid AI Design Clichés &amp; Defaults</code><br><small style="color:var(--muted)">.agents/rules/frontend-design.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3435,7 +3224,7 @@ flowchart LR
   <td>Documentation node describing 2. Avoid AI Design Clichés &amp; Defaults.</td>
 </tr>
 <tr>
-  <td>29</td>
+  <td>22</td>
   <td><code>3. Purposeful Copywriting &amp; Direct Actions</code><br><small style="color:var(--muted)">.agents/rules/frontend-design.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
@@ -3443,12 +3232,68 @@ flowchart LR
   <td>Documentation node describing 3. Purposeful Copywriting &amp; Direct Actions.</td>
 </tr>
 <tr>
-  <td>30</td>
+  <td>23</td>
   <td><code>Frontend Design &amp; UI/UX Guidelines (Always-On Rules)</code><br><small style="color:var(--muted)">.agents/rules/frontend-design.md</small></td>
   <td><span class="tag tag-func">Concept</span></td>
   <td>External entry / no inbound edge</td>
   <td>No direct outbound edge</td>
   <td>Documentation node describing Frontend Design &amp; UI/UX Guidelines (Always-On Rules).</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>RootLayout()</code><br><small style="color:var(--muted)">frontend/app/layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>RootLayout() node in frontend/app/layout.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>layout.tsx</code><br><small style="color:var(--muted)">frontend/app/layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>frontend_app_globals</code><br><code>next</code><br><small style="color:var(--muted)">frontend/package.json</small></td>
+  <td>Module file in frontend/app/layout.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>metadata</code><br><small style="color:var(--muted)">frontend/app/layout.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>metadata node in frontend/app/layout.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>frontend_app_globals</code><br><small style="color:var(--muted)"></small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>layout.tsx</code><br><small style="color:var(--muted)">frontend/app/layout.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>frontend_app_globals node in project.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>next</code><br><small style="color:var(--muted)">next</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>next node in next.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>next.config.js</code><br><small style="color:var(--muted)">frontend/next.config.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>nextConfig</code><br><small style="color:var(--muted)">frontend/next.config.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
 </tr>
 </table>
 
@@ -3457,7 +3302,7 @@ flowchart LR
     <h4>Key Files</h4>
     <table style="width:100%;font-size:0.85rem;">
       <tr><th>File</th><th>Coverage</th></tr>
-      <tr><td><code>docker-compose.yml</code></td><td>19 nodes</td></tr>
+      <tr><td><code>docker-compose.yml</code></td><td>12 nodes</td></tr>
 <tr><td><code>.agents/rules/karpathy-guidelines.md</code></td><td>6 nodes</td></tr>
 <tr><td><code>.agents/rules/frontend-design.md</code></td><td>5 nodes</td></tr>
 <tr><td><code>frontend/app/layout.tsx</code></td><td>3 nodes</td></tr>
@@ -3469,7 +3314,7 @@ flowchart LR
   </div>
   <div class="card">
     <h4>Design Notes</h4>
-    <p>This section comes from graphify community clustering. Relationship summary: contains x30, dynamic import x2, imports x1, explains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x24, dynamic import x2, imports x1, explains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
   </div>
 </div>
 <hr>
@@ -3497,17 +3342,17 @@ flowchart LR
   <div class="card">
     <h4>Graph</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>Nodes</td><td>851</td></tr>
-      <tr><td>Edges</td><td>1873</td></tr>
+      <tr><td>Nodes</td><td>853</td></tr>
+      <tr><td>Edges</td><td>1878</td></tr>
       <tr><td>Hyperedges</td><td>1</td></tr>
-      <tr><td>Communities</td><td>67</td></tr>
+      <tr><td>Communities</td><td>68</td></tr>
       <tr><td>Documented Sections</td><td>15</td></tr>
     </table>
   </div>
   <div class="card">
     <h4>Edge Confidence</h4>
     <table style="width:100%;font-size:0.85rem;">
-      <tr><td>EXTRACTED</td><td>1697</td></tr>
+      <tr><td>EXTRACTED</td><td>1702</td></tr>
       <tr><td>INFERRED</td><td>176</td></tr>
       <tr><td>AMBIGUOUS</td><td>0</td></tr>
     </table>
@@ -3516,7 +3361,7 @@ flowchart LR
 
 <div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
   <p>exam-ai-system — Architecture Documentation</p>
-  <p>Generated: 2026-11-06 06:26 UTC · graphify callflow-html</p>
+  <p>Generated: 2026-11-06 06:53 UTC · graphify callflow-html</p>
 </div>
 
 </div><!-- .container -->

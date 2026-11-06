@@ -1,6 +1,7 @@
 // components/layout/DashboardLayout.tsx — Layout wrapper untuk semua halaman dashboard
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { RefreshCw } from "lucide-react";
@@ -120,7 +121,11 @@ export function DashboardLayout({
             {onRefresh && <div className="h-4 w-px bg-gray-200" />}
             
             {/* Admin profile indicator */}
-            <div className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-full py-1 pl-1 pr-4 shadow-sm hover:bg-gray-100/80 transition-all cursor-pointer">
+            <Link
+              href="/dashboard/profil"
+              className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-full py-1 pl-1 pr-4 shadow-sm hover:bg-gray-100/80 transition-all cursor-pointer"
+              title="Buka Pengaturan Profil"
+            >
               <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden border border-gray-200 shadow-sm shrink-0">
                 {adminAvatar ? (
                   <img src={adminAvatar} alt="Avatar" className="w-full h-full object-cover" />
@@ -135,10 +140,10 @@ export function DashboardLayout({
                   {adminName}
                 </span>
                 <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider leading-none mt-0.5">
-                  Admin
+                  Dosen / Admin
                 </span>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
 

@@ -390,10 +390,10 @@
     "semantic_hash": "53b485843b4442fcd96d744c0ae3d8ef"
   },
   "frontend/app/dashboard/page.tsx": {
-    "mtime": 1788436021.0872447,
-    "seen": 1793934669.8562756,
-    "ast_hash": "88cc89e007b7a0e6aa41160c0a731bb4",
-    "semantic_hash": "88cc89e007b7a0e6aa41160c0a731bb4"
+    "mtime": 1793947020.401969,
+    "seen": 1793947983.4399076,
+    "ast_hash": "7b32d19d3c0ec069a711840937fdfd50",
+    "semantic_hash": ""
   },
   "frontend/app/dashboard/profil/page.tsx": {
     "mtime": 1788436021.0872447,
@@ -480,16 +480,16 @@
     "semantic_hash": "0419461bb846125a067f8d3035c15ecd"
   },
   "frontend/components/layout/DashboardLayout.tsx": {
-    "mtime": 1788436021.088245,
-    "seen": 1793934669.8562949,
-    "ast_hash": "dd25f0cfa00a05a4d39ed9af3a20ad5d",
-    "semantic_hash": "dd25f0cfa00a05a4d39ed9af3a20ad5d"
+    "mtime": 1793947020.6629863,
+    "seen": 1793947983.439937,
+    "ast_hash": "a6d402990f4a8c4398a01f8cce59038a",
+    "semantic_hash": ""
   },
   "frontend/components/layout/Sidebar.tsx": {
-    "mtime": 1788436021.088245,
-    "seen": 1793934669.8562963,
-    "ast_hash": "44d79b240e6d87d48cd8e9c983b41b73",
-    "semantic_hash": "44d79b240e6d87d48cd8e9c983b41b73"
+    "mtime": 1793947886.8877642,
+    "seen": 1793947983.439939,
+    "ast_hash": "2f17a2971b17b7d5f08abf5f2332fdf2",
+    "semantic_hash": ""
   },
   "frontend/components/ui/StatusBadge.tsx": {
     "mtime": 1788436021.0892448,

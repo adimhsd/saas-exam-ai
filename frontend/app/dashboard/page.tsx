@@ -1,6 +1,7 @@
 // app/dashboard/page.tsx — Overview Dashboard (halaman utama)
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { dashboardAPI } from "@/lib/api";
@@ -8,6 +9,7 @@ import { formatDate, formatDateRelative, formatUSD } from "@/lib/utils";
 import {
   Upload, Clock, CheckCircle, Mail, DollarSign,
   AlertTriangle, Activity, Wifi, WifiOff,
+  Plus, Eye, UserPlus, ExternalLink,
 } from "lucide-react";
 
 interface Stats {
@@ -86,12 +88,71 @@ export default function DashboardPage() {
           <p className="text-sm text-red-700">
             <span className="font-bold">{stats?.failed_ocr_count} submission</span>{" "}
             gagal OCR dan membutuhkan review manual.{" "}
-            <a href="/dashboard/review" className="underline font-medium">
+            <Link href="/dashboard/review" className="underline font-medium hover:text-red-900">
               Buka halaman Review →
-            </a>
+            </Link>
           </p>
         </div>
       )}
+
+      {/* ── Quick Actions Bar (Aksi Cepat Dosen) ── */}
+      <div className="mb-6 bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 className="text-sm font-bold text-gray-900">Aksi Cepat</h2>
+            <p className="text-xs text-gray-500">Pintasan tindakan operasional utama sistem ujian</p>
+          </div>
+          {stats && stats.failed_ocr_count > 0 && (
+            <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              {stats.failed_ocr_count} berkas butuh review
+            </span>
+          )}
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <Link
+            href="/dashboard/ujian/buat"
+            className="flex items-center gap-2.5 p-3 rounded-lg border border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 text-gray-700 hover:text-blue-700 transition-all text-xs font-medium group"
+          >
+            <div className="w-7 h-7 rounded-md bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+              <Plus size={15} />
+            </div>
+            <span className="truncate">Buat Ujian Baru</span>
+          </Link>
+
+          <Link
+            href="/dashboard/review"
+            className="flex items-center gap-2.5 p-3 rounded-lg border border-gray-200 hover:border-amber-500 hover:bg-amber-50/40 text-gray-700 hover:text-amber-700 transition-all text-xs font-medium group"
+          >
+            <div className="w-7 h-7 rounded-md bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+              <Eye size={15} />
+            </div>
+            <span className="truncate">Review Lembar Jawaban</span>
+          </Link>
+
+          <Link
+            href="/dashboard/mahasiswa"
+            className="flex items-center gap-2.5 p-3 rounded-lg border border-gray-200 hover:border-indigo-500 hover:bg-indigo-50/40 text-gray-700 hover:text-indigo-700 transition-all text-xs font-medium group"
+          >
+            <div className="w-7 h-7 rounded-md bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+              <UserPlus size={15} />
+            </div>
+            <span className="truncate">Kelola Data Mahasiswa</span>
+          </Link>
+
+          <a
+            href="/upload"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2.5 p-3 rounded-lg border border-gray-200 hover:border-gray-400 hover:bg-gray-50 text-gray-700 transition-all text-xs font-medium group"
+          >
+            <div className="w-7 h-7 rounded-md bg-gray-100 text-gray-600 flex items-center justify-center shrink-0 group-hover:bg-gray-800 group-hover:text-white transition-colors">
+              <ExternalLink size={15} />
+            </div>
+            <span className="truncate">Portal Upload Mahasiswa</span>
+          </a>
+        </div>
+      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
