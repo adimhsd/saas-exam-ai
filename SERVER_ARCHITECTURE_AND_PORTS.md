@@ -207,7 +207,7 @@ ingress:
 - Database MariaDB WordPress tetap dibiarkan **internal network saja** (`3306` tanpa mapping ke host).
 
 ### C. Aturan TTL Jaringan
-Server ini menggunakan systemd service `fix-docker-ttl.service` untuk memastikan konektivitas bridge Docker tidak terputus akibat limitasi TTL router/provider. Jika ada kontainer baru di masa depan yang tidak dapat mengakses internet, periksa status service ini:
+Server ini menggunakan systemd service `fix-docker-ttl.service` untuk memastikan konektivitas bridge Docker tidak terputus akibat limitasi TTL router/provider. Aturan iptables diterapkan pada interface utama **`eth0`** (serta `ens18` sebagai fallback):
 ```bash
 sudo systemctl status fix-docker-ttl.service
 ```
