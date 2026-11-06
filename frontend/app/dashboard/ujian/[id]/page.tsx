@@ -22,7 +22,9 @@ import {
   X,
   Lock,
   Unlock,
+  QrCode,
 } from "lucide-react";
+import { QRCodeModal } from "@/components/ujian/QRCodeModal";
 
 interface Soal {
   id: number;
@@ -97,6 +99,7 @@ export default function UjianDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState(false);
   const [statusChanging, setStatusChanging] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
   const [error, setError] = useState("");
 
 
@@ -606,6 +609,15 @@ export default function UjianDetailPage() {
 
         {/* ── Aksi ── */}
         <div className="flex flex-wrap gap-3">
+          <button
+            onClick={() => setShowQRModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-50 border border-blue-200 text-blue-700 text-sm rounded-lg hover:bg-blue-100 font-bold shadow-2xs transition-colors"
+            title="Buka QR Code & Mode Proyektor Kelas"
+          >
+            <QrCode size={15} />
+            QR Code &amp; Mode Proyektor
+          </button>
+
           <Link
             href={`/dashboard/ujian/${ujian.id}/soal`}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-500 font-medium"
@@ -749,6 +761,12 @@ export default function UjianDetailPage() {
           )}
         </div>
       </div>
+
+      <QRCodeModal
+        ujian={ujian}
+        isOpen={showQRModal}
+        onClose={() => setShowQRModal(false)}
+      />
     </DashboardLayout>
   );
 }

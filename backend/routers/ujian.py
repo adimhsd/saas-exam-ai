@@ -1,9 +1,11 @@
+import io
 import json
 import logging
 from typing import List, Optional
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import qrcode
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -303,6 +305,61 @@ def save_ujian_soal(
     db.commit()
     logger.info(f"Daftar soal untuk Ujian ID {id} berhasil diperbarui.")
     return get_ujian_soal(id, db, current_admin)
+
+
+@router.get(
+    "/{id}/qr-code",
+    summary="Generate QR Code Ujian",
+    description="Generate QR code PNG beresolusi tinggi untuk link upload mahasiswa dengan opsi filter kelas.",
+)
+def get_ujian_qr_code(
+    id: int,
+    url: Optional[str] = Query(default=None),
+    kelas: Optional[str] = Query(default=None),
+    download: bool = Query(default=False),
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> Response:
+    ujian = db.query(Ujian).filter(Ujian.id == id).first()
+    if not ujian:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Ujian dengan ID {id} tidak ditemukan.",
+        )
+
+    target_url = url
+    if not target_url:
+        target_url = f"/upload?ujian_id={ujian.id}"
+        if kelas:
+            target_url += f"&kelas={kelas}"
+
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=12,
+        border=3,
+    )
+    qr.add_data(target_url)
+    qr.make(fit=True)
+
+    img = qr.make_image(fill_color="#0F172A", back_color="#FFFFFF")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+
+    clean_name = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in ujian.nama)
+    clean_kelas = f"_{kelas.strip()}" if kelas else ""
+    filename = f"qrcode_{clean_name}{clean_kelas}.png"
+
+    headers = {}
+    if download:
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    return Response(
+        content=buf.getvalue(),
+        media_type="image/png",
+        headers=headers,
+    )
 
 
 @router.delete(

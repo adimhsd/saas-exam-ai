@@ -68,8 +68,30 @@ export default function UnifiedUploadPage() {
   useEffect(() => {
     studentUploadAPI.getActiveUjian()
       .then((res) => {
-        setActiveUjianList(res.data || []);
+        const list = (res.data || []) as ActiveUjian[];
+        setActiveUjianList(list);
         setLoadingActiveList(false);
+
+        // Auto-select ujian dan kelas dari parameter URL (misal scan QR code)
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          const qUjianId = params.get("ujian_id");
+          const qKelas = params.get("kelas");
+          if (qUjianId && list.some(u => String(u.id) === qUjianId)) {
+            setSelectedUjianId(qUjianId);
+            const exam = list.find(u => String(u.id) === qUjianId);
+            if (exam && exam.kelas) {
+              const classes = exam.kelas
+                .split(",")
+                .map(k => k.trim())
+                .filter(Boolean);
+              setAvailableClasses(classes);
+              if (qKelas && classes.includes(qKelas)) {
+                setSelectedKelas(qKelas);
+              }
+            }
+          }
+        }
       })
       .catch((err) => {
         console.error("Failed to load active exams", err);

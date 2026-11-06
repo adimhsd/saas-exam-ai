@@ -87,6 +87,11 @@ export const ujianAPI = {
   getSoal: (id: number) => api.get(`/api/ujian/${id}/soal`),
   saveSoal: (id: number, soalList: unknown[]) =>
     api.put(`/api/ujian/${id}/soal`, { soal: soalList }),
+  getQRCode: (id: number, params?: { url?: string; kelas?: string; download?: boolean }) =>
+    api.get(`/api/ujian/${id}/qr-code`, {
+      params,
+      responseType: "blob",
+    }),
 };
 
 // Mata Kuliah
