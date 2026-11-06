@@ -5,7 +5,7 @@ import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { hasilAPI, ujianAPI, mahasiswaAPI } from "@/lib/api";
 import { getNilaiPredikat, downloadBlob } from "@/lib/utils";
-import { Download, Eye } from "lucide-react";
+import { Download, Eye, FileSpreadsheet, FileText } from "lucide-react";
 
 export default function HasilPage() {
   const [hasil, setHasil] = useState<Record<string, unknown>[]>([]);
@@ -19,6 +19,7 @@ export default function HasilPage() {
   const [sortOrder, setSortOrder] = useState("asc");
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [total, setTotal] = useState(0);
@@ -89,6 +90,27 @@ export default function HasilPage() {
     }
   };
 
+  const exportExcel = async () => {
+    if (!selectedUjian) return alert("Pilih ujian terlebih dahulu untuk export");
+    setExportingExcel(true);
+    try {
+      const res = await hasilAPI.exportExcel(parseInt(selectedUjian));
+      const blob = new Blob([res.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const ujianObj = ujianList.find((u) => String(u.id) === selectedUjian);
+      const cleanName = ujianObj?.nama
+        ? String(ujianObj.nama).replace(/\s+/g, "_").toLowerCase()
+        : selectedUjian;
+      downloadBlob(blob, `rekap_nilai_${cleanName}.xlsx`);
+    } catch (err) {
+      console.error("Gagal export Excel", err);
+      alert("Gagal mengexport file Excel. Pastikan ujian memiliki data hasil penilaian.");
+    } finally {
+      setExportingExcel(false);
+    }
+  };
+
   const totalPages = Math.ceil(total / size);
 
   return (
@@ -154,14 +176,27 @@ export default function HasilPage() {
           </select>
         </div>
 
-        <button
-          onClick={exportCSV}
-          disabled={exporting || !selectedUjian}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 font-medium transition-colors"
-        >
-          <Download size={14} />
-          {exporting ? "Mengexport..." : "Export CSV"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportCSV}
+            disabled={exporting || !selectedUjian}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-40 font-medium transition-colors"
+            title={!selectedUjian ? "Pilih ujian terlebih dahulu untuk export" : "Download data mentah CSV"}
+          >
+            <FileText size={14} className="text-gray-500" />
+            {exporting ? "Mengexport..." : "Export CSV"}
+          </button>
+
+          <button
+            onClick={exportExcel}
+            disabled={exportingExcel || !selectedUjian}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-emerald-700 text-white border border-emerald-800 rounded-lg hover:bg-emerald-800 disabled:opacity-40 font-medium shadow-sm transition-colors"
+            title={!selectedUjian ? "Pilih ujian terlebih dahulu untuk export" : "Download Rekap Nilai Akademik (.xlsx)"}
+          >
+            <FileSpreadsheet size={14} />
+            {exportingExcel ? "Mengexport..." : "Export Excel (.xlsx)"}
+          </button>
+        </div>
       </div>
 
       {/* Table */}

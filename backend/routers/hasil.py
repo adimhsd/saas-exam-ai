@@ -6,6 +6,10 @@ from typing import List, Optional
 from datetime import datetime, timezone
 from decimal import Decimal
 
+import openpyxl
+from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.utils import get_column_letter
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -164,6 +168,233 @@ def export_hasil_csv(
         headers={
             "Content-Disposition": f"attachment; filename={filename}"
         },
+    )
+
+
+@router.get(
+    "/export-excel",
+    summary="Export Hasil Ujian ke Excel (.xlsx)",
+    description="Download rekap hasil penilaian mahasiswa dalam format Excel .xlsx lengkap dengan format akademik.",
+)
+def export_hasil_excel(
+    ujian_id: int,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> StreamingResponse:
+    ujian = db.query(Ujian).filter(Ujian.id == ujian_id).first()
+    if not ujian:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Ujian dengan ID {ujian_id} tidak ditemukan.",
+        )
+
+    hasil_list = (
+        db.query(HasilPenilaian)
+        .join(HasilPenilaian.submission)
+        .join(Submission.mahasiswa)
+        .filter(Submission.ujian_id == ujian_id)
+        .order_by(Mahasiswa.nim.asc())
+        .all()
+    )
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Rekap Nilai"
+    ws.views.sheetView[0].showGridLines = True
+
+    # Typography & Colors (Clean University Blue palette)
+    font_title = Font(name="Calibri", size=15, bold=True, color="1E3A8A")
+    font_subtitle = Font(name="Calibri", size=10, italic=True, color="4B5563")
+    font_meta_label = Font(name="Calibri", size=10, bold=True, color="374151")
+    font_meta_val = Font(name="Calibri", size=10, color="111827")
+    font_header = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
+    font_row = Font(name="Calibri", size=10, color="1F2937")
+    font_row_bold = Font(name="Calibri", size=10, bold=True, color="1F2937")
+
+    fill_header = PatternFill(start_color="1E40AF", end_color="1E40AF", fill_type="solid")
+    fill_alt = PatternFill(start_color="F8FAFC", end_color="F8FAFC", fill_type="solid")
+    fill_white = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
+    fill_summary = PatternFill(start_color="EFF6FF", end_color="EFF6FF", fill_type="solid")
+
+    thin_border_side = Side(border_style="thin", color="CBD5E1")
+    border_cell = Border(
+        left=thin_border_side,
+        right=thin_border_side,
+        top=thin_border_side,
+        bottom=thin_border_side,
+    )
+
+    align_center = Alignment(horizontal="center", vertical="center")
+    align_left = Alignment(horizontal="left", vertical="center")
+    align_right = Alignment(horizontal="right", vertical="center")
+
+    # Document Header
+    ws["A1"] = "REKAPITULASI HASIL PENILAIAN UJIAN"
+    ws["A1"].font = font_title
+    ws["A2"] = "AI Exam Assessment System — Universitas Kuningan"
+    ws["A2"].font = font_subtitle
+
+    # Metadata
+    mk_nama = f"{ujian.mata_kuliah.nama} ({ujian.mata_kuliah.kode})" if ujian.mata_kuliah.kode else ujian.mata_kuliah.nama
+    dosen_nama = ujian.mata_kuliah.dosen_pengampu or current_admin.nama or "Dosen Pengampu"
+    now_str = datetime.now().strftime("%d %B %Y, %H:%M WIB")
+
+    ws["A4"] = "Mata Kuliah:"
+    ws["A4"].font = font_meta_label
+    ws["B4"] = mk_nama
+    ws["B4"].font = font_meta_val
+
+    ws["E4"] = "Tanggal Cetak:"
+    ws["E4"].font = font_meta_label
+    ws["F4"] = now_str
+    ws["F4"].font = font_meta_val
+
+    ws["A5"] = "Nama Ujian:"
+    ws["A5"].font = font_meta_label
+    ws["B5"] = ujian.nama
+    ws["B5"].font = font_meta_val
+
+    ws["E5"] = "Dosen Pengampu:"
+    ws["E5"].font = font_meta_label
+    ws["F5"] = dosen_nama
+    ws["F5"].font = font_meta_val
+
+    ws["A6"] = "Kelas / Semester:"
+    ws["A6"].font = font_meta_label
+    ws["B6"] = f"{ujian.kelas or '-'} / {ujian.mata_kuliah.semester or '-'} ({ujian.mata_kuliah.tahun_akademik or '-'})"
+    ws["B6"].font = font_meta_val
+
+    ws["E6"] = "Total Peserta:"
+    ws["E6"].font = font_meta_label
+    ws["F6"] = f"{len(hasil_list)} Mahasiswa"
+    ws["F6"].font = font_meta_val
+
+    # Table columns
+    headers = [
+        ("No", align_center, 6),
+        ("NIM", align_center, 15),
+        ("Nama Mahasiswa", align_left, 28),
+        ("Program Studi", align_center, 20),
+        ("Kelas", align_center, 10),
+        ("Email Kampus", align_left, 28),
+        ("Total Skor", align_right, 13),
+        ("Nilai Akhir", align_right, 13),
+        ("Predikat", align_center, 12),
+        ("Status Nilai", align_center, 14),
+        ("Status Email", align_center, 15),
+    ]
+
+    header_row = 8
+    for col_idx, (h_title, h_align, col_w) in enumerate(headers, start=1):
+        cell = ws.cell(row=header_row, column=col_idx, value=h_title)
+        cell.font = font_header
+        cell.fill = fill_header
+        cell.alignment = h_align
+        cell.border = border_cell
+        col_letter = get_column_letter(col_idx)
+        ws.column_dimensions[col_letter].width = col_w
+
+    ws.row_dimensions[header_row].height = 25
+
+    def calc_predikat(nilai: float) -> str:
+        if nilai >= 85: return "A"
+        if nilai >= 80: return "A-"
+        if nilai >= 75: return "B+"
+        if nilai >= 70: return "B"
+        if nilai >= 65: return "B-"
+        if nilai >= 60: return "C+"
+        if nilai >= 55: return "C"
+        if nilai >= 45: return "D"
+        return "E"
+
+    current_row = header_row + 1
+    scores = []
+
+    for idx, h in enumerate(hasil_list, start=1):
+        sub = h.submission
+        mhs = sub.mahasiswa
+        skor = float(h.total_skor) if h.total_skor is not None else 0.0
+        scores.append(skor)
+
+        total_maks = 100.0
+        if h.hasil_json and isinstance(h.hasil_json, dict):
+            total_maks = float(h.hasil_json.get("total_skor_maksimal") or 100.0)
+
+        nilai_akhir = round((skor / total_maks) * 100, 2) if total_maks > 0 else skor
+        predikat = calc_predikat(nilai_akhir)
+        status_nilai = "Sementara" if h.is_sementara else "Final"
+        email_status = sub.email_log.status if sub.email_log else "Belum Dikirim"
+
+        row_fill = fill_alt if idx % 2 == 0 else fill_white
+
+        row_data = [
+            (idx, align_center, font_row),
+            (mhs.nim, align_center, font_row),
+            (mhs.nama, align_left, font_row_bold),
+            (mhs.prodi or "-", align_center, font_row),
+            (mhs.kelas or "-", align_center, font_row),
+            (mhs.email, align_left, font_row),
+            (skor, align_right, font_row),
+            (nilai_akhir, align_right, font_row_bold),
+            (predikat, align_center, font_row_bold),
+            (status_nilai, align_center, font_row),
+            (email_status, align_center, font_row),
+        ]
+
+        ws.row_dimensions[current_row].height = 20
+        for col_idx, (val, cell_align, cell_font) in enumerate(row_data, start=1):
+            cell = ws.cell(row=current_row, column=col_idx, value=val)
+            cell.font = cell_font
+            cell.alignment = cell_align
+            cell.fill = row_fill
+            cell.border = border_cell
+
+        current_row += 1
+
+    # Summary Statistics
+    if scores:
+        current_row += 1
+        ws.merge_cells(start_row=current_row, start_column=1, end_row=current_row, end_column=6)
+        sum_label = ws.cell(row=current_row, column=1, value="STATISTIK KELAS:")
+        sum_label.font = font_meta_label
+        sum_label.alignment = align_right
+        sum_label.fill = fill_summary
+
+        avg_score = round(sum(scores) / len(scores), 2)
+        max_score = round(max(scores), 2)
+        min_score = round(min(scores), 2)
+
+        avg_cell = ws.cell(row=current_row, column=7, value=f"Rata-rata: {avg_score}")
+        avg_cell.font = font_row_bold
+        avg_cell.fill = fill_summary
+        avg_cell.border = border_cell
+
+        stat_cell = ws.cell(row=current_row, column=8, value=f"Tertinggi: {max_score} | Terendah: {min_score}")
+        stat_cell.font = font_row
+        stat_cell.fill = fill_summary
+        stat_cell.border = border_cell
+
+    # Signature Block
+    current_row += 3
+    sig_date = datetime.now().strftime("%d %B %Y")
+    ws.cell(row=current_row, column=8, value=f"Kuningan, {sig_date}").font = font_row
+    current_row += 1
+    ws.cell(row=current_row, column=8, value="Dosen Pengampu Mata Kuliah,").font = font_row
+    current_row += 4
+    ws.cell(row=current_row, column=8, value=f"( {dosen_nama} )").font = font_row_bold
+
+    # Output to BytesIO
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    clean_nama = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in ujian.nama)
+    filename = f"rekap_nilai_{clean_nama}.xlsx"
+
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
 
 

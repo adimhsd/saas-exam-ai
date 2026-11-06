@@ -126,6 +126,10 @@ export const hasilAPI = {
     api.get(`/api/hasil/export?ujian_id=${ujianId}`, {
       responseType: "blob",
     }),
+  exportExcel: (ujianId: number) =>
+    api.get(`/api/hasil/export-excel?ujian_id=${ujianId}`, {
+      responseType: "blob",
+    }),
 };
 
 // Analytics

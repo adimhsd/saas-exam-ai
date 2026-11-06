@@ -13,7 +13,6 @@
   "17": "OpenAI GPT-4.1 Mini Scoring Service",
   "18": "PWA Web App Manifest & Icons",
   "22": "Frontend Runtime NPM Dependencies",
-  "23": "Celery Queue Status & Dispatch Service",
   "24": "Docker Healthcheck & Redis Service Config",
   "25": "Frontend Package Metadata & DevDependencies",
   "26": "Docker Compose Network & Volume Orchestration",
