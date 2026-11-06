@@ -1,44 +1,42 @@
 # Graph Report - exam-ai-system  (2026-11-06)
 
 ## Corpus Check
-- 100 files · ~58,078 words
+- 101 files · ~61,103 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
 ## Summary
-- 872 nodes · 1895 edges · 80 communities (40 shown, 40 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 129 edges (avg confidence: 0.95)
+- 886 nodes · 1943 edges · 81 communities (37 shown, 44 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 131 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `770a3397`
+- Built from commit: `b1c60d1b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Next.js Frontend Dashboard & API Client
 - Alembic Migrations, Admin CLI & OAuth Utilities
-- Mata Kuliah & Admin Profile Endpoints
+- routers/mata_kuliah.py
 - Mahasiswa
-- submit_upload_public
+- Soal
 - routers/upload.py
 - Admin
 - Datalab Handwriting OCR Service
-- sqlalchemy
 - Alembic Schema Versions & Dashboard Stats Router
 - SQLAlchemy Database Engine & Core Models
 - Celery OCR-Scoring-Email Pipeline Worker
 - Token Usage & Exam Analytics Router
-- Student PDF Upload Router & Schemas
+- submit_upload_public
 - TypeScript Compiler Configuration
 - schemas/submission.py
 - OpenAI GPT-4.1 Mini Scoring Service
 - PWA Web App Manifest & Icons
-- routers/submission.py
+- routers/upload.py
 - send_result_email
 - routers/hasil.py
 - Frontend Runtime NPM Dependencies
-- queue_service.py
 - Docker Healthcheck & Redis Service Config
 - Frontend Package Metadata & DevDependencies
 - Docker Compose Network & Volume Orchestration
@@ -51,7 +49,6 @@
 - Docker Build Context Definitions
 - Frontend Design
 - Next.js NPM Build Scripts
-- exceptions.py
 - Next.js Root Layout & Global Styles
 - Next.js Framework Configuration
 - Service Worker Offline Asset Caching
@@ -80,12 +77,12 @@
 - health_check
 
 ## God Nodes (most connected - your core abstractions)
-1. `Admin` - 58 edges
+1. `Admin` - 61 edges
 2. `Submission` - 34 edges
-3. `DashboardLayout()` - 29 edges
+3. `DashboardLayout()` - 31 edges
 4. `Mahasiswa` - 24 edges
-5. `lucide-react` - 23 edges
-6. `react` - 22 edges
+5. `lucide-react` - 24 edges
+6. `react` - 23 edges
 7. `submit_upload_public()` - 19 edges
 8. `get_settings()` - 18 edges
 9. `next` - 18 edges
@@ -94,14 +91,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
   SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
-- `get_ujian_analytics()` --uses--> `HasilPenilaian`  [INFERRED]
-  backend/routers/analytics.py → backend/models/hasil_penilaian.py
-- `process_scoring_task()` --uses--> `HasilPenilaian`  [INFERRED]
-  backend/workers/tasks.py → backend/models/hasil_penilaian.py
+- `process_scoring_task()` --uses--> `Soal`  [INFERRED]
+  backend/workers/tasks.py → backend/models/soal.py
 - `get_dashboard_stats()` --uses--> `TokenUsageLog`  [INFERRED]
   backend/routers/dashboard.py → backend/models/token_usage_log.py
-- `submit_upload_public()` --uses--> `SubmitUploadResponse`  [INFERRED]
-  backend/routers/upload.py → backend/schemas/upload.py
+- `get_dashboard_stats()` --uses--> `EmailLog`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/email_log.py
+- `list_submissions()` --uses--> `JobLog`  [INFERRED]
+  backend/routers/submission.py → backend/models/job_log.py
 
 ## Import Cycles
 - None detected.
@@ -109,59 +106,55 @@
 ## Hyperedges (group relationships)
 - **Asynchronous PDF OCR, GPT-4.1 Mini Scoring, and Resend Email Pipeline** — backend_routers_upload, backend_workers_tasks, backend_services_datalab_service, backend_services_openai_service, backend_services_email_service, backend_services_google_drive_service [EXTRACTED 1.00]
 
-## Communities (80 total, 40 thin omitted)
+## Communities (81 total, 44 thin omitted)
 
 ### Community 0 - "Next.js Frontend Dashboard & API Client"
 Cohesion: 0.06
-Nodes (71): AnalyticsPage(), PIE_COLORS, HasilPage(), getJawabanBersihFormatted(), HasilDetailPage(), Mahasiswa, MahasiswaPage(), MataKuliah (+63 more)
+Nodes (73): AnalyticsPage(), PIE_COLORS, HasilPage(), getJawabanBersihFormatted(), HasilDetailPage(), Mahasiswa, MahasiswaPage(), MataKuliah (+65 more)
 
 ### Community 1 - "Alembic Migrations, Admin CLI & OAuth Utilities"
-Cohesion: 0.07
-Nodes (17): get_url(), run_migrations_offline(), run_migrations_online(), _build_folder_path(), _delete_existing_file(), delete_file_from_drive(), _get_drive_service(), _get_or_create_folder() (+9 more)
+Cohesion: 0.05
+Nodes (25): get_url(), run_migrations_offline(), run_migrations_online(), _build_folder_path(), _delete_existing_file(), delete_file_from_drive(), _get_drive_service(), _get_or_create_folder() (+17 more)
 
-### Community 2 - "Mata Kuliah & Admin Profile Endpoints"
-Cohesion: 0.06
-Nodes (17): MataKuliah, get_me(), login(), refresh_token(), update_me(), create_mata_kuliah(), list_mata_kuliah(), update_mata_kuliah() (+9 more)
+### Community 2 - "routers/mata_kuliah.py"
+Cohesion: 0.20
+Nodes (8): MataKuliah, create_mata_kuliah(), list_mata_kuliah(), update_mata_kuliah(), MataKuliahBase, MataKuliahCreate, MataKuliahResponse, MataKuliahUpdate
 
 ### Community 3 - "Mahasiswa"
 Cohesion: 0.07
 Nodes (16): create_mahasiswa(), delete_mahasiswa(), export_csv(), get_mahasiswa(), import_csv(), list_kelas(), list_mahasiswa(), list_prodi() (+8 more)
 
-### Community 4 - "submit_upload_public"
-Cohesion: 0.09
-Nodes (8): Ujian, submit_upload_public(), validate_nim_email(), validate_no_duplicate_submission(), validate_pdf_file(), validate_student_in_class(), validate_ujian_active(), validate_ujian_active_by_id()
-
 ### Community 6 - "routers/upload.py"
-Cohesion: 0.08
-Nodes (9): get_settings(), Settings, lifespan(), Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend), validate_email_domain(), validate_email_format(), validate_turnstile(), Cloudflare Tunnel Ingress (exam.adi-muhamad.my.id -> :80) (+1 more)
+Cohesion: 0.10
+Nodes (6): get_settings(), Settings, lifespan(), Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend), Cloudflare Tunnel Ingress (exam.adi-muhamad.my.id -> :80), Proxmox VM 102 Server Architecture (192.168.1.102)
 
 ### Community 7 - "Admin"
-Cohesion: 0.06
-Nodes (35): Admin, export_hasil_excel(), get_hasil_detail(), list_hasil(), override_score(), activate_ujian(), create_ujian(), delete_ujian() (+27 more)
+Cohesion: 0.05
+Nodes (46): Admin, create_admin_user(), delete_admin_user(), get_me(), list_admin_users(), login(), refresh_token(), update_admin_user() (+38 more)
 
 ### Community 8 - "Datalab Handwriting OCR Service"
-Cohesion: 0.20
-Nodes (7): _async_sleep(), _extract_confidence(), extract_text_from_pdf(), _parse_fallback_response(), parse_ocr_result(), DataLabParseError, DataLabTimeoutError
-
-### Community 9 - "sqlalchemy"
-Cohesion: 0.20
-Nodes (5): downgrade(), upgrade(), upgrade(), upgrade(), upgrade()
+Cohesion: 0.13
+Nodes (11): _async_sleep(), _extract_confidence(), extract_text_from_pdf(), _parse_fallback_response(), parse_ocr_result(), DataLabParseError, DataLabRateLimitError, DataLabServerError (+3 more)
 
 ### Community 10 - "Alembic Schema Versions & Dashboard Stats Router"
-Cohesion: 0.29
+Cohesion: 0.31
 Nodes (6): get_dashboard_stats(), get_recent_submissions(), get_service_health(), DashboardStatsResponse, RecentSubmissionResponse, ServiceHealth
 
+### Community 11 - "SQLAlchemy Database Engine & Core Models"
+Cohesion: 0.10
+Nodes (5): downgrade(), upgrade(), upgrade(), upgrade(), upgrade()
+
 ### Community 12 - "Celery OCR-Scoring-Email Pipeline Worker"
-Cohesion: 0.12
-Nodes (10): Soal, evaluate_confidence(), build_final_result(), _extract_drive_file_id(), _get_db(), _log_job(), _log_token_usage(), process_email_task() (+2 more)
+Cohesion: 0.11
+Nodes (7): JobLog, _extract_drive_file_id(), _get_db(), _log_job(), _log_token_usage(), process_email_task(), process_ocr_task()
 
 ### Community 13 - "Token Usage & Exam Analytics Router"
 Cohesion: 0.22
 Nodes (12): TokenUsageLog, calculate_std_dev(), get_token_usage(), get_ujian_analytics(), AnalyticsResponse, AnalyticsStatistik, DistribusiNilai, OCRStatusBreakdown (+4 more)
 
-### Community 14 - "Student PDF Upload Router & Schemas"
-Cohesion: 0.12
-Nodes (5): get_active_ujian_public(), ActiveUjianPublicResponse, SubmitUploadForm, SubmitUploadResponse, UjianInfoResponse
+### Community 14 - "submit_upload_public"
+Cohesion: 0.06
+Nodes (11): get_active_ujian_public(), submit_upload_public(), ActiveUjianPublicResponse, SubmitUploadForm, SubmitUploadResponse, UjianInfoResponse, validate_pdf_file(), get_queue_status() (+3 more)
 
 ### Community 15 - "TypeScript Compiler Configuration"
 Cohesion: 0.10
@@ -172,32 +165,28 @@ Cohesion: 0.19
 Nodes (13): approve_and_score(), confirm_and_send_email(), get_submission(), list_submissions(), mark_failed(), retry_ocr(), trigger_resend_email(), update_ocr_text() (+5 more)
 
 ### Community 17 - "OpenAI GPT-4.1 Mini Scoring Service"
-Cohesion: 0.19
-Nodes (6): cleanup_and_structure_ocr(), _extract_json_from_text(), _get_client(), _sanitize_scoring_result(), score_answers(), OpenAIParseError
+Cohesion: 0.16
+Nodes (9): build_final_result(), cleanup_and_structure_ocr(), _extract_json_from_text(), _get_client(), _sanitize_scoring_result(), score_answers(), validate_scoring_output(), OpenAIParseError (+1 more)
 
 ### Community 18 - "PWA Web App Manifest & Icons"
 Cohesion: 0.13
 Nodes (14): PWA App Icon 192x192, PWA App Icon 512x512, background_color, categories, description, display, icons, lang (+6 more)
 
-### Community 19 - "routers/submission.py"
-Cohesion: 0.10
-Nodes (7): EmailLog, JobLog, Mahasiswa, Submission, reset_submission(), run(), get_email_status()
+### Community 19 - "routers/upload.py"
+Cohesion: 0.09
+Nodes (11): Mahasiswa, Submission, Ujian, run(), validate_email_domain(), validate_email_format(), validate_nim_email(), validate_no_duplicate_submission() (+3 more)
 
 ### Community 20 - "send_result_email"
-Cohesion: 0.14
-Nodes (9): HasilPenilaian, _build_email_html(), _format_jawaban_bersih(), generate_final_email_content(), generate_sementara_email_content(), resend_email(), send_result_email(), send_test_email() (+1 more)
+Cohesion: 0.11
+Nodes (11): EmailLog, HasilPenilaian, _build_email_html(), _format_jawaban_bersih(), generate_final_email_content(), generate_sementara_email_content(), get_email_status(), resend_email() (+3 more)
 
 ### Community 21 - "routers/hasil.py"
-Cohesion: 0.11
-Nodes (5): get_db(), export_hasil_csv(), get_current_admin(), verify_password(), verify_token()
+Cohesion: 0.10
+Nodes (5): get_db(), generate_upload_token(), reset_submission(), get_current_admin(), verify_token()
 
 ### Community 22 - "Frontend Runtime NPM Dependencies"
 Cohesion: 0.17
 Nodes (12): dependencies, axios@^1.6.8, clsx@^2.1.1, lucide-react@^0.378.0, next@^14.2.3, react@^18.3.1, @types/react@^18.3.3, zod@^3.23.8 (+4 more)
-
-### Community 23 - "queue_service.py"
-Cohesion: 0.22
-Nodes (4): get_queue_status(), get_task_status(), push_to_queue(), push_to_queue_safe()
 
 ### Community 24 - "Docker Healthcheck & Redis Service Config"
 Cohesion: 0.24
@@ -247,10 +236,6 @@ Nodes (6): Design principles, Frontend Design, Ground your designs in the subjec
 Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, start
 
-### Community 36 - "exceptions.py"
-Cohesion: 0.24
-Nodes (4): DataLabRateLimitError, DataLabServerError, SubmissionDuplicateError, UjianNotActiveError
-
 ### Community 64 - "Karpathy Guidelines (Always-On Coding Rules)"
 Cohesion: 0.33
 Nodes (5): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, Karpathy Guidelines (Always-On Coding Rules)
@@ -269,27 +254,27 @@ Nodes (3): OfflinePage(), metadata, Page()
 
 ### Community 74 - "test_pipeline.py"
 Cohesion: 0.25
-Nodes (3): validate_scoring_output(), MockSoal, test_ocr()
+Nodes (3): evaluate_confidence(), MockSoal, test_ocr()
 
 ## Knowledge Gaps
 - **5 isolated node(s):** `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)`, `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 387 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 393 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AI Exam Assessment System Overview` connect `Next.js Frontend Dashboard & API Client` to `routers/upload.py`, `Admin`?**
-  _High betweenness centrality (0.243) - this node is a cross-community bridge._
-- **Are the 26 inferred relationships involving `Admin` (e.g. with `get_token_usage()` and `get_ujian_analytics()`) actually correct?**
-  _`Admin` has 26 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `AI Exam Assessment System Overview` connect `Next.js Frontend Dashboard & API Client` to `Alembic Migrations, Admin CLI & OAuth Utilities`, `routers/upload.py`?**
+  _High betweenness centrality (0.242) - this node is a cross-community bridge._
+- **Are the 23 inferred relationships involving `Admin` (e.g. with `get_token_usage()` and `get_ujian_analytics()`) actually correct?**
+  _`Admin` has 23 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Next.js Frontend Dashboard & API Client` be split into smaller, more focused modules?**
-  _Cohesion score 0.059751735745844727 - nodes in this community are weakly interconnected._
-- **Why does `Admin` connect `Admin` to `Mata Kuliah & Admin Profile Endpoints`, `Mahasiswa`, `routers/upload.py`, `Alembic Schema Versions & Dashboard Stats Router`, `SQLAlchemy Database Engine & Core Models`, `Token Usage & Exam Analytics Router`, `schemas/submission.py`, `routers/submission.py`, `routers/hasil.py`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _Cohesion score 0.05861386138613861 - nodes in this community are weakly interconnected._
+- **Why does `Admin` connect `Admin` to `Alembic Migrations, Admin CLI & OAuth Utilities`, `routers/mata_kuliah.py`, `Mahasiswa`, `Alembic Schema Versions & Dashboard Stats Router`, `Token Usage & Exam Analytics Router`, `schemas/submission.py`, `routers/upload.py`, `routers/hasil.py`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 20 inferred relationships involving `Submission` (e.g. with `get_ujian_analytics()` and `get_dashboard_stats()`) actually correct?**
   _`Submission` has 20 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Alembic Migrations, Admin CLI & OAuth Utilities` be split into smaller, more focused modules?**
-  _Cohesion score 0.06980392156862746 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05093167701863354 - nodes in this community are weakly interconnected._

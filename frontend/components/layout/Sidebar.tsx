@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, ClipboardList, ListOrdered,
   Eye, Award, Users, BarChart3, BookOpen, LogOut, User,
-  LucideIcon
+  ShieldCheck, LucideIcon
 } from "lucide-react";
 import { authAPI, dashboardAPI } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -50,6 +50,7 @@ const NAV_GROUPS: NavGroup[] = [
     groupTitle: "Sistem & Akun",
     items: [
       { href: "/dashboard/queue", icon: ListOrdered, label: "Antrian Sistem", badgeKey: "queue" },
+      { href: "/dashboard/pengguna", icon: ShieldCheck, label: "Kelola Akun" },
       { href: "/dashboard/profil", icon: User, label: "Profil Saya" },
     ],
   },

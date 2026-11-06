@@ -9,6 +9,7 @@ Endpoint:
 """
 
 from datetime import timedelta
+from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -16,7 +17,15 @@ from sqlalchemy.orm import Session
 from config import get_settings
 from database import get_db
 from models.admin import Admin
-from schemas.auth import LoginRequest, TokenResponse, AdminInfo, AdminUpdate
+from schemas.auth import (
+    LoginRequest,
+    TokenResponse,
+    AdminInfo,
+    AdminUpdate,
+    AdminUserItem,
+    CreateUserRequest,
+    UpdateUserRequest,
+)
 from services.auth_service import (
     create_access_token,
     get_current_admin,
@@ -136,6 +145,162 @@ def update_me(
     db.commit()
     db.refresh(current_admin)
     return current_admin
+
+
+# ============================================================
+# Manajemen Akun Admin / Dosen (Web UI)
+# ============================================================
+
+@router.get(
+    "/users",
+    response_model=List[AdminUserItem],
+    summary="Daftar Pengguna Admin & Dosen",
+    description="Mendapatkan seluruh daftar akun admin dan dosen yang memiliki hak akses dashboard.",
+)
+def list_admin_users(
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> List[AdminUserItem]:
+    users = db.query(Admin).order_by(Admin.id.asc()).all()
+    return users
+
+
+@router.post(
+    "/users",
+    response_model=AdminUserItem,
+    status_code=status.HTTP_201_CREATED,
+    summary="Buat Akun Admin/Dosen Baru",
+    description="Menambahkan akun admin atau dosen pengampu baru ke sistem.",
+)
+def create_admin_user(
+    data: CreateUserRequest,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> AdminUserItem:
+    nama = data.nama.strip()
+    email = data.email.strip().lower()
+    password = data.password.strip()
+
+    if not nama:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Nama pengguna wajib diisi.",
+        )
+    if not email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Email wajib diisi.",
+        )
+    if len(password) < 6:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password minimal 6 karakter.",
+        )
+
+    # Cek duplikasi email
+    existing = db.query(Admin).filter(Admin.email == email).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Email '{email}' sudah terdaftar dalam sistem.",
+        )
+
+    new_user = Admin(
+        nama=nama,
+        email=email,
+        hashed_password=get_password_hash(password),
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+
+@router.put(
+    "/users/{user_id}",
+    response_model=AdminUserItem,
+    summary="Update Akun Pengguna / Reset Password",
+    description="Memperbarui nama, email, atau reset password akun admin/dosen.",
+)
+def update_admin_user(
+    user_id: int,
+    data: UpdateUserRequest,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> AdminUserItem:
+    user = db.query(Admin).filter(Admin.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Pengguna dengan ID {user_id} tidak ditemukan.",
+        )
+
+    if data.nama is not None:
+        nama = data.nama.strip()
+        if not nama:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Nama tidak boleh kosong.",
+            )
+        user.nama = nama
+
+    if data.email is not None:
+        email = data.email.strip().lower()
+        if not email:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email tidak boleh kosong.",
+            )
+        if email != user.email:
+            existing = db.query(Admin).filter(Admin.email == email).first()
+            if existing:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Email '{email}' sudah digunakan akun lain.",
+                )
+            user.email = email
+
+    if data.password is not None and data.password.strip():
+        pwd = data.password.strip()
+        if len(pwd) < 6:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Password baru minimal 6 karakter.",
+            )
+        user.hashed_password = get_password_hash(pwd)
+
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@router.delete(
+    "/users/{user_id}",
+    summary="Hapus Akun Admin/Dosen",
+    description="Menghapus akun admin/dosen dari sistem. Tidak dapat menghapus akun sendiri.",
+)
+def delete_admin_user(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> dict:
+    if user_id == current_admin.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif digunakan.",
+        )
+
+    user = db.query(Admin).filter(Admin.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Pengguna dengan ID {user_id} tidak ditemukan.",
+        )
+
+    user_nama = user.nama
+    db.delete(user)
+    db.commit()
+    return {"message": f"Akun '{user_nama}' berhasil dihapus."}
 
 
 @router.post(

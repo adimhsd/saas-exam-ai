@@ -7,6 +7,7 @@ endpoint autentikasi JWT.
 """
 
 from typing import Optional
+from datetime import datetime
 from pydantic import BaseModel
 
 
@@ -54,3 +55,31 @@ class AdminUpdate(BaseModel):
     email: Optional[str] = None
     password: Optional[str] = None
     foto_profil: Optional[str] = None
+
+
+class AdminUserItem(BaseModel):
+    """Schema informasi daftar akun admin/dosen."""
+
+    id: int
+    nama: str
+    email: str
+    foto_profil: Optional[str] = None
+    created_at: Optional[datetime] = None
+
+    model_config = {"from_attributes": True}
+
+
+class CreateUserRequest(BaseModel):
+    """Schema membuat akun admin/dosen baru."""
+
+    nama: str
+    email: str
+    password: str
+
+
+class UpdateUserRequest(BaseModel):
+    """Schema update atau reset password akun admin/dosen."""
+
+    nama: Optional[str] = None
+    email: Optional[str] = None
+    password: Optional[str] = None

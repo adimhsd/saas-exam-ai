@@ -43,6 +43,14 @@ export const authAPI = {
     api.post("/api/auth/login", { email, password, turnstile_token: turnstileToken }),
   me: () => api.get("/api/auth/me"),
   updateMe: (data: Record<string, unknown>) => api.put("/api/auth/me", data),
+  listUsers: () => api.get("/api/auth/users"),
+  createUser: (data: { nama: string; email: string; password: string }) =>
+    api.post("/api/auth/users", data),
+  updateUser: (
+    id: number,
+    data: { nama?: string; email?: string; password?: string }
+  ) => api.put(`/api/auth/users/${id}`, data),
+  deleteUser: (id: number) => api.delete(`/api/auth/users/${id}`),
   logout: () => {
     localStorage.removeItem("access_token");
     window.location.href = "/login";
