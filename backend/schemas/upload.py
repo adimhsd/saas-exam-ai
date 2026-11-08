@@ -66,6 +66,15 @@ class SubmitUploadForm(BaseModel):
         return cleaned
 
 
+class MahasiswaLookupResponse(BaseModel):
+    """Data mahasiswa untuk auto-fill form upload berdasarkan NIM."""
+
+    nim: str
+    nama: str
+    email: str
+    kelas: str
+
+
 class ActiveUjianPublicResponse(BaseModel):
     """Schema response untuk daftar ujian aktif yang dapat dipilih mahasiswa."""
 

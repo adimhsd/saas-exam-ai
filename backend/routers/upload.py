@@ -30,7 +30,7 @@ from models.submission import Submission
 from models.job_log import JobLog
 from models.ujian import Ujian
 from models.mahasiswa import Mahasiswa
-from schemas.upload import ActiveUjianPublicResponse, SubmitUploadResponse
+from schemas.upload import ActiveUjianPublicResponse, MahasiswaLookupResponse, SubmitUploadResponse
 from utils.validators import (
     validate_email_domain,
     validate_email_format,
@@ -78,6 +78,45 @@ def get_active_ujian_public(
             )
         )
     return result
+
+
+@router.get(
+    "/public/lookup",
+    response_model=MahasiswaLookupResponse,
+    summary="Cari Data Mahasiswa by NIM",
+    description="Auto-fill nama, email, dan kelas mahasiswa yang terdaftar di kelas ujian aktif.",
+)
+@limiter.limit("30/10 minutes")
+def lookup_mahasiswa_public(
+    request: Request,
+    ujian_id: int,
+    nim: str,
+    db: Session = Depends(get_db),
+) -> MahasiswaLookupResponse:
+    """
+    Hanya mengembalikan data jika mahasiswa terdaftar di salah satu kelas
+    peserta ujian aktif tersebut (mencegah enumerasi data seluruh mahasiswa).
+    """
+    ujian = validate_ujian_active_by_id(ujian_id, db)
+    allowed_classes = [c.strip().lower() for c in (ujian.kelas or "").split(",") if c.strip()]
+
+    mahasiswa = db.query(Mahasiswa).filter(Mahasiswa.nim == nim.strip()).first()
+    if (
+        mahasiswa is None
+        or not mahasiswa.kelas
+        or mahasiswa.kelas.strip().lower() not in allowed_classes
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="NIM tidak terdaftar sebagai peserta ujian ini. Periksa kembali NIM Anda atau hubungi dosen.",
+        )
+
+    return MahasiswaLookupResponse(
+        nim=mahasiswa.nim,
+        nama=mahasiswa.nama,
+        email=mahasiswa.email,
+        kelas=mahasiswa.kelas.strip(),
+    )
 
 
 @router.post(

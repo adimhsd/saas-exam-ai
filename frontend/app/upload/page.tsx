@@ -36,8 +36,8 @@ export default function UnifiedUploadPage() {
 
   // Selected values
   const [selectedUjianId, setSelectedUjianId] = useState<string>("");
+  // Kelas diisi otomatis dari data mahasiswa (hasil lookup NIM)
   const [selectedKelas, setSelectedKelas] = useState<string>("");
-  const [availableClasses, setAvailableClasses] = useState<string[]>([]);
 
   // Form Fields State
   const [nama, setNama] = useState("");
@@ -45,13 +45,15 @@ export default function UnifiedUploadPage() {
   const [email, setEmail] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
+  // NIM lookup state (auto-fill email, nama, kelas dari DB)
+  const [lookupState, setLookupState] = useState<"idle" | "loading" | "found" | "notfound">("idle");
+  const [lookupError, setLookupError] = useState("");
+
   // Validation States
   const [errors, setErrors] = useState<{
     ujian?: string;
-    kelas?: string;
     nama?: string;
     nim?: string;
-    email?: string;
     file?: string;
     turnstile?: string;
   }>({});
@@ -72,24 +74,12 @@ export default function UnifiedUploadPage() {
         setActiveUjianList(list);
         setLoadingActiveList(false);
 
-        // Auto-select ujian dan kelas dari parameter URL (misal scan QR code)
+        // Auto-select ujian dari parameter URL (misal scan QR code)
         if (typeof window !== "undefined") {
           const params = new URLSearchParams(window.location.search);
           const qUjianId = params.get("ujian_id");
-          const qKelas = params.get("kelas");
           if (qUjianId && list.some(u => String(u.id) === qUjianId)) {
             setSelectedUjianId(qUjianId);
-            const exam = list.find(u => String(u.id) === qUjianId);
-            if (exam && exam.kelas) {
-              const classes = exam.kelas
-                .split(",")
-                .map(k => k.trim())
-                .filter(Boolean);
-              setAvailableClasses(classes);
-              if (qKelas && classes.includes(qKelas)) {
-                setSelectedKelas(qKelas);
-              }
-            }
           }
         }
       })
@@ -130,27 +120,54 @@ export default function UnifiedUploadPage() {
     }
   };
 
-  // Update classes dropdown options when exam selection changes
-  const handleUjianChange = (ujianIdStr: string) => {
-    setSelectedUjianId(ujianIdStr);
+  const clearLookup = () => {
+    setLookupState("idle");
+    setLookupError("");
+    setEmail("");
+    setNama("");
     setSelectedKelas("");
-    setErrors(prev => ({ ...prev, ujian: undefined, kelas: undefined }));
+  };
 
-    if (!ujianIdStr) {
-      setAvailableClasses([]);
+  // Auto-fill data mahasiswa dari DB setelah NIM diketik (debounce 500ms)
+  useEffect(() => {
+    const trimmedNim = nim.trim();
+    if (!selectedUjianId || trimmedNim.length < 5) {
+      clearLookup();
       return;
     }
 
-    const exam = activeUjianList.find(u => u.id === Number(ujianIdStr));
-    if (exam && exam.kelas) {
-      const parsedClasses = exam.kelas
-        .split(",")
-        .map(k => k.trim())
-        .filter(Boolean);
-      setAvailableClasses(parsedClasses);
-    } else {
-      setAvailableClasses([]);
-    }
+    let cancelled = false;
+    setLookupState("loading");
+    setLookupError("");
+    const timer = setTimeout(() => {
+      studentUploadAPI.lookupMahasiswa(selectedUjianId, trimmedNim)
+        .then((res) => {
+          if (cancelled) return;
+          setEmail(res.data.email);
+          setNama(res.data.nama);
+          setSelectedKelas(res.data.kelas);
+          setLookupState("found");
+          setErrors(prev => ({ ...prev, nim: undefined }));
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setEmail("");
+          setNama("");
+          setSelectedKelas("");
+          setLookupState("notfound");
+          setLookupError(err.response?.data?.detail || "Gagal memeriksa NIM. Periksa koneksi Anda.");
+        });
+    }, 500);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [nim, selectedUjianId]);
+
+  const handleUjianChange = (ujianIdStr: string) => {
+    setSelectedUjianId(ujianIdStr);
+    setErrors(prev => ({ ...prev, ujian: undefined }));
   };
 
   // Client Side validation
@@ -160,16 +177,10 @@ export default function UnifiedUploadPage() {
     if (!selectedUjianId) {
       newErrors.ujian = "Ujian wajib dipilih";
     }
-    if (!selectedKelas) {
-      newErrors.kelas = "Kelas wajib dipilih";
-    }
     if (!nim.trim()) {
       newErrors.nim = "NIM wajib diisi";
-    }
-    if (!email.trim()) {
-      newErrors.email = "Email kampus wajib diisi";
-    } else if (email.toLowerCase() !== "adimhsd@gmail.com" && !email.toLowerCase().endsWith("@uniku.ac.id")) {
-      newErrors.email = "Gunakan email kampus nim@uniku.ac.id";
+    } else if (lookupState !== "found") {
+      newErrors.nim = lookupError || "Tunggu hingga data NIM Anda ditemukan";
     }
 
     if (!file) {
@@ -471,39 +482,68 @@ export default function UnifiedUploadPage() {
             </div>
           )}
 
-          {/* Kelas Selection */}
+          {/* Field: NIM (memicu auto-fill email, nama, kelas) */}
           <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="kelas">
-              Pilih Kelas *
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="nim">
+              NIM *
             </label>
-            <select
-              id="kelas"
-              value={selectedKelas}
-              onChange={(e) => {
-                setSelectedKelas(e.target.value);
-                setErrors(prev => ({ ...prev, kelas: undefined }));
-              }}
-              disabled={uploadState === "uploading" || !selectedUjianId}
-              className={`w-full rounded-xl border bg-slate-50 px-3 py-3 text-base text-slate-900 transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:bg-slate-800/50 dark:text-white disabled:opacity-60 disabled:cursor-not-allowed ${
-                errors.kelas 
-                  ? "border-red-500 focus:border-red-500" 
-                  : "border-slate-200 dark:border-slate-700 focus:border-blue-500"
-              }`}
-              style={{ minHeight: "48px" }}
-            >
-              <option value="">-- Pilih Kelas --</option>
-              {availableClasses.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            {errors.kelas && (
-              <p className="mt-1 text-xs font-semibold text-red-500">{errors.kelas}</p>
-            )}
+            <div className="relative">
+              <input
+                id="nim"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={nim}
+                onChange={(e) => setNim(e.target.value)}
+                disabled={uploadState === "uploading" || !selectedUjianId}
+                placeholder={selectedUjianId ? "Ketik NIM Anda" : "Pilih ujian terlebih dahulu"}
+                className={`w-full rounded-xl border bg-slate-50 px-4 py-3 pr-11 text-base text-slate-900 placeholder-slate-400 transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:bg-slate-800/50 dark:text-white disabled:opacity-60 disabled:cursor-not-allowed ${
+                  errors.nim || lookupState === "notfound"
+                    ? "border-red-500 focus:border-red-500"
+                    : lookupState === "found"
+                      ? "border-emerald-500 focus:border-emerald-500"
+                      : "border-slate-200 dark:border-slate-700 focus:border-blue-500"
+                }`}
+                style={{ minHeight: "48px" }}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                {lookupState === "loading" && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
+                {lookupState === "found" && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
+                {lookupState === "notfound" && <XCircle className="h-5 w-5 text-red-500" />}
+              </span>
+            </div>
+            {lookupState === "notfound" ? (
+              <p className="mt-1 text-xs font-semibold text-red-500">{lookupError}</p>
+            ) : errors.nim ? (
+              <p className="mt-1 text-xs font-semibold text-red-500">{errors.nim}</p>
+            ) : lookupState === "found" ? (
+              <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                Terdaftar di kelas {selectedKelas}
+              </p>
+            ) : null}
           </div>
 
-          {/* Field: Nama Lengkap */}
+          {/* Field: Email Kampus (otomatis dari data mahasiswa) */}
+          <div>
+            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="email">
+              Email Kampus
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              readOnly
+              tabIndex={-1}
+              placeholder="Terisi otomatis setelah NIM ditemukan"
+              className="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-base text-slate-700 placeholder-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              style={{ minHeight: "48px" }}
+            />
+            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+              Hasil penilaian akan dikirim ke email ini.
+            </p>
+          </div>
+
+          {/* Field: Nama Lengkap (otomatis dari data mahasiswa, boleh disesuaikan) */}
           <div>
             <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="nama">
               Nama Lengkap (Opsional)
@@ -513,66 +553,11 @@ export default function UnifiedUploadPage() {
               type="text"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
-              disabled={uploadState === "uploading"}
-              placeholder="Masukkan nama lengkap Anda"
-              className={`w-full rounded-xl border bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder-slate-400 transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:bg-slate-800/50 dark:text-white ${
-                errors.nama 
-                  ? "border-red-500 focus:border-red-500" 
-                  : "border-slate-200 dark:border-slate-700 focus:border-blue-500"
-              }`}
+              disabled={uploadState === "uploading" || lookupState !== "found"}
+              placeholder="Terisi otomatis setelah NIM ditemukan"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder-slate-400 transition-all focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800/50 dark:text-white dark:focus:bg-slate-800"
               style={{ minHeight: "48px" }}
             />
-            {errors.nama && (
-              <p className="mt-1 text-xs font-semibold text-red-500">{errors.nama}</p>
-            )}
-          </div>
-
-          {/* Field: NIM */}
-          <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="nim">
-              NIM *
-            </label>
-            <input
-              id="nim"
-              type="text"
-              value={nim}
-              onChange={(e) => setNim(e.target.value)}
-              disabled={uploadState === "uploading"}
-              placeholder="Masukkan NIM Anda"
-              className={`w-full rounded-xl border bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder-slate-400 transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:bg-slate-800/50 dark:text-white ${
-                errors.nim 
-                  ? "border-red-500 focus:border-red-500" 
-                  : "border-slate-200 dark:border-slate-700 focus:border-blue-500"
-              }`}
-              style={{ minHeight: "48px" }}
-            />
-            {errors.nim && (
-              <p className="mt-1 text-xs font-semibold text-red-500">{errors.nim}</p>
-            )}
-          </div>
-
-          {/* Field: Email Kampus */}
-          <div>
-            <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="email">
-              Email Kampus *
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={uploadState === "uploading"}
-              placeholder="nim@uniku.ac.id"
-              className={`w-full rounded-xl border bg-slate-50 px-4 py-3 text-base text-slate-900 placeholder-slate-400 transition-all focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:bg-slate-800/50 dark:text-white ${
-                errors.email 
-                  ? "border-red-500 focus:border-red-500" 
-                  : "border-slate-200 dark:border-slate-700 focus:border-blue-500"
-              }`}
-              style={{ minHeight: "48px" }}
-            />
-            {errors.email && (
-              <p className="mt-1 text-xs font-semibold text-red-500">{errors.email}</p>
-            )}
           </div>
 
           {/* Field: File Upload */}

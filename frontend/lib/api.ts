@@ -155,6 +155,8 @@ export const analyticsAPI = {
 // Student Upload (Public Endpoints)
 export const studentUploadAPI = {
   getActiveUjian: () => api.get("/api/ujian/public/active"),
+  lookupMahasiswa: (ujianId: string, nim: string) =>
+    api.get("/api/ujian/public/lookup", { params: { ujian_id: ujianId, nim } }),
   submitPublicUpload: (formData: FormData) =>
     api.post("/api/ujian/public/submit", formData, {
       headers: { "Content-Type": "multipart/form-data" },
