@@ -46,8 +46,9 @@ class Settings(BaseSettings):
     institution_name: str = "Universitas Kuningan"
 
     # ----------------------------------------------------------
-    # Google Drive
+    # Google Drive (opsional — aktifkan jika pakai Shared Drive / OAuth2)
     # ----------------------------------------------------------
+    enable_google_drive: bool = False
     google_service_account_json: str = ""
     google_drive_folder_id: str = ""
     # Untuk OAuth2 mode (akun personal) — jalankan setup_oauth.py sekali

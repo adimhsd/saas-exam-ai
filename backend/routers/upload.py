@@ -44,8 +44,16 @@ from utils.validators import (
 settings = get_settings()
 logger = logging.getLogger(__name__)
 
-# Rate limiter menggunakan IP address sebagai key
-limiter = Limiter(key_func=get_remote_address)
+# Rate limiter menggunakan IP asli client (mendukung Cloudflare Tunnel & Nginx)
+def _get_client_ip(request: Request) -> str:
+    for header in ("CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"):
+        val = request.headers.get(header)
+        if val:
+            return val.split(",")[0].strip()
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=_get_client_ip)
 
 router = APIRouter(
     prefix="/api/ujian",
@@ -86,7 +94,7 @@ def get_active_ujian_public(
     summary="Cari Data Mahasiswa by NIM",
     description="Auto-fill nama, email, dan kelas mahasiswa yang terdaftar di kelas ujian aktif.",
 )
-@limiter.limit("30/10 minutes")
+@limiter.limit("300/10 minutes")
 def lookup_mahasiswa_public(
     request: Request,
     ujian_id: int,
@@ -126,7 +134,7 @@ def lookup_mahasiswa_public(
     description="Upload file PDF lembar jawaban untuk ujian dan kelas tertentu.",
     status_code=status.HTTP_200_OK,
 )
-@limiter.limit("60/10 minutes")
+@limiter.limit("150/10 minutes")
 async def submit_upload_public(
     request: Request,
     ujian_id: int = Form(..., description="ID ujian yang dipilih"),
@@ -193,27 +201,28 @@ async def submit_upload_public(
             detail="Gagal menyimpan file di server. Silakan coba lagi.",
         )
 
-    # Set default URL & ID ke local storage (High Availability Fallback)
+    # Set default URL & ID ke local storage
     file_url = f"/api/submissions/files/{local_filename}"
     file_id = f"local_{local_filename}"
 
-    # 2. Coba upload ke Google Drive jika cloud storage aktif
-    try:
-        from services.google_drive_service import upload_file_to_drive
+    # 2. Upload ke Google Drive hanya jika diaktifkan secara eksplisit (ENABLE_GOOGLE_DRIVE=true)
+    if getattr(settings, "enable_google_drive", False):
+        try:
+            from services.google_drive_service import upload_file_to_drive
 
-        upload_result = await upload_file_to_drive(
-            file_content=file_content,
-            nim=mahasiswa.nim,
-            ujian=ujian,
-        )
-        file_url = upload_result["file_url"]
-        file_id = upload_result["file_id"]
-        logger.info(f"File berhasil diupload ke Google Drive: {file_url}")
-    except Exception as drive_err:
-        logger.warning(
-            f"Google Drive upload dilewati/gagal ({drive_err}). "
-            f"Menggunakan penyimpanan lokal server ({file_url}) untuk nim={nim}, ujian_id={ujian.id}"
-        )
+            upload_result = await upload_file_to_drive(
+                file_content=file_content,
+                nim=mahasiswa.nim,
+                ujian=ujian,
+            )
+            file_url = upload_result["file_url"]
+            file_id = upload_result["file_id"]
+            logger.info(f"File berhasil diupload ke Google Drive: {file_url}")
+        except Exception as drive_err:
+            logger.warning(
+                f"Google Drive upload gagal ({drive_err}). "
+                f"Menggunakan penyimpanan lokal server ({file_url}) untuk nim={nim}, ujian_id={ujian.id}"
+            )
 
     # Simpan record submission ke PostgreSQL
     submission = Submission(

@@ -46,7 +46,16 @@ async def lifespan(app: FastAPI):
 # Inisialisasi Rate Limiter
 # ============================================================
 
-limiter = Limiter(key_func=get_remote_address)
+def get_client_ip(request: Request) -> str:
+    """Ambil IP asli client di balik Cloudflare Tunnel / Nginx reverse proxy."""
+    for header in ("CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"):
+        val = request.headers.get(header)
+        if val:
+            return val.split(",")[0].strip()
+    return get_remote_address(request)
+
+
+limiter = Limiter(key_func=get_client_ip)
 
 
 # ============================================================
