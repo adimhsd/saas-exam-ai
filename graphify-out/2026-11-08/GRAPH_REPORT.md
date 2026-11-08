@@ -1,0 +1,280 @@
+# Graph Report - exam-ai-system  (2026-11-06)
+
+## Corpus Check
+- 101 files · ~61,103 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
+
+## Summary
+- 886 nodes · 1943 edges · 81 communities (37 shown, 44 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 131 edges (avg confidence: 0.95)
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `b1c60d1b`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
+## Community Hubs (Navigation)
+- Next.js Frontend Dashboard & API Client
+- Alembic Migrations, Admin CLI & OAuth Utilities
+- routers/mata_kuliah.py
+- Mahasiswa
+- Soal
+- routers/upload.py
+- Admin
+- Datalab Handwriting OCR Service
+- Alembic Schema Versions & Dashboard Stats Router
+- SQLAlchemy Database Engine & Core Models
+- Celery OCR-Scoring-Email Pipeline Worker
+- Token Usage & Exam Analytics Router
+- submit_upload_public
+- TypeScript Compiler Configuration
+- schemas/submission.py
+- OpenAI GPT-4.1 Mini Scoring Service
+- PWA Web App Manifest & Icons
+- routers/upload.py
+- send_result_email
+- routers/hasil.py
+- Frontend Runtime NPM Dependencies
+- Docker Healthcheck & Redis Service Config
+- Frontend Package Metadata & DevDependencies
+- Docker Compose Network & Volume Orchestration
+- Docker Celery Worker Container Config
+- Docker Next.js Dashboard Container Config
+- Docker Nginx Reverse Proxy Config
+- Docker PostgreSQL Database Container Config
+- Docker Service Dependency Conditions
+- Docker FastAPI Backend Container Config
+- Docker Build Context Definitions
+- Frontend Design
+- Next.js NPM Build Scripts
+- Next.js Root Layout & Global Styles
+- Next.js Framework Configuration
+- Service Worker Offline Asset Caching
+- Autoprefixer CSS Dependency
+- Class Variance Authority UI Dependency
+- Date-fns Formatting Dependency
+- Hookform Resolvers Validation Dependency
+- PapaParse CSV Parser Dependency
+- PostCSS Processor Dependency
+- React DOM Runtime Dependency
+- React Hook Form Dependency
+- Recharts Visualization Dependency
+- Tailwind Merge Utility Dependency
+- TailwindCSS Framework Dependency
+- TanStack React Table Dependency
+- Node.js TypeScript Definitions
+- PapaParse TypeScript Definitions
+- React DOM TypeScript Definitions
+- TypeScript Compiler Dependency
+- Karpathy Guidelines (Always-On Coding Rules)
+- Karpathy Guidelines
+- Frontend Design & UI/UX Guidelines (Always-On Rules)
+- offline.tsx
+- general_exception_handler
+- test_pipeline.py
+- health_check
+
+## God Nodes (most connected - your core abstractions)
+1. `Admin` - 61 edges
+2. `Submission` - 34 edges
+3. `DashboardLayout()` - 31 edges
+4. `Mahasiswa` - 24 edges
+5. `lucide-react` - 24 edges
+6. `react` - 23 edges
+7. `submit_upload_public()` - 19 edges
+8. `get_settings()` - 18 edges
+9. `next` - 18 edges
+10. `compilerOptions` - 17 edges
+
+## Surprising Connections (you probably didn't know these)
+- `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
+  SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
+- `process_scoring_task()` --uses--> `Soal`  [INFERRED]
+  backend/workers/tasks.py → backend/models/soal.py
+- `get_dashboard_stats()` --uses--> `TokenUsageLog`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/token_usage_log.py
+- `get_dashboard_stats()` --uses--> `EmailLog`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/email_log.py
+- `list_submissions()` --uses--> `JobLog`  [INFERRED]
+  backend/routers/submission.py → backend/models/job_log.py
+
+## Import Cycles
+- None detected.
+
+## Hyperedges (group relationships)
+- **Asynchronous PDF OCR, GPT-4.1 Mini Scoring, and Resend Email Pipeline** — backend_routers_upload, backend_workers_tasks, backend_services_datalab_service, backend_services_openai_service, backend_services_email_service, backend_services_google_drive_service [EXTRACTED 1.00]
+
+## Communities (81 total, 44 thin omitted)
+
+### Community 0 - "Next.js Frontend Dashboard & API Client"
+Cohesion: 0.06
+Nodes (73): AnalyticsPage(), PIE_COLORS, HasilPage(), getJawabanBersihFormatted(), HasilDetailPage(), Mahasiswa, MahasiswaPage(), MataKuliah (+65 more)
+
+### Community 1 - "Alembic Migrations, Admin CLI & OAuth Utilities"
+Cohesion: 0.05
+Nodes (25): get_url(), run_migrations_offline(), run_migrations_online(), _build_folder_path(), _delete_existing_file(), delete_file_from_drive(), _get_drive_service(), _get_or_create_folder() (+17 more)
+
+### Community 2 - "routers/mata_kuliah.py"
+Cohesion: 0.20
+Nodes (8): MataKuliah, create_mata_kuliah(), list_mata_kuliah(), update_mata_kuliah(), MataKuliahBase, MataKuliahCreate, MataKuliahResponse, MataKuliahUpdate
+
+### Community 3 - "Mahasiswa"
+Cohesion: 0.07
+Nodes (16): create_mahasiswa(), delete_mahasiswa(), export_csv(), get_mahasiswa(), import_csv(), list_kelas(), list_mahasiswa(), list_prodi() (+8 more)
+
+### Community 6 - "routers/upload.py"
+Cohesion: 0.10
+Nodes (6): get_settings(), Settings, lifespan(), Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend), Cloudflare Tunnel Ingress (exam.adi-muhamad.my.id -> :80), Proxmox VM 102 Server Architecture (192.168.1.102)
+
+### Community 7 - "Admin"
+Cohesion: 0.05
+Nodes (46): Admin, create_admin_user(), delete_admin_user(), get_me(), list_admin_users(), login(), refresh_token(), update_admin_user() (+38 more)
+
+### Community 8 - "Datalab Handwriting OCR Service"
+Cohesion: 0.13
+Nodes (11): _async_sleep(), _extract_confidence(), extract_text_from_pdf(), _parse_fallback_response(), parse_ocr_result(), DataLabParseError, DataLabRateLimitError, DataLabServerError (+3 more)
+
+### Community 10 - "Alembic Schema Versions & Dashboard Stats Router"
+Cohesion: 0.31
+Nodes (6): get_dashboard_stats(), get_recent_submissions(), get_service_health(), DashboardStatsResponse, RecentSubmissionResponse, ServiceHealth
+
+### Community 11 - "SQLAlchemy Database Engine & Core Models"
+Cohesion: 0.10
+Nodes (5): downgrade(), upgrade(), upgrade(), upgrade(), upgrade()
+
+### Community 12 - "Celery OCR-Scoring-Email Pipeline Worker"
+Cohesion: 0.11
+Nodes (7): JobLog, _extract_drive_file_id(), _get_db(), _log_job(), _log_token_usage(), process_email_task(), process_ocr_task()
+
+### Community 13 - "Token Usage & Exam Analytics Router"
+Cohesion: 0.22
+Nodes (12): TokenUsageLog, calculate_std_dev(), get_token_usage(), get_ujian_analytics(), AnalyticsResponse, AnalyticsStatistik, DistribusiNilai, OCRStatusBreakdown (+4 more)
+
+### Community 14 - "submit_upload_public"
+Cohesion: 0.06
+Nodes (11): get_active_ujian_public(), submit_upload_public(), ActiveUjianPublicResponse, SubmitUploadForm, SubmitUploadResponse, UjianInfoResponse, validate_pdf_file(), get_queue_status() (+3 more)
+
+### Community 15 - "TypeScript Compiler Configuration"
+Cohesion: 0.10
+Nodes (19): compilerOptions, allowJs, baseUrl, esModuleInterop, incremental, isolatedModules, jsx, lib (+11 more)
+
+### Community 16 - "schemas/submission.py"
+Cohesion: 0.19
+Nodes (13): approve_and_score(), confirm_and_send_email(), get_submission(), list_submissions(), mark_failed(), retry_ocr(), trigger_resend_email(), update_ocr_text() (+5 more)
+
+### Community 17 - "OpenAI GPT-4.1 Mini Scoring Service"
+Cohesion: 0.16
+Nodes (9): build_final_result(), cleanup_and_structure_ocr(), _extract_json_from_text(), _get_client(), _sanitize_scoring_result(), score_answers(), validate_scoring_output(), OpenAIParseError (+1 more)
+
+### Community 18 - "PWA Web App Manifest & Icons"
+Cohesion: 0.13
+Nodes (14): PWA App Icon 192x192, PWA App Icon 512x512, background_color, categories, description, display, icons, lang (+6 more)
+
+### Community 19 - "routers/upload.py"
+Cohesion: 0.09
+Nodes (11): Mahasiswa, Submission, Ujian, run(), validate_email_domain(), validate_email_format(), validate_nim_email(), validate_no_duplicate_submission() (+3 more)
+
+### Community 20 - "send_result_email"
+Cohesion: 0.11
+Nodes (11): EmailLog, HasilPenilaian, _build_email_html(), _format_jawaban_bersih(), generate_final_email_content(), generate_sementara_email_content(), get_email_status(), resend_email() (+3 more)
+
+### Community 21 - "routers/hasil.py"
+Cohesion: 0.10
+Nodes (5): get_db(), generate_upload_token(), reset_submission(), get_current_admin(), verify_token()
+
+### Community 22 - "Frontend Runtime NPM Dependencies"
+Cohesion: 0.17
+Nodes (12): dependencies, axios@^1.6.8, clsx@^2.1.1, lucide-react@^0.378.0, next@^14.2.3, react@^18.3.1, @types/react@^18.3.3, zod@^3.23.8 (+4 more)
+
+### Community 24 - "Docker Healthcheck & Redis Service Config"
+Cohesion: 0.24
+Nodes (11): interval, retries, test, timeout, healthcheck, healthcheck, image, mem_limit (+3 more)
+
+### Community 25 - "Frontend Package Metadata & DevDependencies"
+Cohesion: 0.24
+Nodes (9): description, devDependencies, eslint@^8.57.0, eslint-config-next@^14.2.3, name, private, version, eslint (+1 more)
+
+### Community 26 - "Docker Compose Network & Volume Orchestration"
+Cohesion: 0.25
+Nodes (7): driver, networks, exam-network, driver, services, volumes, postgres_data
+
+### Community 27 - "Docker Celery Worker Container Config"
+Cohesion: 0.25
+Nodes (8): command, environment, healthcheck, mem_limit, networks, restart, disable, celery-worker
+
+### Community 28 - "Docker Next.js Dashboard Container Config"
+Cohesion: 0.29
+Nodes (7): depends_on, environment, mem_limit, networks, ports, restart, nextjs-dashboard
+
+### Community 29 - "Docker Nginx Reverse Proxy Config"
+Cohesion: 0.29
+Nodes (7): container_name, depends_on, image, networks, ports, volumes, nginx
+
+### Community 30 - "Docker PostgreSQL Database Container Config"
+Cohesion: 0.29
+Nodes (7): environment, image, mem_limit, networks, restart, volumes, postgres
+
+### Community 31 - "Docker Service Dependency Conditions"
+Cohesion: 0.40
+Nodes (6): depends_on, postgres, redis, depends_on, condition, condition
+
+### Community 32 - "Docker FastAPI Backend Container Config"
+Cohesion: 0.33
+Nodes (6): environment, mem_limit, networks, ports, restart, fastapi-backend
+
+### Community 33 - "Docker Build Context Definitions"
+Cohesion: 0.60
+Nodes (5): context, dockerfile, build, build, build
+
+### Community 34 - "Frontend Design"
+Cohesion: 0.29
+Nodes (6): Design principles, Frontend Design, Ground your designs in the subject matter, More on writing in design, Process: plan, review against the brief, build, critique, Restraint and self-critique
+
+### Community 35 - "Next.js NPM Build Scripts"
+Cohesion: 0.40
+Nodes (5): scripts, build, dev, lint, start
+
+### Community 64 - "Karpathy Guidelines (Always-On Coding Rules)"
+Cohesion: 0.33
+Nodes (5): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, Karpathy Guidelines (Always-On Coding Rules)
+
+### Community 65 - "Karpathy Guidelines"
+Cohesion: 0.33
+Nodes (5): 1. Think Before Coding, 2. Simplicity First, 3. Surgical Changes, 4. Goal-Driven Execution, Karpathy Guidelines
+
+### Community 66 - "Frontend Design & UI/UX Guidelines (Always-On Rules)"
+Cohesion: 0.40
+Nodes (4): 1. Grounded in Subject Matter & User Persona, 2. Avoid AI Design Clichés & Defaults, 3. Purposeful Copywriting & Direct Actions, Frontend Design & UI/UX Guidelines (Always-On Rules)
+
+### Community 67 - "offline.tsx"
+Cohesion: 0.60
+Nodes (3): OfflinePage(), metadata, Page()
+
+### Community 74 - "test_pipeline.py"
+Cohesion: 0.25
+Nodes (3): evaluate_confidence(), MockSoal, test_ocr()
+
+## Knowledge Gaps
+- **5 isolated node(s):** `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)`, `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 393 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+
+## Suggested Questions
+_Questions this graph is uniquely positioned to answer:_
+
+- **Why does `AI Exam Assessment System Overview` connect `Next.js Frontend Dashboard & API Client` to `Alembic Migrations, Admin CLI & OAuth Utilities`, `routers/upload.py`?**
+  _High betweenness centrality (0.242) - this node is a cross-community bridge._
+- **Are the 23 inferred relationships involving `Admin` (e.g. with `get_token_usage()` and `get_ujian_analytics()`) actually correct?**
+  _`Admin` has 23 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)` to the rest of the system?**
+  _5 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Next.js Frontend Dashboard & API Client` be split into smaller, more focused modules?**
+  _Cohesion score 0.05861386138613861 - nodes in this community are weakly interconnected._
+- **Why does `Admin` connect `Admin` to `Alembic Migrations, Admin CLI & OAuth Utilities`, `routers/mata_kuliah.py`, `Mahasiswa`, `Alembic Schema Versions & Dashboard Stats Router`, `Token Usage & Exam Analytics Router`, `schemas/submission.py`, `routers/upload.py`, `routers/hasil.py`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Are the 20 inferred relationships involving `Submission` (e.g. with `get_ujian_analytics()` and `get_dashboard_stats()`) actually correct?**
+  _`Submission` has 20 INFERRED edges - model-reasoned connections that need verification._
+- **Should `Alembic Migrations, Admin CLI & OAuth Utilities` be split into smaller, more focused modules?**
+  _Cohesion score 0.05093167701863354 - nodes in this community are weakly interconnected._

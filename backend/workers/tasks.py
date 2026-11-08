@@ -140,6 +140,7 @@ def process_ocr_task(self, submission_id: int):
         submission_id: ID submission yang akan diproses
     """
     import asyncio
+    import os
     import time
     import httpx
 
@@ -180,31 +181,58 @@ def process_ocr_task(self, submission_id: int):
             f"ujian={submission.ujian.nama}"
         )
 
-        # ---- 3. Download file dari Google Drive ----
+        # ---- 3. Ambil file PDF (Storage Lokal Server atau Google Drive) ----
         file_url = submission.file_url
         if not file_url or file_url.startswith("placeholder"):
             raise DataLabParseError(
                 f"File URL tidak valid untuk submission {submission_id}: {file_url}"
             )
 
-        logger.info(f"[OCR Task] Mendownload file dari: {file_url}")
+        from config import get_settings
+        _settings = get_settings()
+        upload_dir = getattr(_settings, "upload_dir", "/app/uploads")
 
-        # Konversi Google Drive view URL ke direct download URL
-        file_id = _extract_drive_file_id(file_url)
-        download_url = f"https://drive.google.com/uc?export=download&id={file_id}"
+        # Prioritas 1: Baca langsung dari disk server lokal jika tersedia
+        nim = submission.mahasiswa.nim if submission.mahasiswa else None
+        ujian_id = submission.ujian_id
+        candidates = []
+        if file_url.startswith("/api/submissions/files/"):
+            candidates.append(os.path.join(upload_dir, os.path.basename(file_url)))
+        if submission.file_id and submission.file_id.startswith("local_"):
+            candidates.append(os.path.join(upload_dir, submission.file_id.replace("local_", "")))
+        if nim and ujian_id:
+            candidates.append(os.path.join(upload_dir, f"{ujian_id}_{nim}.pdf"))
 
-        with httpx.Client(timeout=30.0, follow_redirects=True) as client:
-            response = client.get(download_url)
-            if response.status_code != 200:
-                raise DataLabParseError(
-                    f"Gagal download file dari Google Drive: "
-                    f"HTTP {response.status_code}"
-                )
-            file_content = response.content
+        file_content = None
+        for cand_path in candidates:
+            if os.path.isfile(cand_path):
+                try:
+                    with open(cand_path, "rb") as f:
+                        file_content = f.read()
+                    logger.info(
+                        f"[OCR Task] File dibaca langsung dari storage lokal: {cand_path} ({len(file_content)} bytes)"
+                    )
+                    break
+                except Exception as read_err:
+                    logger.warning(f"[OCR Task] Gagal membaca berkas lokal {cand_path}: {read_err}")
 
-        logger.info(
-            f"[OCR Task] File downloaded: {len(file_content)} bytes"
-        )
+        # Prioritas 2: Unduh dari Google Drive jika tidak ditemukan di disk lokal
+        if not file_content:
+            logger.info(f"[OCR Task] Mengunduh berkas dari Google Drive: {file_url}")
+            try:
+                file_id = _extract_drive_file_id(file_url)
+                download_url = f"https://drive.google.com/uc?export=download&id={file_id}"
+
+                with httpx.Client(timeout=30.0, follow_redirects=True) as client:
+                    response = client.get(download_url)
+                    if response.status_code != 200:
+                        raise DataLabParseError(
+                            f"Gagal download file dari Google Drive: HTTP {response.status_code}"
+                        )
+                    file_content = response.content
+                logger.info(f"[OCR Task] File downloaded dari Google Drive: {len(file_content)} bytes")
+            except Exception as dl_err:
+                raise DataLabParseError(f"Tidak dapat memuat berkas PDF: {dl_err}")
 
         # ---- 4. Kirim ke Datalab OCR ----
         ocr_result = asyncio.run(extract_text_from_pdf(file_content))

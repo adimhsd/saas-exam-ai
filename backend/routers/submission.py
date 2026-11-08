@@ -1,11 +1,14 @@
+import os
 import logging
 from typing import List, Optional
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
+from config import get_settings
 from database import get_db
 from models.admin import Admin
 from models.submission import Submission
@@ -25,7 +28,49 @@ from services.email_service import resend_email, get_email_status
 from services.google_drive_service import delete_file_from_drive
 from workers.tasks import process_ocr_task, process_scoring_task, process_email_task
 
+settings = get_settings()
 logger = logging.getLogger(__name__)
+
+files_router = APIRouter(
+    prefix="/api/submissions",
+    tags=["Submission Files"],
+)
+
+
+@files_router.get(
+    "/files/{filename}",
+    summary="Download / Preview Berkas Submission PDF",
+    description="Menyajikan berkas PDF submission dari penyimpanan lokal sistem.",
+)
+def get_submission_file(filename: str):
+    # Sanitize nama file untuk mencegah path traversal
+    safe_filename = os.path.basename(filename)
+    if not safe_filename.endswith(".pdf"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Tipe file tidak valid.",
+        )
+
+    upload_dir = getattr(settings, "upload_dir", "/app/uploads")
+    file_path = os.path.join(upload_dir, safe_filename)
+
+    if not os.path.isfile(file_path):
+        logger.warning(f"Berkas lokal tidak ditemukan: {file_path}")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Berkas lembar jawaban tidak ditemukan di penyimpanan server.",
+        )
+
+    return FileResponse(
+        file_path,
+        media_type="application/pdf",
+        filename=safe_filename,
+        headers={
+            "Content-Disposition": f'inline; filename="{safe_filename}"',
+            "Cache-Control": "public, max-age=3600",
+        },
+    )
+
 
 router = APIRouter(
     prefix="/api/submissions",

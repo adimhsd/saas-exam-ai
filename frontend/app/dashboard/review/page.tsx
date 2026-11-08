@@ -360,10 +360,12 @@ function ReviewPageContent() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                      title="Buka dokumen asli di Google Drive tab baru"
+                      title="Buka dokumen di tab baru"
                     >
                       <ExternalLink size={13} />
-                      Buka di Drive
+                      {String(selected.file_url).includes("drive.google.com")
+                        ? "Buka di Drive"
+                        : "Buka Berkas PDF"}
                     </a>
                   ) : null}
                 </div>

@@ -48,6 +48,8 @@ services:
       - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS}
       - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
       - PYTHONPATH=/app
+    volumes:
+      - uploads_data:/app/uploads
     ports:
       - "8000:8000"
     depends_on:
@@ -120,6 +122,8 @@ services:
       - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS}
       - EMAIL_FROM_NAME=${EMAIL_FROM_NAME}
       - PYTHONPATH=/app
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       redis:
         condition: service_healthy
@@ -149,6 +153,8 @@ services:
 # ----------------------------------------------------------
 volumes:
   postgres_data:
+    driver: local
+  uploads_data:
     driver: local
 
 # ----------------------------------------------------------

@@ -382,14 +382,31 @@ async def upload_file_to_drive(
 
 async def delete_file_from_drive(file_id: str) -> bool:
     """
-    Hapus satu file dari Google Drive berdasarkan file_id.
+    Hapus satu file dari Google Drive atau local storage berdasarkan file_id.
 
     Args:
-        file_id: Google Drive File ID
+        file_id: Google Drive File ID atau local identifier ("local_<filename>")
 
     Returns:
         True jika berhasil, False jika gagal
     """
+    if not file_id:
+        return True
+
+    if file_id.startswith("local_"):
+        filename = file_id.replace("local_", "")
+        upload_dir = getattr(settings, "upload_dir", "/app/uploads")
+        path = os.path.join(upload_dir, os.path.basename(filename))
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+                logger.info(f"Local file berhasil dihapus: {path}")
+                return True
+            except Exception as e:
+                logger.error(f"Gagal menghapus local file {path}: {e}")
+                return False
+        return True
+
     try:
         service = _get_drive_service()
         service.files().delete(

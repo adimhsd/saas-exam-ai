@@ -14,6 +14,7 @@ Validasi berlapis sesuai PRD Section 7.1 dan 8.1:
 Rate limiting: 5 request per IP per 10 menit (via SlowAPI)
 """
 
+import os
 import logging
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -134,11 +135,30 @@ async def submit_upload_public(
     validate_no_duplicate_submission(ujian.id, mahasiswa.id, db)
 
     # ==============================================================
-    # LAYER 3 — UPLOAD DAN PUSH KE QUEUE
+    # LAYER 3 — SIMPAN LOKAL & UPLOAD CLOUD & PUSH KE QUEUE
     # ==============================================================
-    file_url = None
-    file_id = None
+    # 1. Simpan file secara lokal ke persistent storage
+    upload_dir = getattr(settings, "upload_dir", "/app/uploads")
+    os.makedirs(upload_dir, exist_ok=True)
+    local_filename = f"{ujian.id}_{mahasiswa.nim}.pdf"
+    local_filepath = os.path.join(upload_dir, local_filename)
 
+    try:
+        with open(local_filepath, "wb") as f:
+            f.write(file_content)
+        logger.info(f"File PDF berhasil disimpan lokal: {local_filepath}")
+    except Exception as save_err:
+        logger.error(f"Gagal menyimpan file PDF secara lokal: {save_err}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Gagal menyimpan file di server. Silakan coba lagi.",
+        )
+
+    # Set default URL & ID ke local storage (High Availability Fallback)
+    file_url = f"/api/submissions/files/{local_filename}"
+    file_id = f"local_{local_filename}"
+
+    # 2. Coba upload ke Google Drive jika cloud storage aktif
     try:
         from services.google_drive_service import upload_file_to_drive
 
@@ -149,15 +169,11 @@ async def submit_upload_public(
         )
         file_url = upload_result["file_url"]
         file_id = upload_result["file_id"]
-
-    except Exception as e:
-        logger.error(
-            f"Gagal upload ke Google Drive. "
-            f"nim={nim}, ujian_id={ujian.id}, error={str(e)}"
-        )
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Gagal menyimpan file. Silakan coba lagi dalam beberapa saat.",
+        logger.info(f"File berhasil diupload ke Google Drive: {file_url}")
+    except Exception as drive_err:
+        logger.warning(
+            f"Google Drive upload dilewati/gagal ({drive_err}). "
+            f"Menggunakan penyimpanan lokal server ({file_url}) untuk nim={nim}, ujian_id={ujian.id}"
         )
 
     # Simpan record submission ke PostgreSQL

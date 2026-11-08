@@ -126,7 +126,7 @@ from routers.mahasiswa import router as mahasiswa_router
 from routers.dashboard import router as dashboard_router
 from routers.mata_kuliah import router as mata_kuliah_router
 from routers.ujian import router as ujian_router
-from routers.submission import router as submission_router
+from routers.submission import router as submission_router, files_router as submission_files_router
 from routers.hasil import router as hasil_router
 from routers.analytics import router as analytics_router
 
@@ -136,6 +136,7 @@ app.include_router(mahasiswa_router)
 app.include_router(dashboard_router)
 app.include_router(mata_kuliah_router)
 app.include_router(ujian_router)
+app.include_router(submission_files_router)
 app.include_router(submission_router)
 app.include_router(hasil_router)
 app.include_router(analytics_router)

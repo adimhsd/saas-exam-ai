@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     # ----------------------------------------------------------
     max_file_size_mb: int = 2
     allowed_mime_types: list[str] = ["application/pdf"]
+    upload_dir: str = "/app/uploads"
 
     # ----------------------------------------------------------
     # Konfigurasi OCR Confidence Score
