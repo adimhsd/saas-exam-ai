@@ -92,7 +92,7 @@ def create_ujian(
         nama=data.nama.strip(),
         kelas=data.kelas.strip() if data.kelas else None,
         batas_upload_mulai=data.batas_upload_mulai,
-        batas_upload_selesai=data.batas_upload_selesai,
+        batas_upload_selesai=data.batas_upload_selesai or data.batas_waktu,
         status="DRAFT",
         upload_url_token=generate_upload_token(),
     )
@@ -125,6 +125,11 @@ def update_ujian(
         )
 
     update_data = data.model_dump(exclude_none=True)
+    if "batas_waktu" in update_data and "batas_upload_selesai" not in update_data:
+        update_data["batas_upload_selesai"] = update_data.pop("batas_waktu")
+    else:
+        update_data.pop("batas_waktu", None)
+
     for field, value in update_data.items():
         if isinstance(value, str):
             value = value.strip()
@@ -327,11 +332,7 @@ def get_ujian_qr_code(
             detail=f"Ujian dengan ID {id} tidak ditemukan.",
         )
 
-    target_url = url
-    if not target_url:
-        target_url = f"/upload?ujian_id={ujian.id}"
-        if kelas:
-            target_url += f"&kelas={kelas}"
+    target_url = url or "https://exam.adi-muhamad.my.id/upload"
 
     qr = qrcode.QRCode(
         version=None,

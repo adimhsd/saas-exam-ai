@@ -10,10 +10,10 @@ import {
   Maximize2,
   Minimize2,
   X,
-  ExternalLink,
   Clock,
   GraduationCap,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { ujianAPI } from "@/lib/api";
 import { downloadBlob, formatDate } from "@/lib/utils";
@@ -35,11 +35,12 @@ interface QRCodeModalProps {
 }
 
 export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) => {
-  const [selectedKelas, setSelectedKelas] = useState("");
   const [isProjector, setIsProjector] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
+  const [qrBlobUrl, setQrBlobUrl] = useState<string>("");
+  const [loadingQr, setLoadingQr] = useState(false);
 
   // Live clock for projector mode
   useEffect(() => {
@@ -59,10 +60,9 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
     return () => clearInterval(timer);
   }, [isProjector]);
 
-  // Reset selected class when modal opens with new exam
+  // Reset projector state when modal opens with new exam
   useEffect(() => {
     if (ujian) {
-      setSelectedKelas("");
       setIsProjector(false);
     }
   }, [ujian]);
@@ -76,25 +76,40 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
       .filter(Boolean);
   }, [ujian?.kelas]);
 
-  // Target Student Upload URL
+  // Unified Student Upload URL (tanpa parameter ujian_id)
   const uploadUrl = useMemo(() => {
-    if (typeof window === "undefined" || !ujian) return "";
-    let url = `${window.location.origin}/upload?ujian_id=${ujian.id}`;
-    if (selectedKelas) {
-      url += `&kelas=${encodeURIComponent(selectedKelas)}`;
-    }
-    return url;
-  }, [ujian, selectedKelas]);
+    if (typeof window === "undefined") return "https://exam.adi-muhamad.my.id/upload";
+    return `${window.location.origin}/upload`;
+  }, []);
 
-  // Backend QR Image URL
-  const qrImageUrl = useMemo(() => {
-    if (!ujian || !uploadUrl) return "";
-    let url = `/api/ujian/${ujian.id}/qr-code?url=${encodeURIComponent(uploadUrl)}`;
-    if (selectedKelas) {
-      url += `&kelas=${encodeURIComponent(selectedKelas)}`;
-    }
-    return url;
-  }, [ujian, uploadUrl, selectedKelas]);
+  // Fetch QR Image via authenticated API into a Blob URL so <img> can render it
+  useEffect(() => {
+    if (!isOpen || !ujian || !uploadUrl) return;
+    let active = true;
+    let objectUrl = "";
+    setLoadingQr(true);
+
+    ujianAPI
+      .getQRCode(ujian.id, { url: uploadUrl })
+      .then((res) => {
+        if (!active) return;
+        const blob = new Blob([res.data], { type: "image/png" });
+        objectUrl = URL.createObjectURL(blob);
+        setQrBlobUrl(objectUrl);
+      })
+      .catch((err) => {
+        console.error("Gagal memuat QR code", err);
+        if (active) setQrBlobUrl("");
+      })
+      .finally(() => {
+        if (active) setLoadingQr(false);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [isOpen, ujian, uploadUrl]);
 
   if (!isOpen || !ujian) return null;
 
@@ -111,13 +126,11 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
     try {
       const res = await ujianAPI.getQRCode(ujian.id, {
         url: uploadUrl,
-        kelas: selectedKelas,
         download: true,
       });
       const blob = new Blob([res.data], { type: "image/png" });
       const cleanName = ujian.nama.replace(/\s+/g, "_").toLowerCase();
-      const kelasSuffix = selectedKelas ? `_${selectedKelas.replace(/\s+/g, "_")}` : "";
-      downloadBlob(blob, `qrcode_${cleanName}${kelasSuffix}.png`);
+      downloadBlob(blob, `qrcode_${cleanName}.png`);
     } catch (err) {
       console.error("Gagal download QR code", err);
       alert("Gagal mengunduh file QR code PNG.");
@@ -170,23 +183,25 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
         <div className="flex-1 flex flex-col items-center justify-center my-6 text-center">
           <div className="bg-white p-6 md:p-8 rounded-3xl shadow-2xl flex flex-col items-center max-w-md w-full border border-slate-200">
             {/* Class Pill */}
-            {selectedKelas ? (
-              <span className="mb-3 px-3.5 py-1 bg-blue-100 text-blue-900 font-black text-xs uppercase tracking-wider rounded-full">
-                Khusus Kelas {selectedKelas}
-              </span>
-            ) : availableClasses.length > 0 ? (
+            {availableClasses.length > 0 && (
               <span className="mb-3 px-3.5 py-1 bg-slate-100 text-slate-800 font-bold text-xs uppercase tracking-wider rounded-full">
-                Semua Kelas ({availableClasses.join(", ")})
+                Kelas: {availableClasses.join(", ")}
               </span>
-            ) : null}
+            )}
 
             {/* Giant QR Image */}
             <div className="w-64 h-64 md:w-80 md:h-80 relative flex items-center justify-center bg-white rounded-2xl overflow-hidden shadow-inner">
-              <img
-                src={qrImageUrl}
-                alt={`QR Code ${ujian.nama}`}
-                className="w-full h-full object-contain"
-              />
+              {loadingQr ? (
+                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+              ) : qrBlobUrl ? (
+                <img
+                  src={qrBlobUrl}
+                  alt={`QR Code ${ujian.nama}`}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="text-xs text-slate-400">Gagal memuat QR Code</span>
+              )}
             </div>
 
             <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -260,59 +275,38 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
         {/* Content */}
         <div className="p-5 flex flex-col items-center">
-          {/* Class Filter Selector */}
+          {/* Class Info Badge */}
           {availableClasses.length > 0 && (
-            <div className="w-full mb-4">
-              <label className="block text-xs font-semibold text-gray-600 mb-1">
-                Pilih Target Kelas:
-              </label>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedKelas("")}
-                  className={`px-2.5 py-1 text-xs rounded-lg font-semibold transition-colors ${
-                    selectedKelas === ""
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
+            <div className="w-full mb-4 flex items-center justify-center gap-1.5 flex-wrap">
+              <span className="text-xs text-gray-500 font-medium">Kelas Peserta:</span>
+              {availableClasses.map((k) => (
+                <span
+                  key={k}
+                  className="px-2.5 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold"
                 >
-                  Semua Kelas
-                </button>
-                {availableClasses.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setSelectedKelas(k)}
-                    className={`px-2.5 py-1 text-xs rounded-lg font-semibold transition-colors ${
-                      selectedKelas === k
-                        ? "bg-blue-600 text-white shadow-2xs"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Kelas {k}
-                  </button>
-                ))}
-              </div>
+                  {k}
+                </span>
+              ))}
             </div>
           )}
 
           {/* QR Box */}
-          <div className="p-3 bg-white rounded-2xl border-2 border-gray-100 shadow-sm flex items-center justify-center">
-            <img
-              src={qrImageUrl}
-              alt={`QR Code ${ujian.nama}`}
-              className="w-56 h-56 object-contain rounded-lg"
-            />
+          <div className="p-3 bg-white rounded-2xl border-2 border-gray-100 shadow-sm flex items-center justify-center w-64 h-64">
+            {loadingQr ? (
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            ) : qrBlobUrl ? (
+              <img
+                src={qrBlobUrl}
+                alt={`QR Code ${ujian.nama}`}
+                className="w-56 h-56 object-contain rounded-lg"
+              />
+            ) : (
+              <span className="text-xs text-gray-400">Gagal memuat QR Code</span>
+            )}
           </div>
 
           <p className="text-xs text-gray-500 text-center mt-3 leading-relaxed">
-            Mahasiswa langsung diarahkan ke form upload ujian{" "}
-            {selectedKelas ? (
-              <span className="font-semibold text-gray-800">
-                (Kelas {selectedKelas})
-              </span>
-            ) : null}
-            .
+            Mahasiswa langsung diarahkan ke portal upload jawaban terpadu.
           </p>
 
           {/* URL Box & Copy */}

@@ -36,7 +36,7 @@ class UjianBase(BaseModel):
 
 
 class UjianCreate(UjianBase):
-    pass
+    batas_waktu: Optional[datetime] = None
 
 
 class UjianUpdate(BaseModel):
@@ -45,6 +45,7 @@ class UjianUpdate(BaseModel):
     kelas: Optional[str] = Field(None, max_length=200)
     batas_upload_mulai: Optional[datetime] = None
     batas_upload_selesai: Optional[datetime] = None
+    batas_waktu: Optional[datetime] = None
     status: Optional[str] = None
 
 

@@ -87,7 +87,7 @@ export default function UjianPage() {
 
   const handleCopyLink = (u: UjianItem) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = `${origin}/upload?ujian_id=${u.id}`;
+    const url = `${origin}/upload`;
     navigator.clipboard.writeText(url);
     setCopiedId(u.id);
     setTimeout(() => setCopiedId(null), 2000);

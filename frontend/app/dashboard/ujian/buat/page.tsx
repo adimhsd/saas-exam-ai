@@ -71,7 +71,7 @@ export default function BuatUjianPage() {
         mata_kuliah_id: parseInt(form.mata_kuliah_id),
         nama: form.nama,
         kelas: selectedKelas.join(", "),
-        batas_waktu: form.batas_waktu,
+        batas_upload_selesai: new Date(form.batas_waktu).toISOString(),
       });
       setCreatedUjian(res.data);
     } catch {

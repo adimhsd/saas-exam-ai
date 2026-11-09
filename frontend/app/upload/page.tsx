@@ -74,12 +74,14 @@ export default function UnifiedUploadPage() {
         setActiveUjianList(list);
         setLoadingActiveList(false);
 
-        // Auto-select ujian dari parameter URL (misal scan QR code)
+        // Auto-select ujian dari parameter URL atau jika hanya ada 1 ujian aktif
         if (typeof window !== "undefined") {
           const params = new URLSearchParams(window.location.search);
           const qUjianId = params.get("ujian_id");
           if (qUjianId && list.some(u => String(u.id) === qUjianId)) {
             setSelectedUjianId(qUjianId);
+          } else if (list.length === 1) {
+            setSelectedUjianId(String(list[0].id));
           }
         }
       })

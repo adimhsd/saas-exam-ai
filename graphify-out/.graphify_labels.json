@@ -1,9 +1,7 @@
 {
   "0": "Next.js Frontend Dashboard & API Client",
-  "1": "Alembic Migrations, Admin CLI & OAuth Utilities",
   "8": "Datalab Handwriting OCR Service",
   "10": "Alembic Schema Versions & Dashboard Stats Router",
-  "11": "SQLAlchemy Database Engine & Core Models",
   "12": "Celery OCR-Scoring-Email Pipeline Worker",
   "15": "TypeScript Compiler Configuration",
   "17": "OpenAI GPT-4.1 Mini Scoring Service",
