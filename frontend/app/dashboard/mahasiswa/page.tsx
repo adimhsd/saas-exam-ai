@@ -5,7 +5,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { mahasiswaAPI } from "@/lib/api";
 import { downloadBlob } from "@/lib/utils";
 import Papa from "papaparse";
-import { Upload, Download, Search, Trash2, Plus, X, Edit } from "lucide-react";
+import { Upload, Download, FileSpreadsheet, Search, Trash2, Plus, X, Edit } from "lucide-react";
 
 interface Mahasiswa {
   id: number;
@@ -26,6 +26,7 @@ export default function MahasiswaPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [csvPreview, setCsvPreview] = useState<Record<string, string>[] | null>(null);
+  const [selectedImportFile, setSelectedImportFile] = useState<File | null>(null);
   const [importing, setImporting] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newMhs, setNewMhs] = useState({ nim: "", nama: "", email: "", kelas: "", prodi: "" });
@@ -82,6 +83,11 @@ export default function MahasiswaPage() {
   const handleCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setSelectedImportFile(file);
+    if (file.name.toLowerCase().endsWith(".xlsx")) {
+      setCsvPreview([]);
+      return;
+    }
     Papa.parse<Record<string, string>>(file, {
       header: true,
       skipEmptyLines: true,
@@ -92,20 +98,37 @@ export default function MahasiswaPage() {
   };
 
   const confirmImport = async () => {
-    if (!fileRef.current?.files?.[0]) return;
+    const file = selectedImportFile || fileRef.current?.files?.[0];
+    if (!file) return;
     setImporting(true);
     try {
       const formData = new FormData();
-      formData.append("file", fileRef.current.files[0]);
+      formData.append("file", file);
       const res = await mahasiswaAPI.importCSV(formData);
-      setMsg(`✅ ${res.data.imported} mahasiswa berhasil diimport`);
+      setMsg(`✅ ${res.data.message || `${res.data.berhasil ?? 0} mahasiswa berhasil diimport`}`);
       setCsvPreview(null);
+      setSelectedImportFile(null);
       if (fileRef.current) fileRef.current.value = "";
-      await fetchData();
-    } catch {
-      setMsg("❌ Gagal import CSV. Pastikan format kolom: nim, nama, email, kelas, prodi");
+      await Promise.all([fetchData(), fetchKelasAndProdiList()]);
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setMsg(`❌ ${detail || "Gagal import data. Pastikan format kolom: nim, nama, email, kelas, prodi"}`);
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleDownloadTemplate = async () => {
+    try {
+      const res = await mahasiswaAPI.downloadTemplate();
+      downloadBlob(
+        new Blob([res.data], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }),
+        "template_import_mahasiswa.xlsx"
+      );
+    } catch {
+      setMsg("❌ Gagal mengunduh template Excel");
     }
   };
 
@@ -204,22 +227,31 @@ export default function MahasiswaPage() {
           </select>
         </div>
 
-        <div className="flex gap-2 ml-auto">
+        <div className="flex flex-wrap gap-2 ml-auto">
           <button
             onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-medium"
           >
             <Plus size={14} />
             Tambah
           </button>
 
-          <label className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+          <button
+            onClick={handleDownloadTemplate}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 font-medium transition-colors"
+            title="Unduh template Excel (.xlsx) untuk import data mahasiswa"
+          >
+            <FileSpreadsheet size={14} />
+            Template Excel
+          </button>
+
+          <label className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer font-medium">
             <Upload size={14} />
-            Import CSV
+            Import Excel / CSV
             <input
               ref={fileRef}
               type="file"
-              accept=".csv"
+              accept=".xlsx,.csv"
               className="hidden"
               onChange={handleCSVUpload}
             />
@@ -572,37 +604,45 @@ export default function MahasiswaPage() {
         </div>
       )}
 
-      {/* CSV Preview */}
+      {/* Import Preview (Excel / CSV) */}
       {csvPreview && (
         <div className="mb-4 bg-white rounded-xl border border-amber-200 p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-semibold text-sm text-gray-900">
-              Preview CSV (5 baris pertama)
+              {selectedImportFile?.name.toLowerCase().endsWith(".xlsx")
+                ? `File Excel Siap Diimport: ${selectedImportFile.name}`
+                : "Preview CSV (5 baris pertama)"}
             </h3>
-            <button onClick={() => setCsvPreview(null)}>
+            <button onClick={() => { setCsvPreview(null); setSelectedImportFile(null); if (fileRef.current) fileRef.current.value = ""; }}>
               <X size={16} className="text-gray-400" />
             </button>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-gray-100">
-            <table className="text-xs w-full">
-              <thead>
-                <tr className="bg-gray-50">
-                  {Object.keys(csvPreview[0] || {}).map((k) => (
-                    <th key={k} className="px-3 py-2 text-left font-medium text-gray-500">{k}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {csvPreview.map((row, i) => (
-                  <tr key={i}>
-                    {Object.values(row).map((v, j) => (
-                      <td key={j} className="px-3 py-2 text-gray-700">{v}</td>
+          {csvPreview.length > 0 ? (
+            <div className="overflow-x-auto rounded-lg border border-gray-100">
+              <table className="text-xs w-full">
+                <thead>
+                  <tr className="bg-gray-50">
+                    {Object.keys(csvPreview[0] || {}).map((k) => (
+                      <th key={k} className="px-3 py-2 text-left font-medium text-gray-500">{k}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {csvPreview.map((row, i) => (
+                    <tr key={i}>
+                      {Object.values(row).map((v, j) => (
+                        <td key={j} className="px-3 py-2 text-gray-700">{v}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-xs text-gray-600 bg-amber-50/60 border border-amber-100 rounded-lg px-3 py-2">
+              Pastikan kolom sesuai dengan Template Excel: <strong>nim, nama, email, kelas, prodi</strong>. Klik tombol di bawah untuk memproses import.
+            </p>
+          )}
           <div className="flex gap-2 mt-3">
             <button
               onClick={confirmImport}
@@ -612,7 +652,7 @@ export default function MahasiswaPage() {
               {importing ? "Mengimport..." : "Konfirmasi Import"}
             </button>
             <button
-              onClick={() => { setCsvPreview(null); if (fileRef.current) fileRef.current.value = ""; }}
+              onClick={() => { setCsvPreview(null); setSelectedImportFile(null); if (fileRef.current) fileRef.current.value = ""; }}
               className="px-4 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg"
             >
               Batal

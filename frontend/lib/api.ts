@@ -123,6 +123,8 @@ export const mahasiswaAPI = {
     api.post("/api/mahasiswa/import", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     }),
+  downloadTemplate: () =>
+    api.get("/api/mahasiswa/template", { responseType: "blob" }),
   exportCSV: () => api.get("/api/mahasiswa/export", { responseType: "blob" }),
   kelasList: () => api.get<string[]>("/api/mahasiswa/kelas-list"),
   prodiList: () => api.get<string[]>("/api/mahasiswa/prodi-list"),

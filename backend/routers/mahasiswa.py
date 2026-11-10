@@ -47,77 +47,174 @@ router = APIRouter(
 )
 
 
+@router.get(
+    "/template",
+    summary="Download Template Excel Import Mahasiswa",
+    description="Download file template Excel (.xlsx) untuk import data mahasiswa.",
+)
+def download_template_excel(
+    current_admin: Admin = Depends(get_current_admin),
+) -> StreamingResponse:
+    """
+    Generate dan download file template Excel (.xlsx) dengan header
+    nim, nama, email, kelas, prodi beserta contoh pengisian.
+    """
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Data Mahasiswa"
+
+    headers = ["nim", "nama", "email", "kelas", "prodi"]
+    ws.append(headers)
+
+    # Styling header
+    header_fill = PatternFill(start_color="1E40AF", end_color="1E40AF", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=11)
+    thin_border = Border(
+        left=Side(style="thin", color="CBD5E1"),
+        right=Side(style="thin", color="CBD5E1"),
+        top=Side(style="thin", color="CBD5E1"),
+        bottom=Side(style="thin", color="CBD5E1"),
+    )
+
+    for col_idx in range(1, len(headers) + 1):
+        cell = ws.cell(row=1, column=col_idx)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = thin_border
+
+    # Contoh baris data (panduan format)
+    sample_rows = [
+        ["20240810001", "Budi Santoso", "20240810001@uniku.ac.id", "Manaj-03", "Manajemen"],
+        ["20240810002", "Siti Rahmawati", "20240810002@uniku.ac.id", "Manaj-03", "Manajemen"],
+    ]
+    for r_idx, row_vals in enumerate(sample_rows, start=2):
+        ws.append(row_vals)
+        for c_idx in range(1, len(headers) + 1):
+            c = ws.cell(row=r_idx, column=c_idx)
+            c.border = thin_border
+            if c_idx == 1:
+                c.number_format = "@"  # Format teks agar NIM tidak berubah jadi notasi ilmiah
+
+    # Lebar kolom proporsional
+    col_widths = {"A": 18, "B": 28, "C": 32, "D": 16, "E": 24}
+    for col_letter, width in col_widths.items():
+        ws.column_dimensions[col_letter].width = width
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+
+    return StreamingResponse(
+        buf,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": 'attachment; filename="template_import_mahasiswa.xlsx"'
+        },
+    )
+
+
 @router.post(
     "/import",
     response_model=ImportCSVResult,
-    summary="Import Mahasiswa dari CSV",
-    description="Import daftar mahasiswa dari file CSV. Format: nim,nama,email",
+    summary="Import Mahasiswa dari Excel / CSV",
+    description="Import daftar mahasiswa dari file Excel (.xlsx) atau CSV (.csv). Format kolom: nim,nama,email,kelas,prodi",
 )
 async def import_csv(
-    file: UploadFile = File(..., description="File CSV dengan header: nim,nama,email"),
+    file: UploadFile = File(..., description="File Excel (.xlsx) atau CSV (.csv) dengan header: nim,nama,email,kelas,prodi"),
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin),
 ) -> ImportCSVResult:
     """
-    Import daftar mahasiswa dari file CSV.
-
-    Format CSV yang diterima:
-    ```
-    nim,nama,email
-    123456789,Budi Santoso,123456789@uniku.ac.id
-    987654321,Ani Wijaya,987654321@uniku.ac.id
-    ```
-
-    Proses:
-    - Validasi header CSV (harus ada kolom: nim, nama, email)
-    - Validasi setiap baris (format, panjang field)
-    - Upsert ke database: jika NIM sudah ada → update, jika baru → insert
-    - Return summary hasil import
+    Import daftar mahasiswa dari file Excel (.xlsx) atau CSV (.csv).
     """
-    # Validasi file CSV
-    if not file.filename or not file.filename.endswith(".csv"):
+    filename_lower = (file.filename or "").lower()
+    if not (filename_lower.endswith(".csv") or filename_lower.endswith(".xlsx")):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="File harus berformat CSV (.csv).",
+            detail="File harus berformat Excel (.xlsx) atau CSV (.csv).",
         )
 
-    # Baca konten file
-    try:
-        content = await file.read()
-        text = content.decode("utf-8-sig")  # utf-8-sig untuk handle BOM dari Excel
-    except UnicodeDecodeError:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="File CSV harus berformat UTF-8. Simpan ulang file dari Excel dengan encoding UTF-8.",
-        )
-
-    # Parse CSV
-    reader = csv.DictReader(io.StringIO(text))
-
-    # Validasi header CSV
+    content = await file.read()
     required_columns = {"nim", "nama", "email"}
-    if not reader.fieldnames:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="File CSV kosong atau tidak memiliki header.",
-        )
+    rows_to_process: list[dict[str, str]] = []
 
-    actual_columns = {col.strip().lower() for col in reader.fieldnames}
-    missing_columns = required_columns - actual_columns
-    if missing_columns:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Kolom wajib tidak ditemukan: {', '.join(missing_columns)}. "
-                   f"Header CSV harus: nim,nama,email",
-        )
+    if filename_lower.endswith(".xlsx"):
+        try:
+            from openpyxl import load_workbook
 
-    # Proses setiap baris CSV
+            wb = load_workbook(io.BytesIO(content), data_only=True)
+            ws = wb.active
+            all_rows = list(ws.iter_rows(values_only=True))
+            if not all_rows:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail="File Excel kosong atau tidak memiliki header.",
+                )
+            raw_headers = [str(h).strip().lower() if h is not None else "" for h in all_rows[0]]
+            missing_columns = required_columns - set(raw_headers)
+            if missing_columns:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    detail=f"Kolom wajib tidak ditemukan: {', '.join(missing_columns)}. "
+                           f"Header harus memuat: nim, nama, email",
+                )
+            for raw_row in all_rows[1:]:
+                if not raw_row or all(cell is None or str(cell).strip() == "" for cell in raw_row):
+                    continue
+                row_dict: dict[str, str] = {}
+                for idx, key in enumerate(raw_headers):
+                    if not key:
+                        continue
+                    val = raw_row[idx] if idx < len(raw_row) else None
+                    if isinstance(val, float) and val.is_integer():
+                        val_str = str(int(val))
+                    else:
+                        val_str = "" if val is None else str(val).strip()
+                    row_dict[key] = val_str
+                rows_to_process.append(row_dict)
+        except HTTPException:
+            raise
+        except Exception as e:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"Gagal membaca file Excel (.xlsx): {str(e)}",
+            )
+    else:
+        try:
+            text = content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="File CSV harus berformat UTF-8. Simpan ulang file dengan encoding UTF-8 atau gunakan Template Excel (.xlsx).",
+            )
+        reader = csv.DictReader(io.StringIO(text))
+        if not reader.fieldnames:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="File CSV kosong atau tidak memiliki header.",
+            )
+        actual_columns = {col.strip().lower() for col in reader.fieldnames}
+        missing_columns = required_columns - actual_columns
+        if missing_columns:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"Kolom wajib tidak ditemukan: {', '.join(missing_columns)}. "
+                       f"Header CSV harus: nim,nama,email",
+            )
+        for r in reader:
+            rows_to_process.append({(k or "").strip().lower(): (v or "").strip() for k, v in r.items()})
+
+    # Proses setiap baris
     berhasil = 0
     diperbarui = 0
     gagal = 0
     errors = []
 
-    for row_num, row in enumerate(reader, start=2):  # Mulai dari baris 2 (setelah header)
+    for row_num, row in enumerate(rows_to_process, start=2):  # Mulai dari baris 2 (setelah header)
         try:
             nim = row.get("nim", "").strip()
             nama = row.get("nama", "").strip()

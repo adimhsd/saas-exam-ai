@@ -1,7 +1,7 @@
-# Graph Report - exam-ai-system  (2026-11-09)
+# Graph Report - exam-ai-system  (2026-11-10)
 
 ## Corpus Check
-- 101 files · ~61,787 words
+- 101 files · ~61,836 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `340bad52`
+- Built from commit: `f918798c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -97,14 +97,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
   SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
-- `get_dashboard_stats()` --uses--> `TokenUsageLog`  [INFERRED]
-  backend/routers/dashboard.py → backend/models/token_usage_log.py
-- `create_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
-- `delete_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
-- `export_csv()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
+- `get_ujian_analytics()` --uses--> `Submission`  [INFERRED]
+  backend/routers/analytics.py → backend/models/submission.py
+- `get_dashboard_stats()` --uses--> `Submission`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/submission.py
+- `get_recent_submissions()` --uses--> `Submission`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/submission.py
+- `validate_no_duplicate_submission()` --uses--> `Submission`  [INFERRED]
+  backend/utils/validators.py → backend/models/submission.py
 
 ## Import Cycles
 - None detected.
