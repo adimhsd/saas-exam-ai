@@ -15,10 +15,10 @@ interface Soal {
   keyword_penting: string;
 }
 
-const EMPTY_SOAL = (nomor: number): Soal => ({
+const EMPTY_SOAL = (nomor: number, defaultBobot = 20): Soal => ({
   nomor,
   pertanyaan: "",
-  bobot: 20,
+  bobot: defaultBobot,
   kunci_jawaban: "",
   rubrik: "",
   keyword_penting: "",
@@ -49,10 +49,10 @@ export default function SoalPage() {
             ? s.keyword_penting.join(", ")
             : (s.keyword_penting || ""),
         }));
-        // Merge dengan empty soal (max 5 soal)
+        // Merge dengan empty soal (max 5 soal) — slot kosong diberi bobot 0 agar tidak kembali ke default 20
         const merged = Array.from({ length: 5 }, (_, i) => {
           const found = fetched.find((s) => s.nomor === i + 1);
-          return found || EMPTY_SOAL(i + 1);
+          return found || EMPTY_SOAL(i + 1, 0);
         });
         setSoalList(merged);
       }
@@ -84,6 +84,11 @@ export default function SoalPage() {
       }));
     if (filledSoal.length === 0) {
       setMsg("❌ Minimal harus ada 1 soal yang diisi");
+      return;
+    }
+    const filledBobot = filledSoal.reduce((sum, s) => sum + Number(s.bobot), 0);
+    if (filledBobot !== 100) {
+      setMsg(`❌ Total bobot soal yang terisi harus 100 (saat ini: ${filledBobot}). Pastikan soal kosong berbobot 0.`);
       return;
     }
     setSaving(true);
