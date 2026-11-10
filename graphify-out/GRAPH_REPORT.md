@@ -1,7 +1,7 @@
 # Graph Report - exam-ai-system  (2026-11-10)
 
 ## Corpus Check
-- 101 files · ~62,430 words
+- 101 files · ~62,933 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `12158c4b`
+- Built from commit: `6d4363cf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -86,8 +86,8 @@
 3. `lucide-react` - 24 edges
 4. `react` - 23 edges
 5. `get_settings()` - 21 edges
-6. `submit_upload_public()` - 20 edges
-7. `Submission` - 20 edges
+6. `Submission` - 20 edges
+7. `submit_upload_public()` - 20 edges
 8. `next` - 18 edges
 9. `Mahasiswa` - 17 edges
 10. `compilerOptions` - 17 edges

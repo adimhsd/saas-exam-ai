@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "frontend/app/dashboard/ujian/[id]/soal/page.tsx": {
-    "mtime": 1794269276.1520648,
-    "seen": 1794269284.6712782,
-    "ast_hash": "a18e8770268e8731daf5f0a5a7d42e1d",
+    "mtime": 1794316560.5226598,
+    "seen": 1794316593.7301004,
+    "ast_hash": "7a45f0ec8e32d07b8b396578161d0fde",
     "semantic_hash": ""
   },
   "frontend/app/dashboard/ujian/buat/page.tsx": {

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ujianAPI } from "@/lib/api";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, Info, AlertTriangle, Save, LogOut, X } from "lucide-react";
 
 interface Soal {
   nomor: number;
@@ -31,9 +31,15 @@ export default function SoalPage() {
   const [soalList, setSoalList] = useState<Soal[]>(
     Array.from({ length: 5 }, (_, i) => EMPTY_SOAL(i + 1))
   );
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
+    JSON.stringify(Array.from({ length: 5 }, (_, i) => EMPTY_SOAL(i + 1)))
+  );
+  const [pendingNav, setPendingNav] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [activeTab, setActiveTab] = useState(0);
+
+  const isDirty = JSON.stringify(soalList) !== savedSnapshot;
 
   useEffect(() => {
     (async () => {
@@ -55,9 +61,46 @@ export default function SoalPage() {
           return found || EMPTY_SOAL(i + 1, 0);
         });
         setSoalList(merged);
+        setSavedSnapshot(JSON.stringify(merged));
       }
     })();
   }, [id]);
+
+  // Peringatan saat menutup atau me-refresh tab browser jika ada perubahan yang belum disimpan
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  // Cegat klik navigasi link internal (misal menu Sidebar) jika ada perubahan yang belum disimpan
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleDocumentClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("javascript:") ||
+        anchor.target === "_blank"
+      ) {
+        return;
+      }
+      if (href === window.location.pathname) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setPendingNav(href);
+    };
+    document.addEventListener("click", handleDocumentClick, true);
+    return () => document.removeEventListener("click", handleDocumentClick, true);
+  }, [isDirty]);
 
   const updateSoal = (index: number, field: keyof Soal, value: string | number) => {
     setSoalList((prev) =>
@@ -69,10 +112,10 @@ export default function SoalPage() {
   const totalBobot = soalList.reduce((sum, s) => sum + Number(s.bobot), 0);
   const isValidBobot = totalBobot === 100;
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
     if (!isValidBobot) {
       setMsg(`❌ Total bobot harus 100 (saat ini: ${totalBobot})`);
-      return;
+      return false;
     }
     const filledSoal = soalList
       .filter((s) => s.pertanyaan.trim())
@@ -84,21 +127,44 @@ export default function SoalPage() {
       }));
     if (filledSoal.length === 0) {
       setMsg("❌ Minimal harus ada 1 soal yang diisi");
-      return;
+      return false;
     }
     const filledBobot = filledSoal.reduce((sum, s) => sum + Number(s.bobot), 0);
     if (filledBobot !== 100) {
       setMsg(`❌ Total bobot soal yang terisi harus 100 (saat ini: ${filledBobot}). Pastikan soal kosong berbobot 0.`);
-      return;
+      return false;
     }
     setSaving(true);
     try {
       await ujianAPI.saveSoal(parseInt(id as string), filledSoal);
+      setSavedSnapshot(JSON.stringify(soalList));
       setMsg("✅ Soal berhasil disimpan!");
+      return true;
     } catch {
       setMsg("❌ Gagal menyimpan soal");
+      return false;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const executeNavigation = (dest: string) => {
+    setPendingNav(null);
+    if (dest === "__BACK__") {
+      router.back();
+    } else {
+      router.push(dest);
+    }
+  };
+
+  const handleSaveAndLeave = async () => {
+    if (!pendingNav) return;
+    const target = pendingNav;
+    const ok = await handleSave();
+    if (ok) {
+      executeNavigation(target);
+    } else {
+      setPendingNav(null);
     }
   };
 
@@ -107,12 +173,27 @@ export default function SoalPage() {
       title={`Kelola Soal — ${ujian?.nama || "Ujian"}`}
       subtitle="Input soal, kunci jawaban, rubrik, dan keyword penting"
     >
-      <button
-        onClick={() => router.back()}
-        className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 mb-5"
-      >
-        <ArrowLeft size={14} /> Kembali
-      </button>
+      <div className="flex items-center justify-between mb-5">
+        <button
+          onClick={() => {
+            if (isDirty) {
+              setPendingNav("__BACK__");
+            } else {
+              router.back();
+            }
+          }}
+          className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800"
+        >
+          <ArrowLeft size={14} /> Kembali
+        </button>
+
+        {isDirty && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+            Perubahan belum disimpan
+          </span>
+        )}
+      </div>
 
       {/* Bobot summary */}
       <div className={`mb-5 flex items-center gap-3 px-5 py-3 rounded-xl border ${
@@ -225,7 +306,9 @@ Keywords: ${soalList[activeTab].keyword_penting || "[belum diisi]"}`}</p>
           )}
           <button
             id="btn-simpan-soal"
-            onClick={handleSave}
+            onClick={() => {
+              void handleSave();
+            }}
             disabled={saving}
             className="px-5 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-500 disabled:opacity-50"
           >
@@ -233,6 +316,72 @@ Keywords: ${soalList[activeTab].keyword_penting || "[belum diisi]"}`}</p>
           </button>
         </div>
       </div>
+
+      {/* Modal Konfirmasi Perubahan Belum Disimpan */}
+      {pendingNav && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-xl max-w-md w-full p-6">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
+                  <AlertTriangle size={20} />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">
+                    Soal Belum Disimpan
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    Konfirmasi sebelum berpindah halaman
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setPendingNav(null)}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                aria-label="Tutup"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="text-sm text-gray-600 leading-relaxed mb-4">
+              Anda memiliki perubahan soal, rubrik, atau bobot yang belum disimpan. Apakah Anda ingin menyimpan semua soal terlebih dahulu sebelum meninggalkan halaman ini?
+            </p>
+
+            {!isValidBobot && (
+              <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                <strong>Perhatian:</strong> Total bobot saat ini <strong>{totalBobot}/100</strong>. Agar soal dapat disimpan, pastikan total bobot tepat 100.
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2">
+              <button
+                onClick={handleSaveAndLeave}
+                disabled={saving}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-500 disabled:opacity-50"
+              >
+                <Save size={15} />
+                {saving ? "Menyimpan..." : "Simpan & Tinggalkan Halaman"}
+              </button>
+              <button
+                onClick={() => executeNavigation(pendingNav)}
+                disabled={saving}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 border border-red-200 text-sm font-semibold rounded-lg hover:bg-red-100 disabled:opacity-50"
+              >
+                <LogOut size={15} />
+                Tinggalkan Tanpa Menyimpan
+              </button>
+              <button
+                onClick={() => setPendingNav(null)}
+                disabled={saving}
+                className="w-full inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-700 border border-gray-200 text-sm font-medium rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                Kembali Mengedit Soal
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

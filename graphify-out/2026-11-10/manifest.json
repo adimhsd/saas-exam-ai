@@ -144,8 +144,8 @@
     "semantic_hash": ""
   },
   "backend/routers/mahasiswa.py": {
-    "mtime": 1794269509.3811262,
-    "seen": 1794269663.178813,
+    "mtime": 1794270098.3104334,
+    "seen": 1794270435.0577927,
     "ast_hash": "8a77f141e97d0e8864df7327a7dadc34",
     "semantic_hash": ""
   },
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "backend/routers/upload.py": {
-    "mtime": 1794152723.6209908,
-    "seen": 1794266303.6572607,
-    "ast_hash": "97c2f219e97a40050bb5bd4099d8eb18",
+    "mtime": 1794270419.056275,
+    "seen": 1794270435.0578008,
+    "ast_hash": "06bf62b3a471eaeceb2c3b74d071cac8",
     "semantic_hash": ""
   },
   "backend/schemas/__init__.py": {
@@ -378,8 +378,8 @@
     "semantic_hash": ""
   },
   "frontend/app/dashboard/mahasiswa/page.tsx": {
-    "mtime": 1794269519.9777784,
-    "seen": 1794269663.1788785,
+    "mtime": 1794270098.5284474,
+    "seen": 1794270435.0578609,
     "ast_hash": "dffddbeb59a610705ba189c890aa4546",
     "semantic_hash": ""
   },
@@ -468,16 +468,16 @@
     "semantic_hash": "097ca994cf4bf49a175ca89d9aa1e4a2"
   },
   "frontend/app/upload/page.tsx": {
-    "mtime": 1794268624.9253688,
-    "seen": 1794269284.6713002,
-    "ast_hash": "e4910c66ca2eaddb886fa0e71a7edf8b",
+    "mtime": 1794270419.260288,
+    "seen": 1794270435.0578887,
+    "ast_hash": "3c2fe0ab328692aa2c37ca643f779c79",
     "semantic_hash": ""
   },
   "frontend/app/upload/panduan/page.tsx": {
-    "mtime": 1788436021.088245,
-    "seen": 1793934669.8562937,
-    "ast_hash": "0419461bb846125a067f8d3035c15ecd",
-    "semantic_hash": "0419461bb846125a067f8d3035c15ecd"
+    "mtime": 1794270419.4993038,
+    "seen": 1794270435.0578907,
+    "ast_hash": "6b4a6dccd289033946c2f7ecce5ff999",
+    "semantic_hash": ""
   },
   "frontend/components/layout/DashboardLayout.tsx": {
     "mtime": 1793947020.6629863,
@@ -627,6 +627,12 @@
     "mtime": 1793950564.5263503,
     "seen": 1793950652.8825612,
     "ast_hash": "38608a7e49d07d838ec2cf92a7b92ab9",
+    "semantic_hash": ""
+  },
+  "frontend/public/logo-uniku.png": {
+    "mtime": 1794270282.9624062,
+    "seen": 1794270435.0579333,
+    "ast_hash": "4156a4d8e1acbc87694fe711039777b8",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
