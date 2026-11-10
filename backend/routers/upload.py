@@ -270,7 +270,7 @@ async def submit_upload_public(
         success=True,
         message=(
             "Upload berhasil. Lembar jawaban Anda sedang dalam antrian pemeriksaan. "
-            "Hasil ujian akan dikirim ke email Anda dalam 10–40 menit."
+            "Hasil ujian akan dikirim ke email Anda dalam 2–3 menit."
         ),
         submission_id=submission.id,
         email_tujuan=mahasiswa.email,

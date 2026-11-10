@@ -9,7 +9,8 @@ import {
   Maximize2, 
   CheckCircle2, 
   HelpCircle,
-  AlertTriangle
+  AlertTriangle,
+  AlertCircle
 } from "lucide-react";
 
 export default function PanduanPage() {
@@ -21,7 +22,7 @@ export default function PanduanPage() {
         <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-5 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
+              href="/upload"
               className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-all hover:bg-slate-200 active:scale-95 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -122,7 +123,7 @@ export default function PanduanPage() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">4</span>
-                  <span>Satu berkas PDF hanya boleh berisi <strong>1 halaman</strong> dengan ukuran file maksimal <strong>2MB</strong>.</span>
+                  <span>Satu berkas PDF hanya boleh berisi maksimal <strong>2 halaman</strong> dengan ukuran file maksimal <strong>2MB</strong>.</span>
                 </li>
               </ul>
             </div>
@@ -140,6 +141,22 @@ export default function PanduanPage() {
                 <li>Email kampus wajib berakhiran dengan domain <code className="rounded bg-slate-200 px-1 dark:bg-slate-800">@uniku.ac.id</code>.</li>
                 <li>Pengunggahan lembar jawaban hanya dapat dilakukan <strong>satu kali</strong> per ujian. Pastikan file Anda sudah benar sebelum menekan tombol upload.</li>
               </ul>
+            </div>
+          </div>
+
+          {/* Section 5: Informasi Pengiriman Hasil */}
+          <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 text-left text-sm text-blue-700 dark:border-blue-900/30 dark:bg-blue-950/10 dark:text-blue-300">
+            <div className="flex gap-2.5">
+              <AlertCircle className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
+              <div>
+                <p className="font-semibold">Informasi Pengiriman Hasil</p>
+                <p className="mt-1 text-xs leading-normal">
+                  Hasil koreksi otomatis dan skor ujian akan otomatis dikirimkan ke email kampus Anda setelah lembar jawaban berhasil diunggah.
+                </p>
+                <p className="mt-1.5 font-semibold text-xs">
+                  Estimasi waktu pemeriksaan: 2–3 menit
+                </p>
+              </div>
             </div>
           </div>
 

@@ -363,7 +363,7 @@ export default function UnifiedUploadPage() {
                   Hasil koreksi otomatis dan skor ujian akan otomatis dikirimkan ke email kampus Anda di atas.
                 </p>
                 <p className="mt-1.5 font-medium text-xs">
-                  Estimasi waktu pemeriksaan: 10–40 menit
+                  Estimasi waktu pemeriksaan: 2–3 menit
                 </p>
               </div>
             </div>
@@ -424,10 +424,12 @@ export default function UnifiedUploadPage() {
         
         {/* Institutional Header */}
         <div className="mb-6 border-b border-slate-100 pb-5 text-center dark:border-slate-800">
-          <div className="flex justify-center mb-2">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-              <GraduationCap className="h-7 w-7" />
-            </div>
+          <div className="flex justify-center mb-2.5">
+            <img
+              src="/logo-uniku.png"
+              alt="Logo Universitas Kuningan"
+              className="h-16 w-16 object-contain"
+            />
           </div>
           <div className="text-xl font-extrabold text-blue-600 dark:text-blue-400">
             Universitas Kuningan
@@ -548,7 +550,7 @@ export default function UnifiedUploadPage() {
           {/* Field: Nama Lengkap (otomatis dari data mahasiswa, boleh disesuaikan) */}
           <div>
             <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="nama">
-              Nama Lengkap (Opsional)
+              Nama Lengkap
             </label>
             <input
               id="nama"
@@ -613,7 +615,7 @@ export default function UnifiedUploadPage() {
                     📄 Pilih File PDF
                   </span>
                   <span className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
-                    Maks. 2MB · 1 halaman
+                    Maks. 2MB · Maks. 2 halaman
                   </span>
                 </div>
               )}
