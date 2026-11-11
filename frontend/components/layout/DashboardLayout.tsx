@@ -28,6 +28,22 @@ export function DashboardLayout({
   const [adminAvatar, setAdminAvatar] = useState("");
   const [countdown, setCountdown] = useState(autoRefreshSeconds || 0);
   const [refreshing, setRefreshing] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const savedCollapsed = localStorage.getItem("sidebar_collapsed");
+    if (savedCollapsed === "true") {
+      setSidebarCollapsed(true);
+    }
+  }, []);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("sidebar_collapsed", String(next));
+      return next;
+    });
+  };
 
   // Cek auth & fetch fresh data
   useEffect(() => {
@@ -85,10 +101,14 @@ export function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      <Sidebar />
+      <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
 
       {/* Main content */}
-      <main className="flex-1 ml-64 min-h-screen flex flex-col">
+      <main
+        className={`flex-1 min-h-screen flex flex-col transition-all duration-200 ${
+          sidebarCollapsed ? "ml-20" : "ml-64"
+        }`}
+      >
         {/* Header */}
         <header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
           <div>

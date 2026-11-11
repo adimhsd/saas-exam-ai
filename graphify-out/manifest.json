@@ -366,8 +366,8 @@
     "semantic_hash": "143d48de87f9fa1077003b09706e50fc"
   },
   "frontend/app/dashboard/hasil/[submission_id]/page.tsx": {
-    "mtime": 1794383774.769845,
-    "seen": 1794383807.8766801,
+    "mtime": 1794383955.7708962,
+    "seen": 1794385148.193093,
     "ast_hash": "c5058948d80dd06faf050779b9db0953",
     "semantic_hash": ""
   },
@@ -480,15 +480,15 @@
     "semantic_hash": ""
   },
   "frontend/components/layout/DashboardLayout.tsx": {
-    "mtime": 1793947020.6629863,
-    "seen": 1793947983.439937,
-    "ast_hash": "a6d402990f4a8c4398a01f8cce59038a",
+    "mtime": 1794385122.2272816,
+    "seen": 1794385148.1931367,
+    "ast_hash": "9599e702b45eb8b06d6c30c5e510b504",
     "semantic_hash": ""
   },
   "frontend/components/layout/Sidebar.tsx": {
-    "mtime": 1793957866.636543,
-    "seen": 1794149850.7906113,
-    "ast_hash": "05e4da54f0d0a541109c145e3adbbff6",
+    "mtime": 1794385107.4102113,
+    "seen": 1794385148.1931386,
+    "ast_hash": "b35e03fbe3e1967c70733fb3da6ab0ce",
     "semantic_hash": ""
   },
   "frontend/components/ui/StatusBadge.tsx": {
