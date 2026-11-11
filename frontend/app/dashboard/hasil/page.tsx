@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { hasilAPI, ujianAPI, mahasiswaAPI } from "@/lib/api";
 import { getNilaiPredikat, downloadBlob } from "@/lib/utils";
 import { Download, Eye, FileSpreadsheet, FileText } from "lucide-react";
@@ -24,6 +25,7 @@ function HasilContent() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [exportingExcel, setExportingExcel] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [total, setTotal] = useState(0);
@@ -92,7 +94,10 @@ function HasilContent() {
   };
 
   const exportCSV = async () => {
-    if (!selectedUjian) return alert("Pilih ujian terlebih dahulu untuk export");
+    if (!selectedUjian) {
+      setAlertMessage("Pilih ujian terlebih dahulu pada filter untuk mengunduh hasil penilaian.");
+      return;
+    }
     setExporting(true);
     try {
       const res = await hasilAPI.exportCSV(parseInt(selectedUjian));
@@ -103,7 +108,10 @@ function HasilContent() {
   };
 
   const exportExcel = async () => {
-    if (!selectedUjian) return alert("Pilih ujian terlebih dahulu untuk export");
+    if (!selectedUjian) {
+      setAlertMessage("Pilih ujian terlebih dahulu pada filter untuk mengunduh rekap Excel.");
+      return;
+    }
     setExportingExcel(true);
     try {
       const res = await hasilAPI.exportExcel(parseInt(selectedUjian));
@@ -117,7 +125,7 @@ function HasilContent() {
       downloadBlob(blob, `rekap_nilai_${cleanName}.xlsx`);
     } catch (err) {
       console.error("Gagal export Excel", err);
-      alert("Gagal mengexport file Excel. Pastikan ujian memiliki data hasil penilaian.");
+      setAlertMessage("Gagal mengexport file Excel. Pastikan ujian memiliki data hasil penilaian.");
     } finally {
       setExportingExcel(false);
     }
@@ -385,6 +393,18 @@ function HasilContent() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!alertMessage}
+        onClose={() => setAlertMessage("")}
+        onConfirm={() => setAlertMessage("")}
+        title="Pemberitahuan Export"
+        description={alertMessage}
+        confirmText="Mengerti"
+        hideCancel
+        variant="warning"
+        icon="warning"
+      />
     </DashboardLayout>
   );
 }

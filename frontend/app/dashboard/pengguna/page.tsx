@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { authAPI } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import {
@@ -763,40 +764,26 @@ export default function PenggunaPage() {
       )}
 
       {/* ── Modal 4: Konfirmasi Hapus Akun ── */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm border border-gray-200 p-6 flex flex-col">
-            <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
-              <Trash2 size={20} />
-            </div>
-            <h3 className="font-bold text-base text-gray-900 leading-tight">
-              Hapus Akun Pengguna?
-            </h3>
-            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Hapus Akun Pengguna?"
+        description={
+          deleteTarget ? (
+            <>
               Akun <strong className="text-gray-800">{deleteTarget.nama}</strong> ({deleteTarget.email})
               akan dihapus secara permanen dari sistem. Tindakan ini tidak dapat dibatalkan.
-            </p>
-
-            <div className="mt-6 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                disabled={submitting}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-2xs disabled:opacity-50 transition-colors"
-              >
-                {submitting ? "Menghapus..." : "Ya, Hapus Akun"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </>
+          ) : null
+        }
+        confirmText="Ya, Hapus Akun"
+        cancelText="Batal"
+        variant="danger"
+        icon="trash"
+        loading={submitting}
+        loadingText="Menghapus..."
+      />
     </DashboardLayout>
   );
 }

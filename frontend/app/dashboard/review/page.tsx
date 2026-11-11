@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { submissionAPI } from "@/lib/api";
 import { getConfidenceColor } from "@/lib/utils";
@@ -64,6 +65,7 @@ function ReviewPageContent() {
   const [ocrText, setOcrText] = useState("");
   const [activeTab, setActiveTab] = useState<"scoring" | "ocr">("scoring");
   const [showQueueDrawer, setShowQueueDrawer] = useState(false);
+  const [showRejectModal, setShowRejectModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [actionMsg, setActionMsg] = useState("");
   const [loading, setLoading] = useState(true);
@@ -173,13 +175,15 @@ function ReviewPageContent() {
   };
 
   const markFailed = async () => {
-    if (!selected || !confirm("Tandai submission ini sebagai GAGAL secara permanen?")) return;
+    if (!selected) return;
     setSaving(true);
     try {
       await submissionAPI.markFailed(selected.id as number);
+      setShowRejectModal(false);
       setActionMsg("✅ Submission ditandai GAGAL");
       await fetchPending();
     } catch {
+      setShowRejectModal(false);
       setActionMsg("❌ Gagal mengubah status submission");
     } finally {
       setSaving(false);
@@ -571,7 +575,7 @@ function ReviewPageContent() {
                 {/* Sticky Action Footer */}
                 <div className="p-4 bg-white border-t border-gray-200 flex items-center justify-between flex-wrap gap-2">
                   <button
-                    onClick={markFailed}
+                    onClick={() => setShowRejectModal(true)}
                     disabled={saving}
                     className="flex items-center gap-1.5 px-3 py-2 text-xs text-red-600 hover:text-red-700 border border-red-200 rounded-lg hover:bg-red-50 disabled:opacity-50 font-semibold transition-colors"
                     title="Tandai berkas ini rusak / tidak dapat dinilai"
@@ -609,6 +613,26 @@ function ReviewPageContent() {
           )}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showRejectModal}
+        onClose={() => setShowRejectModal(false)}
+        onConfirm={markFailed}
+        title="Tandai Submission Gagal?"
+        description={
+          selected ? (
+            <>
+              Submission lembar jawaban mahasiswa <strong className="text-gray-800">{selected.nama_mahasiswa as string}</strong> ({selected.nim as string}) akan ditandai sebagai <strong>GAGAL</strong> secara permanen.
+            </>
+          ) : null
+        }
+        confirmText="Ya, Tandai Gagal"
+        cancelText="Batal"
+        variant="danger"
+        icon="warning"
+        loading={saving}
+        loadingText="Memproses..."
+      />
     </DashboardLayout>
   );
 }

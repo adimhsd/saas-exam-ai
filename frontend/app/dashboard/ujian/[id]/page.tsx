@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ujianAPI, mahasiswaAPI } from "@/lib/api";
 import {
   ArrowLeft,
@@ -99,6 +100,7 @@ export default function UjianDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activating, setActivating] = useState(false);
   const [statusChanging, setStatusChanging] = useState(false);
+  const [showStatusModal, setShowStatusModal] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
   const [error, setError] = useState("");
 
@@ -165,12 +167,16 @@ export default function UjianDetailPage() {
     setError("");
     try {
       await ujianAPI.activate(ujian.id);
+      setShowStatusModal(false);
       await fetchData();
+      setSaveMsg("✅ Sesi ujian berhasil diaktifkan");
+      setTimeout(() => setSaveMsg(""), 3000);
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
         "Gagal mengaktifkan ujian. Pastikan semua soal, rubrik, dan mahasiswa sudah lengkap.";
       setError(msg);
+      setShowStatusModal(false);
     } finally {
       setActivating(false);
     }
@@ -179,11 +185,6 @@ export default function UjianDetailPage() {
   const toggleStatus = async () => {
     if (!ujian) return;
     const newStatus = ujian.status === "AKTIF" ? "DITUTUP" : "AKTIF";
-    const confirmMsg =
-      newStatus === "DITUTUP"
-        ? "Apakah Anda yakin ingin menutup ujian ini sementara?\n\nMahasiswa tidak akan dapat melihat atau mengunggah lembar jawaban untuk ujian ini di halaman upload."
-        : "Apakah Anda yakin ingin mengaktifkan kembali ujian ini?\n\nMahasiswa akan dapat kembali melihat dan mengunggah lembar jawaban untuk ujian ini.";
-    if (!confirm(confirmMsg)) return;
 
     setStatusChanging(true);
     setError("");
@@ -193,6 +194,7 @@ export default function UjianDetailPage() {
       } else {
         await ujianAPI.update(ujian.id, { status: "DITUTUP" });
       }
+      setShowStatusModal(false);
       await fetchData();
       setSaveMsg(`✅ Status ujian berhasil diubah menjadi ${newStatus === "AKTIF" ? "Aktif" : "Ditutup"}`);
       setTimeout(() => setSaveMsg(""), 3000);
@@ -201,6 +203,7 @@ export default function UjianDetailPage() {
         (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
         "Gagal mengubah status ujian.";
       setError(msg);
+      setShowStatusModal(false);
     } finally {
       setStatusChanging(false);
     }
@@ -628,7 +631,7 @@ export default function UjianDetailPage() {
 
           {ujian.status === "AKTIF" && (
             <button
-              onClick={toggleStatus}
+              onClick={() => setShowStatusModal(true)}
               disabled={statusChanging}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-red-50 border border-red-200 text-red-600 text-sm rounded-lg hover:bg-red-100 font-medium disabled:opacity-50 transition-colors"
             >
@@ -639,7 +642,7 @@ export default function UjianDetailPage() {
 
           {ujian.status === "DITUTUP" && (
             <button
-              onClick={toggleStatus}
+              onClick={() => setShowStatusModal(true)}
               disabled={statusChanging}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-500 font-medium disabled:opacity-50 transition-colors"
             >
@@ -650,7 +653,7 @@ export default function UjianDetailPage() {
 
           {ujian.status === "DRAFT" && (
             <button
-              onClick={handleActivate}
+              onClick={() => setShowStatusModal(true)}
               disabled={activating}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-500 font-medium disabled:opacity-50"
             >
@@ -768,6 +771,58 @@ export default function UjianDetailPage() {
         ujian={ujian}
         isOpen={showQRModal}
         onClose={() => setShowQRModal(false)}
+      />
+
+      <ConfirmModal
+        isOpen={showStatusModal}
+        onClose={() => setShowStatusModal(false)}
+        onConfirm={ujian.status === "DRAFT" ? handleActivate : toggleStatus}
+        title={
+          ujian.status === "AKTIF"
+            ? "Tutup Ujian Sementara?"
+            : ujian.status === "DITUTUP"
+            ? "Aktifkan Kembali Ujian?"
+            : "Aktifkan Sesi Ujian?"
+        }
+        description={
+          ujian.status === "AKTIF" ? (
+            <>
+              Ujian <strong className="text-gray-800">{ujian.nama}</strong> akan ditutup sementara. Mahasiswa tidak akan dapat mengakses form upload selama status ditutup.
+            </>
+          ) : ujian.status === "DITUTUP" ? (
+            <>
+              Form upload untuk ujian <strong className="text-gray-800">{ujian.nama}</strong> akan dibuka kembali dan dapat diakses oleh mahasiswa.
+            </>
+          ) : (
+            <>
+              Ujian <strong className="text-gray-800">{ujian.nama}</strong> akan diaktifkan sekarang. Pastikan seluruh butir soal, rubrik penilaian, dan batas waktu sudah lengkap.
+            </>
+          )
+        }
+        confirmText={
+          ujian.status === "AKTIF"
+            ? "Ya, Tutup Ujian"
+            : ujian.status === "DITUTUP"
+            ? "Ya, Buka Kembali"
+            : "Ya, Aktifkan Ujian"
+        }
+        cancelText="Batal"
+        variant={
+          ujian.status === "AKTIF"
+            ? "danger"
+            : ujian.status === "DITUTUP"
+            ? "success"
+            : "primary"
+        }
+        icon={
+          ujian.status === "AKTIF"
+            ? "lock"
+            : ujian.status === "DITUTUP"
+            ? "unlock"
+            : "zap"
+        }
+        loading={activating || statusChanging}
+        loadingText="Memproses..."
       />
     </DashboardLayout>
   );

@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { mahasiswaAPI } from "@/lib/api";
 import { downloadBlob } from "@/lib/utils";
 import Papa from "papaparse";
@@ -35,6 +36,8 @@ export default function MahasiswaPage() {
   const [existingKelas, setExistingKelas] = useState<string[]>([]);
   const [existingProdi, setExistingProdi] = useState<string[]>([]);
   const [editingMhs, setEditingMhs] = useState<Mahasiswa | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Mahasiswa | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [isCustomKelasEdit, setIsCustomKelasEdit] = useState(false);
   const [isCustomProdiEdit, setIsCustomProdiEdit] = useState(false);
   const [sortBy, setSortBy] = useState("nim");
@@ -152,14 +155,20 @@ export default function MahasiswaPage() {
     }
   };
 
-  const handleDelete = async (id: number, nama: string) => {
-    if (!confirm(`Hapus mahasiswa "${nama}"?`)) return;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await mahasiswaAPI.delete(id);
-      setMsg(`✅ Mahasiswa "${nama}" berhasil dihapus`);
-      await fetchData();
-    } catch {
-      setMsg("❌ Gagal menghapus mahasiswa");
+      await mahasiswaAPI.delete(deleteTarget.id);
+      setMsg(`✅ Mahasiswa "${deleteTarget.nama}" berhasil dihapus`);
+      setDeleteTarget(null);
+      await Promise.all([fetchData(), fetchKelasAndProdiList()]);
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setMsg(`❌ ${detail || "Gagal menghapus mahasiswa"}`);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -784,7 +793,7 @@ export default function MahasiswaPage() {
                         <Edit size={13} />
                       </button>
                       <button
-                        onClick={() => handleDelete(m.id, m.nama)}
+                        onClick={() => setDeleteTarget(m)}
                         className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
                         title="Hapus"
                       >
@@ -821,6 +830,27 @@ export default function MahasiswaPage() {
           </div>
         )}
       </div>
+
+      {/* Modal Konfirmasi Hapus Mahasiswa */}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Hapus Data Mahasiswa?"
+        description={
+          deleteTarget ? (
+            <>
+              Data mahasiswa <strong className="text-gray-800">{deleteTarget.nama}</strong> ({deleteTarget.nim}) akan dihapus secara permanen dari sistem. Tindakan ini tidak dapat dibatalkan.
+            </>
+          ) : null
+        }
+        confirmText="Ya, Hapus Mahasiswa"
+        cancelText="Batal"
+        variant="danger"
+        icon="trash"
+        loading={deleting}
+        loadingText="Menghapus..."
+      />
     </DashboardLayout>
   );
 }

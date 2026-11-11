@@ -1,10 +1,7 @@
 {
   "0": "Next.js Frontend Dashboard & API Client",
-  "8": "Datalab Handwriting OCR Service",
   "10": "Alembic Schema Versions & Dashboard Stats Router",
-  "12": "Celery OCR-Scoring-Email Pipeline Worker",
   "15": "TypeScript Compiler Configuration",
-  "17": "OpenAI GPT-4.1 Mini Scoring Service",
   "18": "PWA Web App Manifest & Icons",
   "22": "Frontend Runtime NPM Dependencies",
   "25": "Frontend Package Metadata & DevDependencies",

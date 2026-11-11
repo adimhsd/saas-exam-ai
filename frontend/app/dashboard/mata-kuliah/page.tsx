@@ -2,6 +2,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { mataKuliahAPI } from "@/lib/api";
 import { Search, Plus, Edit2, Trash2, X, BookOpen, User, Calendar, Layers } from "lucide-react";
 
@@ -311,39 +312,25 @@ export default function MataKuliahPage() {
       </div>
 
       {/* Modal Konfirmasi Hapus Mata Kuliah */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-xl w-full max-w-sm p-6">
-            <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mb-4">
-              <Trash2 size={20} />
-            </div>
-            <h3 className="font-bold text-base text-gray-900 leading-tight">
-              Hapus Mata Kuliah?
-            </h3>
-            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-              Mata kuliah <strong className="text-gray-800">{deleteTarget.nama}</strong> ({deleteTarget.kode}) akan dihapus dari sistem. Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="mt-6 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-                className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                disabled={deleting}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
-              >
-                {deleting ? "Menghapus..." : "Ya, Hapus"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Hapus Mata Kuliah?"
+        description={
+          deleteTarget ? (
+            <>
+              Mata kuliah <strong className="text-gray-800">{deleteTarget.nama}</strong> ({deleteTarget.kode}) akan dihapus secara permanen dari sistem. Tindakan ini tidak dapat dibatalkan.
+            </>
+          ) : null
+        }
+        confirmText="Ya, Hapus Mata Kuliah"
+        cancelText="Batal"
+        variant="danger"
+        icon="trash"
+        loading={deleting}
+        loadingText="Menghapus..."
+      />
     </DashboardLayout>
   );
 }

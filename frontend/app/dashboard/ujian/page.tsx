@@ -4,15 +4,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { ujianAPI } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import { QRCodeModal, UjianQRData } from "@/components/ujian/QRCodeModal";
 import {
   Plus,
   ClipboardList,
-  CheckCircle,
-  Trash2,
-  AlertTriangle,
   QrCode,
   Copy,
   Check,
@@ -20,7 +18,6 @@ import {
   Unlock,
   Zap,
   Clock,
-  BookOpen,
 } from "lucide-react";
 
 interface UjianItem {
@@ -45,8 +42,10 @@ export default function UjianPage() {
   // State untuk feedback salin link
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
-  // State untuk quick toggle status
+  // State untuk quick toggle status (pop-up konfirmasi seragam)
+  const [toggleTarget, setToggleTarget] = useState<UjianItem | null>(null);
   const [statusChangingId, setStatusChangingId] = useState<number | null>(null);
+  const [toggleError, setToggleError] = useState("");
 
   // State untuk konfirmasi hapus
   const [deleteTarget, setDeleteTarget] = useState<UjianItem | null>(null);
@@ -93,40 +92,28 @@ export default function UjianPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleToggleStatus = async (u: UjianItem) => {
-    setStatusChangingId(u.id);
+  const handleToggleStatus = (u: UjianItem) => {
+    setToggleError("");
+    setToggleTarget(u);
+  };
+
+  const handleToggleConfirm = async () => {
+    if (!toggleTarget) return;
+    setStatusChangingId(toggleTarget.id);
+    setToggleError("");
     try {
-      if (u.status === "AKTIF") {
-        if (
-          !confirm(
-            `Tutup ujian "${u.nama}" sementara?\n\nMahasiswa tidak akan dapat mengakses form upload selama status ditutup.`
-          )
-        )
-          return;
-        await ujianAPI.update(u.id, { status: "DITUTUP" });
-      } else if (u.status === "DITUTUP") {
-        if (
-          !confirm(
-            `Aktifkan kembali ujian "${u.nama}"?\n\nForm upload akan dapat diakses kembali oleh mahasiswa.`
-          )
-        )
-          return;
-        await ujianAPI.activate(u.id);
-      } else if (u.status === "DRAFT") {
-        if (
-          !confirm(
-            `Aktifkan ujian "${u.nama}" sekarang?\n\nPastikan butir soal, rubrik penilaian, dan batas waktu telah lengkap.`
-          )
-        )
-          return;
-        await ujianAPI.activate(u.id);
+      if (toggleTarget.status === "AKTIF") {
+        await ujianAPI.update(toggleTarget.id, { status: "DITUTUP" });
+      } else if (toggleTarget.status === "DITUTUP" || toggleTarget.status === "DRAFT") {
+        await ujianAPI.activate(toggleTarget.id);
       }
+      setToggleTarget(null);
       await fetchData();
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { detail?: string } } })?.response?.data
           ?.detail || "Gagal mengubah status ujian.";
-      alert(msg);
+      setToggleError(msg);
     } finally {
       setStatusChangingId(null);
     }
@@ -178,58 +165,89 @@ export default function UjianPage() {
       title="Manajemen Ujian"
       subtitle={`${ujianList.length} sesi ujian terdaftar`}
     >
-      {/* ── Modal Konfirmasi Hapus ── */}
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 border border-gray-100 animate-in fade-in duration-150">
-            <div className="flex items-start gap-4 mb-5">
-              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                <AlertTriangle size={20} className="text-red-500" />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-900 mb-1">Hapus Ujian?</h3>
-                <p className="text-sm text-gray-500 leading-relaxed">
-                  Ujian{" "}
-                  <span className="font-semibold text-gray-800">
-                    &ldquo;{deleteTarget.nama}&rdquo;
-                  </span>{" "}
-                  akan dihapus permanen beserta seluruh butir soalnya.
-                </p>
-                {deleteError && (
-                  <p className="mt-3 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-                    {deleteError}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => {
-                  setDeleteTarget(null);
-                  setDeleteError("");
-                }}
-                disabled={deleting}
-                className="flex-1 py-2.5 text-sm font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleDeleteConfirm}
-                disabled={deleting}
-                className="flex-1 py-2.5 text-sm font-semibold text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
-              >
-                {deleting ? (
-                  <span className="animate-pulse">Menghapus...</span>
-                ) : (
-                  <>
-                    <Trash2 size={14} /> Ya, Hapus
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* ── Modal Konfirmasi Aktifkan / Tutup / Buka Kembali Ujian ── */}
+      <ConfirmModal
+        isOpen={!!toggleTarget}
+        onClose={() => {
+          setToggleTarget(null);
+          setToggleError("");
+        }}
+        onConfirm={handleToggleConfirm}
+        title={
+          toggleTarget?.status === "AKTIF"
+            ? "Tutup Ujian Sementara?"
+            : toggleTarget?.status === "DITUTUP"
+            ? "Aktifkan Kembali Ujian?"
+            : "Aktifkan Sesi Ujian?"
+        }
+        description={
+          toggleTarget ? (
+            toggleTarget.status === "AKTIF" ? (
+              <>
+                Ujian <strong className="text-gray-800">{toggleTarget.nama}</strong> akan ditutup sementara. Mahasiswa tidak akan dapat mengakses form upload selama status ditutup.
+              </>
+            ) : toggleTarget.status === "DITUTUP" ? (
+              <>
+                Form upload untuk ujian <strong className="text-gray-800">{toggleTarget.nama}</strong> akan dibuka kembali dan dapat diakses oleh mahasiswa.
+              </>
+            ) : (
+              <>
+                Ujian <strong className="text-gray-800">{toggleTarget.nama}</strong> akan diaktifkan sekarang. Pastikan butir soal, rubrik penilaian, dan batas waktu telah lengkap.
+              </>
+            )
+          ) : null
+        }
+        confirmText={
+          toggleTarget?.status === "AKTIF"
+            ? "Ya, Tutup Ujian"
+            : toggleTarget?.status === "DITUTUP"
+            ? "Ya, Buka Kembali"
+            : "Ya, Aktifkan Ujian"
+        }
+        cancelText="Batal"
+        variant={
+          toggleTarget?.status === "AKTIF"
+            ? "danger"
+            : toggleTarget?.status === "DITUTUP"
+            ? "success"
+            : "primary"
+        }
+        icon={
+          toggleTarget?.status === "AKTIF"
+            ? "lock"
+            : toggleTarget?.status === "DITUTUP"
+            ? "unlock"
+            : "zap"
+        }
+        loading={statusChangingId === toggleTarget?.id}
+        loadingText="Memproses..."
+        errorText={toggleError}
+      />
+
+      {/* ── Modal Konfirmasi Hapus Ujian ── */}
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => {
+          setDeleteTarget(null);
+          setDeleteError("");
+        }}
+        onConfirm={handleDeleteConfirm}
+        title="Hapus Sesi Ujian?"
+        description={
+          deleteTarget ? (
+            <>
+              Ujian <strong className="text-gray-800">&ldquo;{deleteTarget.nama}&rdquo;</strong> akan dihapus secara permanen beserta seluruh butir soalnya. Tindakan ini tidak dapat dibatalkan.
+            </>
+          ) : null
+        }
+        confirmText="Ya, Hapus Ujian"
+        cancelText="Batal"
+        variant="danger"
+        icon="trash"
+        loading={deleting}
+        loadingText="Menghapus..."
+        errorText={deleteError}
+      />
 
       {/* ── QR Code & Projector Modal ── */}
       <QRCodeModal

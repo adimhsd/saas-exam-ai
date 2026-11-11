@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { hasilAPI, submissionAPI } from "@/lib/api";
 import { getNilaiPredikat, getConfidenceColor } from "@/lib/utils";
 import { ArrowLeft, ExternalLink, Mail, Edit2, Check, X, Sparkles } from "lucide-react";
@@ -27,6 +28,7 @@ export default function HasilDetailPage() {
   const [editSoal, setEditSoal] = useState<number | null>(null);
   const [editSkor, setEditSkor] = useState<number>(0);
   const [saving, setSaving] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -68,17 +70,16 @@ export default function HasilDetailPage() {
   };
 
   const resetSubmission = async () => {
-    if (!confirm("Apakah Anda yakin ingin me-reset/menghapus submission ini?\n\nTindakan ini akan menghapus seluruh data penilaian, email log, dan berkas PDF di Google Drive secara permanen. Mahasiswa terkait akan dapat langsung mengunggah ulang lembar jawabannya.")) {
-      return;
-    }
     setSaving(true);
     try {
       await submissionAPI.reset(parseInt(submission_id as string));
+      setShowResetModal(false);
       setMsg("✅ Submission berhasil di-reset. Mengalihkan...");
       setTimeout(() => {
         window.location.href = "/dashboard/hasil";
       }, 1500);
     } catch {
+      setShowResetModal(false);
       setMsg("❌ Gagal me-reset submission");
       setSaving(false);
     }
@@ -218,7 +219,7 @@ export default function HasilDetailPage() {
               Mahasiswa salah mengunggah berkas? Reset submission ini agar ia dapat mengunggah kembali lembar jawabannya dari awal.
             </p>
             <button
-              onClick={resetSubmission}
+              onClick={() => setShowResetModal(true)}
               disabled={saving}
               className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50 font-bold transition-colors"
             >
@@ -310,6 +311,24 @@ export default function HasilDetailPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={showResetModal}
+        onClose={() => setShowResetModal(false)}
+        onConfirm={resetSubmission}
+        title="Reset Submission Mahasiswa?"
+        description={
+          <>
+            Tindakan ini akan menghapus seluruh data penilaian, log email, dan berkas PDF mahasiswa <strong className="text-gray-800">{data.nama_mahasiswa as string}</strong> secara permanen agar mahasiswa dapat mengunggah ulang lembar jawabannya.
+          </>
+        }
+        confirmText="Ya, Reset Submission"
+        cancelText="Batal"
+        variant="danger"
+        icon="trash"
+        loading={saving}
+        loadingText="Mereset..."
+      />
     </DashboardLayout>
   );
 }
