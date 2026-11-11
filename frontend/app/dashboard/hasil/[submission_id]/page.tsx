@@ -1,13 +1,13 @@
 // app/dashboard/hasil/[submission_id]/page.tsx — Detail Hasil Per Mahasiswa
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { hasilAPI, submissionAPI } from "@/lib/api";
 import { getNilaiPredikat, getConfidenceColor } from "@/lib/utils";
-import { ArrowLeft, ExternalLink, Mail, Edit2, Check, X, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, Mail, Edit2, Save, Sparkles, Maximize2, Minimize2 } from "lucide-react";
 
 const getJawabanBersihFormatted = (jawabanBersih: any): string => {
   if (!jawabanBersih) return "Teks hasil perbaikan AI tidak tersedia.";
@@ -25,43 +25,92 @@ export default function HasilDetailPage() {
   const { submission_id } = useParams();
   const [data, setData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
-  const [editSoal, setEditSoal] = useState<number | null>(null);
-  const [editSkor, setEditSkor] = useState<number>(0);
+  const [editedScores, setEditedScores] = useState<Record<number, number>>({});
   const [saving, setSaving] = useState(false);
+  const [savingScores, setSavingScores] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
   const [msg, setMsg] = useState("");
+  const [scoreMsg, setScoreMsg] = useState("");
+  const [isExpandedText, setIsExpandedText] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+  const initScoresFromData = (detailData: Record<string, unknown>) => {
+    const hJson = (detailData?.hasil_json as Record<string, unknown>) || {};
+    const sList = (hJson.soal as Record<string, unknown>[]) || [];
+    const initial: Record<number, number> = {};
+    sList.forEach((s) => {
+      const nomor = Number(s.nomor);
+      initial[nomor] = Number(s.skor ?? 0);
+    });
+    setEditedScores(initial);
+  };
 
   useEffect(() => {
     (async () => {
       try {
         const res = await hasilAPI.getById(parseInt(submission_id as string));
         setData(res.data);
+        initScoresFromData(res.data);
       } finally {
         setLoading(false);
       }
     })();
   }, [submission_id]);
 
-  const saveSkor = async (soalNomor: number) => {
-    setSaving(true);
+  useEffect(() => {
+    if (isExpandedText && textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight + 16}px`;
+    } else if (!isExpandedText && textareaRef.current) {
+      textareaRef.current.style.height = "300px";
+    }
+  }, [isExpandedText, data]);
+
+  const handleScoreChange = (nomor: number, rawValue: string, maxSkor: number) => {
+    const parsed = rawValue === "" ? 0 : Number(rawValue);
+    const clamped = Math.max(0, Math.min(maxSkor, isNaN(parsed) ? 0 : parsed));
+    setEditedScores((prev) => ({
+      ...prev,
+      [nomor]: clamped,
+    }));
+    setScoreMsg("");
+  };
+
+  const saveAllScores = async () => {
+    setSavingScores(true);
+    setScoreMsg("");
     try {
-      await hasilAPI.overrideScore(parseInt(submission_id as string), soalNomor, editSkor);
-      const res = await hasilAPI.getById(parseInt(submission_id as string));
+      const payload = Object.entries(editedScores).map(([nomor, skor]) => ({
+        nomor: Number(nomor),
+        skor: Number(skor),
+      }));
+      const res = await hasilAPI.updateAllScores(parseInt(submission_id as string), payload);
       setData(res.data);
-      setEditSoal(null);
-      setMsg("✅ Skor berhasil diubah");
+      initScoresFromData(res.data);
+      setScoreMsg("✅ Perubahan nilai berhasil disimpan ke database. Anda kini dapat mengirim ulang email ke mahasiswa.");
+      setMsg("✅ Nilai akhir berhasil diperbarui di database");
     } catch {
-      setMsg("❌ Gagal mengubah skor");
+      setScoreMsg("❌ Gagal menyimpan perubahan nilai ke database.");
     } finally {
-      setSaving(false);
+      setSavingScores(false);
     }
   };
 
   const resendEmail = async () => {
     setSaving(true);
     try {
+      if (hasUnsavedScoreChanges) {
+        const payload = Object.entries(editedScores).map(([nomor, skor]) => ({
+          nomor: Number(nomor),
+          skor: Number(skor),
+        }));
+        const res = await hasilAPI.updateAllScores(parseInt(submission_id as string), payload);
+        setData(res.data);
+        initScoresFromData(res.data);
+      }
       await submissionAPI.resendEmail(parseInt(submission_id as string));
-      setMsg("✅ Email berhasil dikirim ulang");
+      setMsg("✅ Email berhasil dikirim ulang dengan nilai terbaru");
     } catch {
       setMsg("❌ Gagal mengirim email");
     } finally {
@@ -101,10 +150,26 @@ export default function HasilDetailPage() {
 
   const hasilJson = (data.hasil_json as Record<string, unknown>) || {};
   const soalList = (hasilJson.soal as Record<string, unknown>[]) || [];
-  const totalSkor = hasilJson.total_skor as number || 0;
-  const totalMaks = hasilJson.total_skor_maksimal as number || 100;
+  const totalMaks = (hasilJson.total_skor_maksimal as number) || 100;
+
+  // Hitung nilai akhir otomatis dari penjumlahan nilai setiap soal
+  const liveTotalSkorRaw = soalList.reduce((acc, s) => {
+    const nomor = Number(s.nomor);
+    const currentSkor = editedScores[nomor] !== undefined ? editedScores[nomor] : Number(s.skor ?? 0);
+    return acc + currentSkor;
+  }, 0);
+  const totalSkor = Number.isInteger(liveTotalSkorRaw)
+    ? liveTotalSkorRaw
+    : Number(liveTotalSkorRaw.toFixed(2));
+
+  const hasUnsavedScoreChanges = soalList.some((s) => {
+    const nomor = Number(s.nomor);
+    return editedScores[nomor] !== undefined && Number(editedScores[nomor]) !== Number(s.skor ?? 0);
+  });
+
   const persen = (totalSkor / totalMaks) * 100;
   const predikat = getNilaiPredikat(persen);
+  const formattedCleanText = getJawabanBersihFormatted(hasilJson?.jawaban_bersih);
 
   return (
     <DashboardLayout title="Detail Hasil Penilaian">
@@ -118,16 +183,42 @@ export default function HasilDetailPage() {
 
       {/* Teks Hasil Perbaikan AI (GPT) */}
       <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm mb-5">
-        <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2 mb-3">
-          <Sparkles size={16} className="text-emerald-500 animate-pulse" />
-          <span>Teks Hasil Perbaikan AI (Restrukturisasi & Koreksi Typo)</span>
-          <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full font-medium border border-emerald-200">
-            ChatGPT Cleaned
-          </span>
-        </h3>
-        <div className="w-full max-h-[300px] overflow-y-auto px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 whitespace-pre-wrap font-mono leading-relaxed">
-          {getJawabanBersihFormatted(hasilJson?.jawaban_bersih)}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
+            <Sparkles size={16} className="text-emerald-500 animate-pulse" />
+            <span>Teks Hasil Perbaikan AI (Restrukturisasi & Koreksi Typo)</span>
+            <span className="text-xs px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full font-medium border border-emerald-200">
+              ChatGPT Cleaned
+            </span>
+          </h3>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-gray-400 hidden sm:inline">
+              Tarik sudut kanan bawah kotak untuk memperluas area teks
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsExpandedText((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors"
+            >
+              {isExpandedText ? (
+                <>
+                  <Minimize2 size={12} /> Ringkas Kotak Teks
+                </>
+              ) : (
+                <>
+                  <Maximize2 size={12} /> Tampilkan Semua Teks
+                </>
+              )}
+            </button>
+          </div>
         </div>
+        <textarea
+          ref={textareaRef}
+          readOnly
+          value={formattedCleanText}
+          style={{ height: "300px" }}
+          className="w-full min-h-[180px] resize-y px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 font-mono leading-relaxed focus:outline-none focus:ring-1 focus:ring-blue-300"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -174,6 +265,13 @@ export default function HasilDetailPage() {
             <div className={`mt-2 text-base font-bold ${predikat.color}`}>
               {predikat.label}
             </div>
+            {hasUnsavedScoreChanges && (
+              <div className="mt-2">
+                <span className="text-xs px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full font-medium">
+                  Belum disimpan ke DB
+                </span>
+              </div>
+            )}
             <div className="mt-2">
               {data.is_sementara ? (
                 <span className="text-xs px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full font-semibold">
@@ -199,7 +297,7 @@ export default function HasilDetailPage() {
             </p>
             <button
               onClick={resendEmail}
-              disabled={saving}
+              disabled={saving || savingScores}
               className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-blue-50 text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-50 font-medium transition-colors"
             >
               <Mail size={14} />
@@ -230,61 +328,96 @@ export default function HasilDetailPage() {
 
         {/* Right: Detail per soal */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-sm text-gray-900">
-                Detail Penilaian Per Soal
-              </h3>
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-sm text-gray-900">
+                  Detail Penilaian Per Soal
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Ubah nilai pada kolom angka di bawah untuk menghitung ulang nilai akhir secara otomatis.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="text-right">
+                  <span className="text-xs text-gray-400 block">Total Otomatis</span>
+                  <span className="text-sm font-black text-gray-900">
+                    {totalSkor} <span className="text-gray-400 font-normal">/ {totalMaks}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={saveAllScores}
+                  disabled={savingScores}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm ${
+                    hasUnsavedScoreChanges
+                      ? "bg-blue-600 text-white hover:bg-blue-700"
+                      : "bg-emerald-600 text-white hover:bg-emerald-700"
+                  } disabled:opacity-50`}
+                >
+                  <Save size={15} />
+                  {savingScores ? "Menyimpan..." : "Simpan Perubahan Nilai"}
+                </button>
+              </div>
             </div>
-            <div className="divide-y divide-gray-50">
+
+            {scoreMsg && (
+              <div className={`px-5 py-3 text-xs font-medium border-b ${
+                scoreMsg.startsWith("✅")
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                  : "bg-red-50 text-red-600 border-red-100"
+              }`}>
+                {scoreMsg}
+              </div>
+            )}
+
+            <div className="divide-y divide-gray-100">
               {soalList.map((soal) => {
-                const nomor = soal.nomor as number;
-                const isEditing = editSoal === nomor;
-                const soalPersen = ((soal.skor as number) / (soal.skor_maksimal as number)) * 100;
+                const nomor = Number(soal.nomor);
+                const maxSkor = Number(soal.skor_maksimal ?? 100);
+                const currentSkor = editedScores[nomor] !== undefined ? editedScores[nomor] : Number(soal.skor ?? 0);
+                const isChanged = currentSkor !== Number(soal.skor ?? 0);
+                const soalPersen = (currentSkor / maxSkor) * 100;
                 const soalColor = soalPersen >= 75 ? "text-emerald-600" :
                                   soalPersen >= 50 ? "text-yellow-600" : "text-red-600";
                 return (
                   <div key={nomor} className="p-5">
-                    <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
                           <span className="text-xs font-bold text-gray-600">{nomor}</span>
                         </div>
-                        {isEditing ? (
-                          <div className="flex items-center gap-2">
-                            <input
-                              type="number"
-                              value={editSkor}
-                              onChange={(e) => setEditSkor(Number(e.target.value))}
-                              min={0}
-                              max={soal.skor_maksimal as number}
-                              className="w-20 px-2 py-1 border border-blue-300 rounded-lg text-sm font-bold focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            />
-                            <span className="text-gray-400 text-sm">/{soal.skor_maksimal as number}</span>
-                            <button onClick={() => saveSkor(nomor)} disabled={saving}
-                              className="p-1 text-emerald-600 hover:bg-emerald-50 rounded">
-                              <Check size={14} />
-                            </button>
-                            <button onClick={() => setEditSoal(null)}
-                              className="p-1 text-red-400 hover:bg-red-50 rounded">
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <span className={`text-xl font-black ${soalColor}`}>
-                              {soal.skor as number}
+                        <div className="flex items-center gap-2">
+                          <input
+                            ref={(el) => { inputRefs.current[nomor] = el; }}
+                            type="number"
+                            value={currentSkor}
+                            onChange={(e) => handleScoreChange(nomor, e.target.value, maxSkor)}
+                            min={0}
+                            max={maxSkor}
+                            step="any"
+                            className={`w-24 px-2.5 py-1 border rounded-lg text-lg font-black focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${soalColor} ${
+                              isChanged ? "border-blue-400 bg-blue-50/40" : "border-gray-200 bg-white hover:border-gray-300"
+                            }`}
+                          />
+                          <span className="text-gray-400 text-sm font-medium">/ {maxSkor}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              inputRefs.current[nomor]?.focus();
+                              inputRefs.current[nomor]?.select();
+                            }}
+                            className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            title="Edit nilai soal ini"
+                          >
+                            <Edit2 size={13} />
+                          </button>
+                          {isChanged && (
+                            <span className="text-[11px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full font-medium">
+                              Diubah (awal: {soal.skor as number})
                             </span>
-                            <span className="text-gray-400 text-sm">/{soal.skor_maksimal as number}</span>
-                            <button
-                              onClick={() => { setEditSoal(nomor); setEditSkor(soal.skor as number); }}
-                              className="p-1 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded ml-1"
-                              title="Override nilai"
-                            >
-                              <Edit2 size={12} />
-                            </button>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
                     </div>
                     <p className="text-sm text-gray-600 leading-relaxed ml-11">
@@ -308,6 +441,23 @@ export default function HasilDetailPage() {
                 );
               })}
             </div>
+
+            {soalList.length > 0 && (
+              <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                <div className="text-sm text-gray-600">
+                  Nilai Akhir Otomatis: <strong className="text-gray-900 font-black text-base">{totalSkor}</strong> / {totalMaks} ({predikat.label})
+                </div>
+                <button
+                  type="button"
+                  onClick={saveAllScores}
+                  disabled={savingScores}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-sm"
+                >
+                  <Save size={15} />
+                  {savingScores ? "Menyimpan..." : "Simpan Perubahan Nilai"}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

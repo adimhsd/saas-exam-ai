@@ -8,6 +8,15 @@ class OverrideScoreRequest(BaseModel):
     skor: float = Field(..., ge=0.0, description="Override skor nilai")
 
 
+class SoalScoreItem(BaseModel):
+    nomor: int
+    skor: float = Field(..., ge=0.0, description="Skor nilai per soal")
+
+
+class BulkOverrideScoreRequest(BaseModel):
+    soal: List[SoalScoreItem]
+
+
 class HasilListResponse(BaseModel):
     id: int
     submission_id: int

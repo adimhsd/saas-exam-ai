@@ -138,6 +138,8 @@ export const hasilAPI = {
   getById: (submissionId: number) => api.get(`/api/hasil/${submissionId}`),
   overrideScore: (submissionId: number, soalNomor: number, skor: number) =>
     api.patch(`/api/hasil/${submissionId}/soal/${soalNomor}`, { skor }),
+  updateAllScores: (submissionId: number, soal: { nomor: number; skor: number }[]) =>
+    api.put(`/api/hasil/${submissionId}/scores`, { soal }),
   exportCSV: (ujianId: number) =>
     api.get(`/api/hasil/export?ujian_id=${ujianId}`, {
       responseType: "blob",

@@ -1,5 +1,6 @@
 import io
 import csv
+import copy
 import logging
 import math
 from typing import List, Optional
@@ -13,6 +14,7 @@ from openpyxl.utils import get_column_letter
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 
 from database import get_db
 from models.admin import Admin
@@ -26,6 +28,7 @@ from schemas.hasil import (
     HasilListResponse,
     HasilDetailResponse,
     OverrideScoreRequest,
+    BulkOverrideScoreRequest,
 )
 from services.auth_service import get_current_admin
 
@@ -494,13 +497,14 @@ def override_score(
     # Update hasil_json
     hasil_json["total_skor"] = total_skor
     hasil_json["soal"] = soal_list
-    h.hasil_json = hasil_json
+    h.hasil_json = copy.deepcopy(hasil_json)
+    flag_modified(h, "hasil_json")
 
     # Set flags
     h.is_override = True
     
     # Save override history
-    override_history = h.override_json or {}
+    override_history = copy.deepcopy(h.override_json or {})
     override_history[str(soal_nomor)] = {
         "old_skor": old_skor,
         "new_skor": data.skor,
@@ -508,8 +512,74 @@ def override_score(
         "by_admin": current_admin.email
     }
     h.override_json = override_history
+    flag_modified(h, "override_json")
 
     db.commit()
     db.refresh(h)
     logger.info(f"Dosen meng-override skor soal {soal_nomor} untuk submission {submission_id} menjadi {data.skor}")
+    return get_hasil_detail(submission_id, db, current_admin)
+
+
+@router.put(
+    "/{submission_id}/scores",
+    response_model=HasilDetailResponse,
+    summary="Simpan perubahan nilai seluruh soal sekaligus",
+)
+def bulk_override_scores(
+    submission_id: int,
+    data: BulkOverrideScoreRequest,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> HasilDetailResponse:
+    h = db.query(HasilPenilaian).filter(HasilPenilaian.submission_id == submission_id).first()
+    if not h:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Hasil penilaian tidak ditemukan.",
+        )
+
+    hasil_json = copy.deepcopy(h.hasil_json or {})
+    soal_list = hasil_json.get("soal", [])
+    override_history = copy.deepcopy(h.override_json or {})
+    score_map = {item.nomor: item.skor for item in data.soal}
+
+    for s in soal_list:
+        nomor = s.get("nomor")
+        if nomor in score_map:
+            new_skor = float(score_map[nomor])
+            skor_maksimal = float(s.get("skor_maksimal", 100))
+            if new_skor > skor_maksimal:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Skor soal nomor {nomor} ({new_skor}) melebihi skor maksimal ({skor_maksimal}).",
+                )
+            old_skor = float(s.get("skor", 0))
+            if new_skor != old_skor:
+                if "skor_original" not in s:
+                    s["skor_original"] = old_skor
+                s["skor"] = int(new_skor) if new_skor.is_integer() else round(new_skor, 2)
+                s["is_override"] = True
+                override_history[str(nomor)] = {
+                    "old_skor": old_skor,
+                    "new_skor": s["skor"],
+                    "overridden_at": datetime.now(timezone.utc).isoformat(),
+                    "by_admin": current_admin.email,
+                }
+
+    total_skor = sum(float(s.get("skor", 0)) for s in soal_list)
+    total_skor_clean = int(total_skor) if total_skor.is_integer() else round(total_skor, 2)
+    h.total_skor = Decimal(str(total_skor_clean))
+
+    hasil_json["total_skor"] = total_skor_clean
+    hasil_json["soal"] = soal_list
+    h.hasil_json = hasil_json
+    h.override_json = override_history
+    h.is_override = True
+
+    flag_modified(h, "hasil_json")
+    flag_modified(h, "override_json")
+
+    db.commit()
+    db.refresh(h)
+    logger.info(f"Dosen menyimpan perubahan nilai submission {submission_id} dengan total skor {total_skor_clean}")
     return get_hasil_detail(submission_id, db, current_admin)
