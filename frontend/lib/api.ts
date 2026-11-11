@@ -109,6 +109,7 @@ export const mataKuliahAPI = {
     api.post("/api/mata-kuliah", data),
   update: (id: number, data: Record<string, unknown>) =>
     api.put(`/api/mata-kuliah/${id}`, data),
+  delete: (id: number) => api.delete(`/api/mata-kuliah/${id}`),
 };
 
 // Mahasiswa

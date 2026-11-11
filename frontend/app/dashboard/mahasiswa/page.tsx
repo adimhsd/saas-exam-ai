@@ -40,6 +40,7 @@ export default function MahasiswaPage() {
   const [sortBy, setSortBy] = useState("nim");
   const [sortOrder, setSortOrder] = useState("asc");
   const [msg, setMsg] = useState("");
+  const [importErrors, setImportErrors] = useState<{ baris: number; error: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const fetchData = useCallback(async () => {
@@ -101,11 +102,21 @@ export default function MahasiswaPage() {
     const file = selectedImportFile || fileRef.current?.files?.[0];
     if (!file) return;
     setImporting(true);
+    setImportErrors([]);
     try {
       const formData = new FormData();
       formData.append("file", file);
       const res = await mahasiswaAPI.importCSV(formData);
-      setMsg(`✅ ${res.data.message || `${res.data.berhasil ?? 0} mahasiswa berhasil diimport`}`);
+      const data = res.data || {};
+      const errs = Array.isArray(data.errors) ? data.errors : [];
+      setImportErrors(errs);
+      const prefix =
+        (data.gagal ?? 0) > 0
+          ? (data.berhasil ?? 0) === 0 && (data.diperbarui ?? 0) === 0
+            ? "❌"
+            : "⚠️"
+          : "✅";
+      setMsg(`${prefix} ${data.message || `${data.berhasil ?? 0} mahasiswa berhasil diimport`}`);
       setCsvPreview(null);
       setSelectedImportFile(null);
       if (fileRef.current) fileRef.current.value = "";
@@ -269,11 +280,41 @@ export default function MahasiswaPage() {
 
       {/* Message */}
       {msg && (
-        <div className={`mb-4 px-4 py-3 rounded-lg text-sm font-medium ${
-          msg.startsWith("✅") ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"
-        }`}>
-          {msg}
-          <button onClick={() => setMsg("")} className="ml-2 opacity-50 hover:opacity-100">✕</button>
+        <div
+          className={`mb-4 px-4 py-3 rounded-lg text-sm border ${
+            msg.startsWith("✅")
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : msg.startsWith("⚠️")
+              ? "bg-amber-50 text-amber-800 border-amber-200"
+              : "bg-red-50 text-red-600 border-red-200"
+          }`}
+        >
+          <div className="flex items-center justify-between font-medium">
+            <span>{msg}</span>
+            <button
+              onClick={() => {
+                setMsg("");
+                setImportErrors([]);
+              }}
+              className="ml-2 opacity-60 hover:opacity-100"
+            >
+              ✕
+            </button>
+          </div>
+          {importErrors.length > 0 && (
+            <div className="mt-2.5 pt-2.5 border-t border-red-200/70">
+              <p className="text-xs font-semibold mb-1.5">
+                Rincian alasan gagal import ({importErrors.length} baris):
+              </p>
+              <ul className="max-h-40 overflow-y-auto space-y-1 text-xs font-mono bg-white/80 rounded-lg p-2.5 border border-red-100">
+                {importErrors.map((errItem, idx) => (
+                  <li key={idx} className="text-red-700">
+                    • {errItem.error}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 

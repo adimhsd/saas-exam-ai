@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { mataKuliahAPI } from "@/lib/api";
-import { Search, Plus, Edit2, X, BookOpen, User, Calendar, Layers } from "lucide-react";
+import { Search, Plus, Edit2, Trash2, X, BookOpen, User, Calendar, Layers } from "lucide-react";
 
 interface MataKuliah {
   id: number;
@@ -20,6 +20,8 @@ export default function MataKuliahPage() {
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingMK, setEditingMK] = useState<MataKuliah | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MataKuliah | null>(null);
+  const [deleting, setDeleting] = useState(false);
   
   const [newMK, setNewMK] = useState({
     kode: "",
@@ -95,6 +97,24 @@ export default function MataKuliahPage() {
       await fetchData();
     } catch (err: any) {
       setMsg(err.response?.data?.detail || "❌ Gagal memperbarui mata kuliah.");
+    }
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await mataKuliahAPI.delete(deleteTarget.id);
+      setMsg(`✅ Mata Kuliah "${deleteTarget.nama}" (${deleteTarget.kode}) berhasil dihapus`);
+      if (editingMK?.id === deleteTarget.id) setEditingMK(null);
+      setDeleteTarget(null);
+      await fetchData();
+    } catch (err: any) {
+      const detail = err.response?.data?.detail;
+      setMsg(`❌ ${detail || "Gagal menghapus mata kuliah."}`);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -244,13 +264,22 @@ export default function MataKuliahPage() {
                   <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-bold rounded">
                     {mk.kode}
                   </span>
-                  <button
-                    onClick={() => handleEditClick(mk)}
-                    className="p-1 text-gray-400 hover:text-blue-600 hover:bg-gray-50 rounded"
-                    title="Edit Mata Kuliah"
-                  >
-                    <Edit2 size={13} />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handleEditClick(mk)}
+                      className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      title="Edit Mata Kuliah"
+                    >
+                      <Edit2 size={13} />
+                    </button>
+                    <button
+                      onClick={() => setDeleteTarget(mk)}
+                      className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      title="Hapus Mata Kuliah"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </div>
                 
                 <h3 className="font-bold text-gray-900 text-base line-clamp-2 mb-3">
@@ -280,6 +309,41 @@ export default function MataKuliahPage() {
           ))
         )}
       </div>
+
+      {/* Modal Konfirmasi Hapus Mata Kuliah */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-xl w-full max-w-sm p-6">
+            <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mb-4">
+              <Trash2 size={20} />
+            </div>
+            <h3 className="font-bold text-base text-gray-900 leading-tight">
+              Hapus Mata Kuliah?
+            </h3>
+            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+              Mata kuliah <strong className="text-gray-800">{deleteTarget.nama}</strong> ({deleteTarget.kode}) akan dihapus dari sistem. Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={deleting}
+                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-50"
+              >
+                {deleting ? "Menghapus..." : "Ya, Hapus"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

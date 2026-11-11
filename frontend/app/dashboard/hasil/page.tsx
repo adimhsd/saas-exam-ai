@@ -1,16 +1,20 @@
 // app/dashboard/hasil/page.tsx — Daftar Hasil Penilaian
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { hasilAPI, ujianAPI, mahasiswaAPI } from "@/lib/api";
 import { getNilaiPredikat, downloadBlob } from "@/lib/utils";
 import { Download, Eye, FileSpreadsheet, FileText } from "lucide-react";
 
-export default function HasilPage() {
+function HasilContent() {
+  const searchParams = useSearchParams();
+  const initialUjianId = searchParams.get("ujian_id") || "";
+
   const [hasil, setHasil] = useState<Record<string, unknown>[]>([]);
   const [ujianList, setUjianList] = useState<Record<string, unknown>[]>([]);
-  const [selectedUjian, setSelectedUjian] = useState("");
+  const [selectedUjian, setSelectedUjian] = useState(initialUjianId);
   const [kelasFilter, setKelasFilter] = useState("");
   const [prodiFilter, setProdiFilter] = useState("");
   const [existingKelas, setExistingKelas] = useState<string[]>([]);
@@ -23,6 +27,14 @@ export default function HasilPage() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [total, setTotal] = useState(0);
+
+  useEffect(() => {
+    const paramId = searchParams.get("ujian_id");
+    if (paramId && paramId !== selectedUjian) {
+      setSelectedUjian(paramId);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -374,5 +386,19 @@ export default function HasilPage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+export default function HasilPage() {
+  return (
+    <Suspense
+      fallback={
+        <DashboardLayout title="Hasil Penilaian" subtitle="Memuat hasil penilaian...">
+          <div className="h-64 bg-white rounded-xl border border-gray-200 animate-pulse" />
+        </DashboardLayout>
+      }
+    >
+      <HasilContent />
+    </Suspense>
   );
 }

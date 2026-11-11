@@ -661,6 +661,8 @@ export default function UjianDetailPage() {
 
           <Link
             href={`/dashboard/hasil?ujian_id=${ujian.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-200 text-gray-700 text-sm rounded-lg hover:bg-gray-50 font-medium"
           >
             <Users size={14} />

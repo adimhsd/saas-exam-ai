@@ -101,3 +101,45 @@ def update_mata_kuliah(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Kode mata kuliah baru sudah digunakan oleh mata kuliah lain.",
         )
+
+
+@router.delete(
+    "/{id}",
+    status_code=status.HTTP_200_OK,
+    summary="Hapus Mata Kuliah",
+    description="Menghapus mata kuliah berdasarkan ID jika belum digunakan oleh sesi ujian.",
+)
+def delete_mata_kuliah(
+    id: int,
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> dict:
+    mata_kuliah = db.query(MataKuliah).filter(MataKuliah.id == id).first()
+    if not mata_kuliah:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Mata kuliah dengan ID {id} tidak ditemukan.",
+        )
+
+    if mata_kuliah.ujian_list:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"Mata kuliah '{mata_kuliah.nama}' tidak dapat dihapus karena masih "
+                f"digunakan oleh {len(mata_kuliah.ujian_list)} sesi ujian."
+            ),
+        )
+
+    mk_nama = mata_kuliah.nama
+    mk_kode = mata_kuliah.kode
+    try:
+        db.delete(mata_kuliah)
+        db.commit()
+        logger.info(f"Mata Kuliah berhasil dihapus: {mk_kode} - {mk_nama}")
+        return {"message": f"Mata kuliah '{mk_nama}' ({mk_kode}) berhasil dihapus."}
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Mata kuliah tidak dapat dihapus karena masih terhubung dengan data ujian.",
+        )
