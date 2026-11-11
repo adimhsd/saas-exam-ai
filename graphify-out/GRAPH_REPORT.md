@@ -1,7 +1,7 @@
 # Graph Report - exam-ai-system  (2026-11-11)
 
 ## Corpus Check
-- 102 files · ~64,465 words
+- 102 files · ~64,478 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `12560e5a`
+- Built from commit: `8b65f540`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -276,7 +276,7 @@ Cohesion: 0.15
 Nodes (6): Ujian, validate_nim_email(), validate_no_duplicate_submission(), validate_student_in_class(), validate_ujian_active(), validate_ujian_active_by_id()
 
 ## Knowledge Gaps
-- **5 isolated node(s):** `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`, `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)`
+- **5 isolated node(s):** `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)`, `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 411 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **66 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -287,7 +287,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.234) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `Admin` (e.g. with `get_token_usage()` and `get_ujian_analytics()`) actually correct?**
   _`Admin` has 8 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`, `PWA App Icon 192x192` to the rest of the system?**
+- **What connects `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Next.js Frontend Dashboard & API Client` be split into smaller, more focused modules?**
   _Cohesion score 0.05801445953094692 - nodes in this community are weakly interconnected._

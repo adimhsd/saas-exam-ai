@@ -29,6 +29,7 @@ export default function HasilDetailPage() {
   const [saving, setSaving] = useState(false);
   const [savingScores, setSavingScores] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showEmailSentModal, setShowEmailSentModal] = useState(false);
   const [msg, setMsg] = useState("");
   const [scoreMsg, setScoreMsg] = useState("");
   const [isExpandedText, setIsExpandedText] = useState(false);
@@ -99,6 +100,7 @@ export default function HasilDetailPage() {
 
   const resendEmail = async () => {
     setSaving(true);
+    setMsg("");
     try {
       if (hasUnsavedScoreChanges) {
         const payload = Object.entries(editedScores).map(([nomor, skor]) => ({
@@ -110,7 +112,9 @@ export default function HasilDetailPage() {
         initScoresFromData(res.data);
       }
       await submissionAPI.resendEmail(parseInt(submission_id as string));
-      setMsg("✅ Email berhasil dikirim ulang dengan nilai terbaru");
+      setData((prev) => (prev ? { ...prev, email_status: "SENT" } : prev));
+      setMsg("✅ Email terkirim");
+      setShowEmailSentModal(true);
     } catch {
       setMsg("❌ Gagal mengirim email");
     } finally {
@@ -301,12 +305,16 @@ export default function HasilDetailPage() {
               className="w-full flex items-center justify-center gap-2 py-2 text-sm bg-blue-50 text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-50 font-medium transition-colors"
             >
               <Mail size={14} />
-              Kirim Ulang Email
+              {saving ? "Mengirim Email..." : "Kirim Ulang Email"}
             </button>
             {msg && (
-              <p className={`text-xs mt-2 font-medium ${msg.startsWith("✅") ? "text-emerald-600" : "text-red-500"}`}>
+              <div className={`mt-2.5 px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center border ${
+                msg.startsWith("✅")
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-red-50 text-red-600 border-red-200"
+              }`}>
                 {msg}
-              </p>
+              </div>
             )}
           </div>
 
@@ -441,26 +449,25 @@ export default function HasilDetailPage() {
                 );
               })}
             </div>
-
-            {soalList.length > 0 && (
-              <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-                <div className="text-sm text-gray-600">
-                  Nilai Akhir Otomatis: <strong className="text-gray-900 font-black text-base">{totalSkor}</strong> / {totalMaks} ({predikat.label})
-                </div>
-                <button
-                  type="button"
-                  onClick={saveAllScores}
-                  disabled={savingScores}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 transition-colors shadow-sm"
-                >
-                  <Save size={15} />
-                  {savingScores ? "Menyimpan..." : "Simpan Perubahan Nilai"}
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={showEmailSentModal}
+        onClose={() => setShowEmailSentModal(false)}
+        onConfirm={() => setShowEmailSentModal(false)}
+        title="Email Terkirim"
+        description={
+          <>
+            Laporan hasil penilaian untuk mahasiswa <strong className="text-gray-800">{data.nama_mahasiswa as string}</strong> dengan nilai akhir <strong className="text-gray-800">{totalSkor}/{totalMaks}</strong> telah berhasil dikirimkan ulang ke alamat email kampus mahasiswa.
+          </>
+        }
+        confirmText="Selesai"
+        hideCancel={true}
+        variant="success"
+        icon="check"
+      />
 
       <ConfirmModal
         isOpen={showResetModal}
