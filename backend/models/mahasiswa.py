@@ -25,7 +25,7 @@ class Mahasiswa(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     nim = Column(String(20), unique=True, nullable=False, comment="Nomor Induk Mahasiswa")
     nama = Column(String(100), nullable=False, comment="Nama lengkap mahasiswa")
-    email = Column(String(100), unique=True, nullable=False, comment="Email kampus institusional")
+    email = Column(String(100), unique=False, nullable=False, comment="Email kampus institusional")
     kelas = Column(String(50), nullable=True, comment="Kelas mahasiswa")
     prodi = Column(String(100), nullable=True, comment="Program Studi mahasiswa")
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

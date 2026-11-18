@@ -1,4 +1,4 @@
-# Graph Report - exam-ai-system  (2026-11-11)
+# Graph Report - exam-ai-system  (2026-11-18)
 
 ## Corpus Check
 - 102 files · ~64,688 words
@@ -6,12 +6,12 @@
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
 ## Summary
-- 916 nodes · 1999 edges · 105 communities (40 shown, 65 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 72 edges (avg confidence: 0.95)
+- 918 nodes · 2005 edges · 108 communities (40 shown, 68 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 78 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a1a562e9`
+- Built from commit: `fb05883c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - Next.js Frontend Dashboard & API Client
 - google_drive_service.py
 - typing
-- email_service.py
+- sqlalchemy
 - Session
 - main.py
 - datalab_service.py
@@ -28,11 +28,10 @@
 - tasks.py
 - routers/upload.py
 - TypeScript Compiler Configuration
-- schemas/submission.py
+- routers/submission.py
 - openai_service.py
 - PWA Web App Manifest & Icons
-- routers/dashboard.py
-- database.py
+- validators.py
 - Frontend Runtime NPM Dependencies
 - redis
 - Frontend Package Metadata & DevDependencies
@@ -74,33 +73,37 @@
 - routers/auth.py
 - config.py
 - auth_service.py
+- models/ujian.py
 - logging
 - Submission
-- login
+- routers/mahasiswa.py
+- SubmitUploadForm
+- MataKuliah
+- Soal
 
 ## God Nodes (most connected - your core abstractions)
 1. `Admin` - 64 edges
 2. `DashboardLayout()` - 32 edges
 3. `lucide-react` - 25 edges
-4. `react` - 24 edges
-5. `get_settings()` - 21 edges
-6. `Submission` - 20 edges
+4. `Mahasiswa` - 24 edges
+5. `react` - 24 edges
+6. `get_settings()` - 21 edges
 7. `submit_upload_public()` - 20 edges
-8. `next` - 18 edges
-9. `Mahasiswa` - 17 edges
+8. `Submission` - 19 edges
+9. `next` - 18 edges
 10. `ConfirmModal()` - 17 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
   SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
-- `get_ujian_analytics()` --uses--> `Ujian`  [INFERRED]
-  backend/routers/analytics.py → backend/models/ujian.py
-- `get_dashboard_stats()` --uses--> `TokenUsageLog`  [INFERRED]
-  backend/routers/dashboard.py → backend/models/token_usage_log.py
-- `get_ujian()` --uses--> `UjianResponse`  [INFERRED]
-  backend/routers/ujian.py → backend/schemas/ujian.py
-- `list_ujian()` --uses--> `UjianResponse`  [INFERRED]
-  backend/routers/ujian.py → backend/schemas/ujian.py
+- `create_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
+  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
+- `delete_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
+  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
+- `export_csv()` --uses--> `Mahasiswa`  [INFERRED]
+  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
+- `get_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
+  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
 
 ## Import Cycles
 - None detected.
@@ -108,7 +111,7 @@
 ## Hyperedges (group relationships)
 - **Asynchronous PDF OCR, GPT-4.1 Mini Scoring, and Resend Email Pipeline** — backend_routers_upload, backend_workers_tasks, backend_services_datalab_service, backend_services_openai_service, backend_services_email_service, backend_services_google_drive_service [EXTRACTED 1.00]
 
-## Communities (105 total, 65 thin omitted)
+## Communities (108 total, 68 thin omitted)
 
 ### Community 0 - "Next.js Frontend Dashboard & API Client"
 Cohesion: 0.06
@@ -119,20 +122,20 @@ Cohesion: 0.06
 Nodes (22): _build_folder_path(), _delete_existing_file(), delete_file_from_drive(), _get_drive_service(), _get_or_create_folder(), _sanitize_folder_name(), _set_public_reader_permission(), test_drive_connection() (+14 more)
 
 ### Community 2 - "typing"
-Cohesion: 0.08
-Nodes (12): upgrade(), upgrade(), upgrade(), MataKuliah, create_mata_kuliah(), update_mata_kuliah(), MataKuliahBase, MataKuliahCreate (+4 more)
+Cohesion: 0.21
+Nodes (7): create_mata_kuliah(), update_mata_kuliah(), MataKuliahBase, MataKuliahCreate, MataKuliahResponse, MataKuliahUpdate, ActiveUjianPublicResponse
 
-### Community 3 - "email_service.py"
-Cohesion: 0.15
-Nodes (9): _build_email_html(), _format_jawaban_bersih(), generate_final_email_content(), generate_sementara_email_content(), get_email_status(), resend_email(), send_result_email(), send_test_email() (+1 more)
+### Community 3 - "sqlalchemy"
+Cohesion: 0.20
+Nodes (5): downgrade(), upgrade(), upgrade(), upgrade(), upgrade()
 
 ### Community 4 - "Session"
-Cohesion: 0.11
-Nodes (17): Admin, delete_admin_user(), list_admin_users(), export_hasil_excel(), delete_mahasiswa(), download_template_excel(), export_csv(), list_kelas() (+9 more)
+Cohesion: 0.14
+Nodes (17): Admin, delete_admin_user(), list_admin_users(), bulk_override_scores(), export_hasil_csv(), export_hasil_excel(), get_hasil_detail(), override_score() (+9 more)
 
 ### Community 6 - "main.py"
-Cohesion: 0.05
-Nodes (20): general_exception_handler(), get_client_ip(), health_check(), lifespan(), rate_limit_handler(), root(), Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend), create_mahasiswa() (+12 more)
+Cohesion: 0.07
+Nodes (15): general_exception_handler(), get_client_ip(), health_check(), lifespan(), rate_limit_handler(), root(), Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend), get_dashboard_stats() (+7 more)
 
 ### Community 8 - "datalab_service.py"
 Cohesion: 0.13
@@ -144,39 +147,35 @@ Nodes (3): get_url(), run_migrations_offline(), run_migrations_online()
 
 ### Community 11 - "test_pipeline.py"
 Cohesion: 0.25
-Nodes (3): validate_scoring_output(), MockSoal, test_ocr()
+Nodes (3): evaluate_confidence(), MockSoal, test_ocr()
 
 ### Community 12 - "tasks.py"
-Cohesion: 0.15
-Nodes (9): evaluate_confidence(), build_final_result(), _extract_drive_file_id(), _get_db(), _log_job(), _log_token_usage(), process_email_task(), process_ocr_task() (+1 more)
+Cohesion: 0.17
+Nodes (8): build_final_result(), _extract_drive_file_id(), _get_db(), _log_job(), _log_token_usage(), process_email_task(), process_ocr_task(), process_scoring_task()
 
 ### Community 13 - "routers/upload.py"
-Cohesion: 0.07
-Nodes (17): JobLog, Ujian, _get_client_ip(), lookup_mahasiswa_public(), submit_upload_public(), MahasiswaLookupResponse, SubmitUploadResponse, validate_email_domain() (+9 more)
+Cohesion: 0.09
+Nodes (11): JobLog, _get_client_ip(), lookup_mahasiswa_public(), submit_upload_public(), MahasiswaLookupResponse, SubmitUploadResponse, validate_email_domain(), validate_email_format() (+3 more)
 
 ### Community 15 - "TypeScript Compiler Configuration"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, baseUrl, esModuleInterop, incremental, isolatedModules, jsx, lib (+11 more)
 
-### Community 16 - "schemas/submission.py"
-Cohesion: 0.17
-Nodes (14): approve_and_score(), confirm_and_send_email(), get_submission(), get_submission_file(), list_submissions(), mark_failed(), retry_ocr(), trigger_resend_email() (+6 more)
+### Community 16 - "routers/submission.py"
+Cohesion: 0.09
+Nodes (25): EmailLog, approve_and_score(), confirm_and_send_email(), get_submission(), get_submission_file(), list_submissions(), mark_failed(), reset_submission() (+17 more)
 
 ### Community 17 - "openai_service.py"
-Cohesion: 0.19
-Nodes (6): cleanup_and_structure_ocr(), _extract_json_from_text(), _get_client(), _sanitize_scoring_result(), score_answers(), OpenAIParseError
+Cohesion: 0.17
+Nodes (7): cleanup_and_structure_ocr(), _extract_json_from_text(), _get_client(), _sanitize_scoring_result(), score_answers(), validate_scoring_output(), OpenAIParseError
 
 ### Community 18 - "PWA Web App Manifest & Icons"
 Cohesion: 0.13
 Nodes (14): PWA App Icon 192x192, PWA App Icon 512x512, background_color, categories, description, display, icons, lang (+6 more)
 
-### Community 19 - "routers/dashboard.py"
-Cohesion: 0.21
-Nodes (7): EmailLog, get_dashboard_stats(), get_recent_submissions(), get_service_health(), DashboardStatsResponse, RecentSubmissionResponse, ServiceHealth
-
-### Community 21 - "database.py"
-Cohesion: 0.11
-Nodes (3): downgrade(), upgrade(), get_db()
+### Community 19 - "validators.py"
+Cohesion: 0.20
+Nodes (5): validate_nim_email(), validate_no_duplicate_submission(), validate_student_in_class(), validate_ujian_active(), validate_ujian_active_by_id()
 
 ### Community 22 - "Frontend Runtime NPM Dependencies"
 Cohesion: 0.17
@@ -247,33 +246,37 @@ Cohesion: 0.60
 Nodes (3): OfflinePage(), metadata, Page()
 
 ### Community 73 - "routers/hasil.py"
-Cohesion: 0.19
-Nodes (11): bulk_override_scores(), export_hasil_csv(), get_hasil_detail(), list_hasil(), override_score(), BulkOverrideScoreRequest, HasilDetailResponse, HasilListResponse (+3 more)
+Cohesion: 0.20
+Nodes (8): list_hasil(), BulkOverrideScoreRequest, HasilDetailResponse, HasilListResponse, HasilPaginatedResponse, OverrideScoreRequest, SoalScoreItem, UjianInfoResponse
 
 ### Community 74 - "routers/ujian.py"
-Cohesion: 0.16
-Nodes (15): Soal, generate_upload_token(), activate_ujian(), create_ujian(), get_ujian_soal(), save_ujian_soal(), update_ujian(), SoalBase (+7 more)
+Cohesion: 0.21
+Nodes (14): refresh_token(), activate_ujian(), create_ujian(), get_ujian_soal(), save_ujian_soal(), update_ujian(), SoalBase, SoalCreate (+6 more)
 
 ### Community 75 - "routers/auth.py"
-Cohesion: 0.13
-Nodes (13): create_admin_user(), get_me(), update_admin_user(), update_me(), AdminInfo, AdminUpdate, AdminUserItem, CreateUserRequest (+5 more)
+Cohesion: 0.11
+Nodes (14): create_admin_user(), get_me(), login(), update_admin_user(), update_me(), AdminInfo, AdminUpdate, AdminUserItem (+6 more)
+
+### Community 82 - "auth_service.py"
+Cohesion: 0.14
+Nodes (4): get_db(), create_access_token(), get_current_admin(), verify_token()
 
 ### Community 84 - "logging"
 Cohesion: 0.22
 Nodes (3): get_queue_status(), get_task_status(), push_to_queue_safe()
 
 ### Community 85 - "Submission"
-Cohesion: 0.18
+Cohesion: 0.21
 Nodes (3): Mahasiswa, Submission, run()
 
-### Community 86 - "login"
-Cohesion: 0.15
-Nodes (5): login(), refresh_token(), import_csv(), create_access_token(), verify_password()
+### Community 86 - "routers/mahasiswa.py"
+Cohesion: 0.08
+Nodes (15): create_mahasiswa(), delete_mahasiswa(), get_mahasiswa(), import_csv(), list_kelas(), list_mahasiswa(), list_prodi(), update_mahasiswa() (+7 more)
 
 ## Knowledge Gaps
 - **5 isolated node(s):** `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)`, `Backend Python Dependencies (FastAPI, Celery, SQLAlchemy, OpenAI, Resend)`, `Proxmox VM 102 Server Architecture (192.168.1.102)`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 412 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 413 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -286,8 +289,8 @@ _Questions this graph is uniquely positioned to answer:_
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Next.js Frontend Dashboard & API Client` be split into smaller, more focused modules?**
   _Cohesion score 0.05711318795430945 - nodes in this community are weakly interconnected._
-- **Why does `Admin` connect `Session` to `routers/analytics.py`, `google_drive_service.py`, `typing`, `main.py`, `routers/hasil.py`, `routers/ujian.py`, `routers/auth.py`, `schemas/submission.py`, `auth_service.py`, `routers/dashboard.py`, `Submission`, `database.py`, `login`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `Admin` connect `Session` to `routers/analytics.py`, `google_drive_service.py`, `typing`, `main.py`, `routers/hasil.py`, `routers/ujian.py`, `routers/auth.py`, `routers/submission.py`, `auth_service.py`, `database.py`, `routers/mahasiswa.py`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `google_drive_service.py` be split into smaller, more focused modules?**
   _Cohesion score 0.06078316773816481 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `Next.js Frontend Dashboard & API Client` to `Frontend Package Metadata & DevDependencies`, `offline.tsx`, `Frontend Runtime NPM Dependencies`?**

@@ -48,7 +48,7 @@ def validate_email_format(email: str) -> None:
     """
     if not _EMAIL_REGEX.match(email.strip()):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Format email tidak valid. Contoh: nim@uniku.ac.id",
         )
 
@@ -173,7 +173,7 @@ async def validate_pdf_file(file: UploadFile) -> bytes:
     # Validasi 1: Cek magic bytes PDF (lebih reliable dari content-type)
     if not file_content.startswith(PDF_MAGIC_BYTES):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="File harus berformat PDF. Pastikan file yang Anda upload adalah PDF hasil scan.",
         )
 
@@ -182,14 +182,14 @@ async def validate_pdf_file(file: UploadFile) -> bytes:
     if file_size > MAX_FILE_SIZE_BYTES:
         size_mb = file_size / (1024 * 1024)
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Ukuran file ({size_mb:.1f}MB) melebihi batas maksimal {settings.max_file_size_mb}MB. Kompres file PDF Anda terlebih dahulu.",
         )
 
     # Validasi 3: File tidak boleh kosong
     if file_size == 0:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="File PDF tidak boleh kosong.",
         )
 
@@ -246,7 +246,7 @@ def validate_email_domain(email: str) -> None:
 
     if not email_lower.endswith(expected_domain):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Gunakan email kampus dengan domain {settings.email_domain}. Contoh: nim{settings.email_domain}",
         )
 

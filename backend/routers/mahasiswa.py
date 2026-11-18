@@ -134,7 +134,7 @@ async def import_csv(
     filename_lower = (file.filename or "").lower()
     if not (filename_lower.endswith(".csv") or filename_lower.endswith(".xlsx")):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="File harus berformat Excel (.xlsx) atau CSV (.csv).",
         )
 
@@ -151,14 +151,14 @@ async def import_csv(
             all_rows = list(ws.iter_rows(values_only=True))
             if not all_rows:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="File Excel kosong atau tidak memiliki header.",
                 )
             raw_headers = [str(h).strip().lower() if h is not None else "" for h in all_rows[0]]
             missing_columns = required_columns - set(raw_headers)
             if missing_columns:
                 raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail=f"Kolom wajib tidak ditemukan: {', '.join(missing_columns)}. "
                            f"Header harus memuat: nim, nama, email",
                 )
@@ -180,7 +180,7 @@ async def import_csv(
             raise
         except Exception as e:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"Gagal membaca file Excel (.xlsx): {str(e)}",
             )
     else:
@@ -188,20 +188,20 @@ async def import_csv(
             text = content.decode("utf-8-sig")
         except UnicodeDecodeError:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="File CSV harus berformat UTF-8. Simpan ulang file dengan encoding UTF-8 atau gunakan Template Excel (.xlsx).",
             )
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="File CSV kosong atau tidak memiliki header.",
             )
         actual_columns = {col.strip().lower() for col in reader.fieldnames}
         missing_columns = required_columns - actual_columns
         if missing_columns:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"Kolom wajib tidak ditemukan: {', '.join(missing_columns)}. "
                        f"Header CSV harus: nim,nama,email",
             )
@@ -213,6 +213,7 @@ async def import_csv(
     diperbarui = 0
     gagal = 0
     errors = []
+    seen_in_batch: dict[str, Mahasiswa] = {}
 
     for row_num, row in enumerate(rows_to_process, start=2):  # Mulai dari baris 2 (setelah header)
         try:
@@ -247,8 +248,8 @@ async def import_csv(
             if not _email_re.match(email):
                 raise ValueError(f"Baris {row_num}: Format email tidak valid: {email}")
 
-            # Upsert: cek apakah NIM sudah ada
-            existing = db.query(Mahasiswa).filter(Mahasiswa.nim == nim).first()
+            # Upsert: cek apakah NIM sudah ada di batch ini atau di database
+            existing = seen_in_batch.get(nim) or db.query(Mahasiswa).filter(Mahasiswa.nim == nim).first()
 
             if existing:
                 # Update data yang sudah ada
@@ -256,11 +257,13 @@ async def import_csv(
                 existing.email = email
                 existing.kelas = kelas
                 existing.prodi = prodi
+                seen_in_batch[nim] = existing
                 diperbarui += 1
             else:
                 # Insert mahasiswa baru
                 mahasiswa = Mahasiswa(nim=nim, nama=nama, email=email, kelas=kelas, prodi=prodi)
                 db.add(mahasiswa)
+                seen_in_batch[nim] = mahasiswa
                 berhasil += 1
 
         except ValueError as e:
@@ -276,8 +279,8 @@ async def import_csv(
     except IntegrityError as e:
         db.rollback()
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Terdapat data duplikat (email) dalam CSV: {str(e)}",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Gagal menyimpan data import ke database: {str(e)}",
         )
 
     total_rows = berhasil + diperbarui + gagal
@@ -310,19 +313,12 @@ def create_mahasiswa(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin),
 ) -> MahasiswaResponse:
-    # 1. Cek apakah NIM atau email sudah digunakan
+    # 1. Cek apakah NIM sudah digunakan
     existing_nim = db.query(Mahasiswa).filter(Mahasiswa.nim == data.nim).first()
     if existing_nim:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Mahasiswa dengan NIM '{data.nim}' sudah terdaftar.",
-        )
-        
-    existing_email = db.query(Mahasiswa).filter(Mahasiswa.email == data.email).first()
-    if existing_email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Mahasiswa dengan email '{data.email}' sudah terdaftar.",
         )
 
     # 2. Buat objek baru
