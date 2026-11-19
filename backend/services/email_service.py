@@ -325,7 +325,7 @@ def _build_email_html(data: dict, is_sementara: bool) -> str:
     system_name = settings.email_from_name
 
     # Tentukan warna dan predikat huruf mutu berdasarkan persentase nilai
-    persen = (total_skor / total_maks * 100) if total_maks > 0 else 0
+    persen = round((total_skor / total_maks) * 100, 4) if total_maks > 0 else 0
     if persen >= 81.0:
         nilai_color = "#15803d"
         nilai_bg = "#f0fdf4"

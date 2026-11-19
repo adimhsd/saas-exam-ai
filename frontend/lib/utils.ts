@@ -81,13 +81,14 @@ export function getNilaiPredikat(persen: number): {
   color: string;
   bg: string;
 } {
-  if (persen >= 81.0) return { label: "A", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" };
-  if (persen >= 75.0) return { label: "AB", color: "text-emerald-600", bg: "bg-emerald-50/70 border-emerald-200" };
-  if (persen >= 69.0) return { label: "B", color: "text-blue-700", bg: "bg-blue-50 border-blue-200" };
-  if (persen >= 63.0) return { label: "BC", color: "text-blue-600", bg: "bg-blue-50/70 border-blue-200" };
-  if (persen >= 57.0) return { label: "C", color: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200" };
-  if (persen >= 51.0) return { label: "CD", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" };
-  if (persen >= 45.0) return { label: "D", color: "text-orange-700", bg: "bg-orange-50 border-orange-200" };
+  const p = Math.round(persen * 10000) / 10000;
+  if (p >= 81.0) return { label: "A", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" };
+  if (p >= 75.0) return { label: "AB", color: "text-emerald-600", bg: "bg-emerald-50/70 border-emerald-200" };
+  if (p >= 69.0) return { label: "B", color: "text-blue-700", bg: "bg-blue-50 border-blue-200" };
+  if (p >= 63.0) return { label: "BC", color: "text-blue-600", bg: "bg-blue-50/70 border-blue-200" };
+  if (p >= 57.0) return { label: "C", color: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200" };
+  if (p >= 51.0) return { label: "CD", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" };
+  if (p >= 45.0) return { label: "D", color: "text-orange-700", bg: "bg-orange-50 border-orange-200" };
   return { label: "E", color: "text-red-700", bg: "bg-red-50 border-red-200" };
 }
 

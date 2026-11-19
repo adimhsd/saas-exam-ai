@@ -1,7 +1,7 @@
 # Graph Report - exam-ai-system  (2026-11-19)
 
 ## Corpus Check
-- 102 files · ~64,948 words
+- 102 files · ~64,957 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ace51a67`
+- Built from commit: `f6119ee3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -96,14 +96,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
   SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
-- `get_hasil_detail()` --uses--> `HasilDetailResponse`  [INFERRED]
-  backend/routers/hasil.py → backend/schemas/hasil.py
-- `override_score()` --uses--> `HasilDetailResponse`  [INFERRED]
-  backend/routers/hasil.py → backend/schemas/hasil.py
-- `override_score()` --uses--> `OverrideScoreRequest`  [INFERRED]
-  backend/routers/hasil.py → backend/schemas/hasil.py
-- `bulk_override_scores()` --uses--> `BulkOverrideScoreRequest`  [INFERRED]
-  backend/routers/hasil.py → backend/schemas/hasil.py
+- `get_dashboard_stats()` --uses--> `EmailLog`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/email_log.py
+- `get_dashboard_stats()` --uses--> `TokenUsageLog`  [INFERRED]
+  backend/routers/dashboard.py → backend/models/token_usage_log.py
+- `get_token_usage()` --uses--> `Admin`  [INFERRED]
+  backend/routers/analytics.py → backend/models/admin.py
+- `get_ujian_analytics()` --uses--> `Admin`  [INFERRED]
+  backend/routers/analytics.py → backend/models/admin.py
 
 ## Import Cycles
 - None detected.
