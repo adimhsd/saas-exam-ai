@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "frontend/app/dashboard/mahasiswa/page.tsx": {
-    "mtime": 1794369037.2624407,
-    "seen": 1794369047.9774413,
-    "ast_hash": "c147cf3fbb73809bde62a8e7d7eb20da",
+    "mtime": 1795072605.4317348,
+    "seen": 1795072628.520201,
+    "ast_hash": "f0084c7596291cf28a461de7579464c4",
     "semantic_hash": ""
   },
   "frontend/app/dashboard/mata-kuliah/page.tsx": {

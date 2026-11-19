@@ -1,7 +1,7 @@
 # Graph Report - exam-ai-system  (2026-11-19)
 
 ## Corpus Check
-- 102 files · ~64,957 words
+- 102 files · ~64,978 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f6119ee3`
+- Built from commit: `92c5bb51`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

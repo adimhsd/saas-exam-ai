@@ -197,8 +197,48 @@ export default function MahasiswaPage() {
       title="Manajemen Mahasiswa"
       subtitle={`${total} mahasiswa terdaftar`}
     >
-      {/* Action bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      {/* Action bar — Rata Kiri */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <button
+          onClick={() => setShowAddForm(!showAddForm)}
+          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-medium transition-colors"
+        >
+          <Plus size={14} />
+          Tambah
+        </button>
+
+        <button
+          onClick={handleDownloadTemplate}
+          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 font-medium transition-colors"
+          title="Unduh template Excel (.xlsx) untuk import data mahasiswa"
+        >
+          <FileSpreadsheet size={14} />
+          Template Excel
+        </button>
+
+        <label className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer font-medium transition-colors">
+          <Upload size={14} />
+          Import Excel / CSV
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".xlsx,.csv"
+            className="hidden"
+            onChange={handleCSVUpload}
+          />
+        </label>
+
+        <button
+          onClick={handleExport}
+          className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+        >
+          <Download size={14} />
+          Export CSV
+        </button>
+      </div>
+
+      {/* Filter & Search bar — Rata Kiri tepat di atas tabel */}
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
         {/* Search */}
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -245,45 +285,6 @@ export default function MahasiswaPage() {
             <option value={50}>50 per Halaman</option>
             <option value={100}>100 per Halaman</option>
           </select>
-        </div>
-
-        <div className="flex flex-wrap gap-2 ml-auto">
-          <button
-            onClick={() => setShowAddForm(!showAddForm)}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-500 font-medium"
-          >
-            <Plus size={14} />
-            Tambah
-          </button>
-
-          <button
-            onClick={handleDownloadTemplate}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 font-medium transition-colors"
-            title="Unduh template Excel (.xlsx) untuk import data mahasiswa"
-          >
-            <FileSpreadsheet size={14} />
-            Template Excel
-          </button>
-
-          <label className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer font-medium">
-            <Upload size={14} />
-            Import Excel / CSV
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".xlsx,.csv"
-              className="hidden"
-              onChange={handleCSVUpload}
-            />
-          </label>
-
-          <button
-            onClick={handleExport}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:bg-gray-50"
-          >
-            <Download size={14} />
-            Export CSV
-          </button>
         </div>
       </div>
 
