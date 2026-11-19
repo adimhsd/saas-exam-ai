@@ -324,24 +324,40 @@ def _build_email_html(data: dict, is_sementara: bool) -> str:
     institution = settings.institution_name
     system_name = settings.email_from_name
 
-    # Tentukan warna dan predikat berdasarkan persentase nilai
+    # Tentukan warna dan predikat huruf mutu berdasarkan persentase nilai
     persen = (total_skor / total_maks * 100) if total_maks > 0 else 0
-    if persen >= 85:
-        nilai_color = "#16a34a"   # Hijau tua
+    if persen >= 81.0:
+        nilai_color = "#15803d"
         nilai_bg = "#f0fdf4"
-        nilai_label = "Sangat Baik"
-    elif persen >= 75:
-        nilai_color = "#2563eb"   # Biru
+        nilai_label = "Predikat / Huruf Mutu: A"
+    elif persen >= 75.0:
+        nilai_color = "#16a34a"
+        nilai_bg = "#f0fdf4"
+        nilai_label = "Predikat / Huruf Mutu: AB"
+    elif persen >= 69.0:
+        nilai_color = "#1d4ed8"
         nilai_bg = "#eff6ff"
-        nilai_label = "Baik"
-    elif persen >= 60:
-        nilai_color = "#d97706"   # Kuning/oranye
+        nilai_label = "Predikat / Huruf Mutu: B"
+    elif persen >= 63.0:
+        nilai_color = "#2563eb"
+        nilai_bg = "#eff6ff"
+        nilai_label = "Predikat / Huruf Mutu: BC"
+    elif persen >= 57.0:
+        nilai_color = "#ca8a04"
+        nilai_bg = "#fefce8"
+        nilai_label = "Predikat / Huruf Mutu: C"
+    elif persen >= 51.0:
+        nilai_color = "#d97706"
         nilai_bg = "#fffbeb"
-        nilai_label = "Cukup"
+        nilai_label = "Predikat / Huruf Mutu: CD"
+    elif persen >= 45.0:
+        nilai_color = "#ea580c"
+        nilai_bg = "#fff7ed"
+        nilai_label = "Predikat / Huruf Mutu: D"
     else:
-        nilai_color = "#dc2626"   # Merah
+        nilai_color = "#dc2626"
         nilai_bg = "#fef2f2"
-        nilai_label = "Perlu Perbaikan"
+        nilai_label = "Predikat / Huruf Mutu: E"
 
     # Build baris tabel per soal
     soal_rows = ""

@@ -1,17 +1,17 @@
-# Graph Report - exam-ai-system  (2026-11-18)
+# Graph Report - exam-ai-system  (2026-11-19)
 
 ## Corpus Check
-- 102 files · ~64,688 words
+- 102 files · ~64,948 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 9, .example 1, .ini 1)
 
 ## Summary
-- 918 nodes · 2005 edges · 108 communities (40 shown, 68 thin omitted)
+- 918 nodes · 2007 edges · 108 communities (40 shown, 68 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 78 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fb05883c`
+- Built from commit: `ace51a67`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -96,14 +96,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Docker Bridge TTL Fix (fix-docker-ttl.service on eth0)` --rationale_for--> `validate_turnstile()`  [INFERRED]
   SERVER_ARCHITECTURE_AND_PORTS.md → backend/utils/validators.py
-- `create_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
-- `delete_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
-- `export_csv()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
-- `get_mahasiswa()` --uses--> `Mahasiswa`  [INFERRED]
-  backend/routers/mahasiswa.py → backend/models/mahasiswa.py
+- `get_hasil_detail()` --uses--> `HasilDetailResponse`  [INFERRED]
+  backend/routers/hasil.py → backend/schemas/hasil.py
+- `override_score()` --uses--> `HasilDetailResponse`  [INFERRED]
+  backend/routers/hasil.py → backend/schemas/hasil.py
+- `override_score()` --uses--> `OverrideScoreRequest`  [INFERRED]
+  backend/routers/hasil.py → backend/schemas/hasil.py
+- `bulk_override_scores()` --uses--> `BulkOverrideScoreRequest`  [INFERRED]
+  backend/routers/hasil.py → backend/schemas/hasil.py
 
 ## Import Cycles
 - None detected.
@@ -288,7 +288,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `PWA App Icon 192x192`, `PWA App Icon 512x512`, `PWA Offline Fallback Page (offline.html)` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Next.js Frontend Dashboard & API Client` be split into smaller, more focused modules?**
-  _Cohesion score 0.05711318795430945 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.057459328487365874 - nodes in this community are weakly interconnected._
 - **Why does `Admin` connect `Session` to `routers/analytics.py`, `google_drive_service.py`, `typing`, `main.py`, `routers/hasil.py`, `routers/ujian.py`, `routers/auth.py`, `routers/submission.py`, `auth_service.py`, `database.py`, `routers/mahasiswa.py`?**
   _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **Should `google_drive_service.py` be split into smaller, more focused modules?**

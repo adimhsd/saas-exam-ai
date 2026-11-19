@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { hasilAPI, ujianAPI, mahasiswaAPI } from "@/lib/api";
-import { getNilaiPredikat, downloadBlob } from "@/lib/utils";
+import { getNilaiPredikat, getConfidenceColor, downloadBlob } from "@/lib/utils";
 import { Download, Eye, FileSpreadsheet, FileText } from "lucide-react";
 
 function HasilContent() {
@@ -219,6 +219,26 @@ function HasilContent() {
         </div>
       </div>
 
+      {/* Acuan Huruf Mutu */}
+      <div className="mb-3 px-3.5 py-2 bg-gray-50/80 border border-gray-200/80 rounded-lg flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500">
+        <span className="font-semibold text-gray-600">Acuan Huruf Mutu:</span>
+        <span><strong className="text-emerald-700">A</strong> (81,0–100)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-emerald-600">AB</strong> (75,0–80,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-blue-700">B</strong> (69,0–74,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-blue-600">BC</strong> (63,0–68,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-yellow-700">C</strong> (57,0–62,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-amber-700">CD</strong> (51,0–56,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-orange-700">D</strong> (45,0–50,9)</span>
+        <span className="text-gray-300">·</span>
+        <span><strong className="text-red-700">E</strong> (0–44,9)</span>
+      </div>
+
       {/* Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <table className="w-full text-sm">
@@ -284,7 +304,19 @@ function HasilContent() {
                 </div>
               </th>
 
-              <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Status</th>
+              <th
+                onClick={() => handleSort("ocr_confidence")}
+                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs cursor-pointer hover:bg-gray-100 transition-colors select-none whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Confident OCR</span>
+                  {sortBy === "ocr_confidence" ? (
+                    sortOrder === "asc" ? "▲" : "▼"
+                  ) : (
+                    <span className="text-gray-300">↕</span>
+                  )}
+                </div>
+              </th>
               <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Email</th>
               <th className="px-4 py-3 text-left font-semibold text-gray-500 text-xs select-none">Aksi</th>
             </tr>
@@ -328,19 +360,17 @@ function HasilContent() {
                       <span className="text-gray-400 text-xs">/{totalMaks}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`font-semibold text-sm ${predikat.color}`}>
+                      <span className={`inline-flex items-center justify-center min-w-[2.25rem] px-2.5 py-0.5 rounded-full text-xs font-bold border ${predikat.bg} ${predikat.color}`}>
                         {predikat.label}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {h.is_sementara ? (
-                        <span className="text-xs px-2.5 py-1 bg-yellow-50 text-yellow-700 rounded-full font-semibold border border-yellow-100">
-                          Sementara
+                      {h.ocr_confidence !== undefined && h.ocr_confidence !== null ? (
+                        <span className={`font-mono text-xs font-bold ${getConfidenceColor(Number(h.ocr_confidence))}`}>
+                          {(Number(h.ocr_confidence) * 100).toFixed(1)}%
                         </span>
                       ) : (
-                        <span className="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full font-semibold border border-emerald-100">
-                          Final
-                        </span>
+                        <span className="text-xs text-gray-400">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3">

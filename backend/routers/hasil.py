@@ -78,6 +78,8 @@ def list_hasil(
             order_col = Ujian.nama
         elif sort_by == "total_skor" or sort_by == "predikat":
             order_col = HasilPenilaian.total_skor
+        elif sort_by == "ocr_confidence":
+            order_col = Submission.ocr_confidence
 
         if order_col is not None:
             if sort_order == "desc":
@@ -106,6 +108,7 @@ def list_hasil(
                 total_skor=h.total_skor,
                 is_sementara=h.is_sementara,
                 email_status=email_status,
+                ocr_confidence=float(sub.ocr_confidence) if sub.ocr_confidence is not None else None,
                 created_at=h.created_at,
             )
         )
@@ -300,14 +303,13 @@ def export_hasil_excel(
     ws.row_dimensions[header_row].height = 25
 
     def calc_predikat(nilai: float) -> str:
-        if nilai >= 85: return "A"
-        if nilai >= 80: return "A-"
-        if nilai >= 75: return "B+"
-        if nilai >= 70: return "B"
-        if nilai >= 65: return "B-"
-        if nilai >= 60: return "C+"
-        if nilai >= 55: return "C"
-        if nilai >= 45: return "D"
+        if nilai >= 81.0: return "A"
+        if nilai >= 75.0: return "AB"
+        if nilai >= 69.0: return "B"
+        if nilai >= 63.0: return "BC"
+        if nilai >= 57.0: return "C"
+        if nilai >= 51.0: return "CD"
+        if nilai >= 45.0: return "D"
         return "E"
 
     current_row = header_row + 1

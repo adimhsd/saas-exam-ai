@@ -75,15 +75,20 @@ export const STATUS_CONFIG: Record<
   },
 };
 
-// ---- Nilai predikat ----
+// ---- Nilai predikat (Huruf Mutu) ----
 export function getNilaiPredikat(persen: number): {
   label: string;
   color: string;
+  bg: string;
 } {
-  if (persen >= 85) return { label: "Sangat Baik", color: "text-emerald-600" };
-  if (persen >= 75) return { label: "Baik", color: "text-blue-600" };
-  if (persen >= 60) return { label: "Cukup", color: "text-yellow-600" };
-  return { label: "Perlu Perbaikan", color: "text-red-600" };
+  if (persen >= 81.0) return { label: "A", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" };
+  if (persen >= 75.0) return { label: "AB", color: "text-emerald-600", bg: "bg-emerald-50/70 border-emerald-200" };
+  if (persen >= 69.0) return { label: "B", color: "text-blue-700", bg: "bg-blue-50 border-blue-200" };
+  if (persen >= 63.0) return { label: "BC", color: "text-blue-600", bg: "bg-blue-50/70 border-blue-200" };
+  if (persen >= 57.0) return { label: "C", color: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200" };
+  if (persen >= 51.0) return { label: "CD", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" };
+  if (persen >= 45.0) return { label: "D", color: "text-orange-700", bg: "bg-orange-50 border-orange-200" };
+  return { label: "E", color: "text-red-700", bg: "bg-red-50 border-red-200" };
 }
 
 // ---- OCR confidence color ----

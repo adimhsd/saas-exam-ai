@@ -27,6 +27,7 @@ class HasilListResponse(BaseModel):
     total_skor: Optional[Decimal] = None
     is_sementara: bool
     email_status: Optional[str] = None
+    ocr_confidence: Optional[float] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
