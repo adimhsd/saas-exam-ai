@@ -3,14 +3,18 @@
 // AI Exam Assessment System
 // ============================================================
 
-const CACHE_NAME = "ai-exam-v1";
+const CACHE_NAME = "ai-exam-v2";
 const OFFLINE_URL = "/offline.html";
 
 const ASSETS_TO_CACHE = [
   OFFLINE_URL,
   "/manifest.json",
+  "/logo-app.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon.png",
+  "/icons/favicon-32x32.png",
   "/favicon.ico"
 ];
 

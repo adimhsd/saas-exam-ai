@@ -1,4 +1,4 @@
-// components/ujian/QRCodeModal.tsx — Modal QR Code & Mode Proyektor Kelas
+// components/ujian/QRCodeModal.tsx — Modal QR Code & Mode Proyektor Kelas (Ubuntu Yaru Theme)
 "use client";
 
 import { useState, useEffect, useMemo, FC } from "react";
@@ -11,7 +11,6 @@ import {
   Minimize2,
   X,
   Clock,
-  GraduationCap,
   Sparkles,
   Loader2,
 } from "lucide-react";
@@ -42,7 +41,6 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
   const [qrBlobUrl, setQrBlobUrl] = useState<string>("");
   const [loadingQr, setLoadingQr] = useState(false);
 
-  // Live clock for projector mode
   useEffect(() => {
     if (!isProjector) return;
     const updateTime = () => {
@@ -60,14 +58,12 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
     return () => clearInterval(timer);
   }, [isProjector]);
 
-  // Reset projector state when modal opens with new exam
   useEffect(() => {
     if (ujian) {
       setIsProjector(false);
     }
   }, [ujian]);
 
-  // Parse available classes from comma-separated string
   const availableClasses = useMemo(() => {
     if (!ujian?.kelas) return [];
     return ujian.kelas
@@ -76,13 +72,11 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
       .filter(Boolean);
   }, [ujian?.kelas]);
 
-  // Unified Student Upload URL (tanpa parameter ujian_id)
   const uploadUrl = useMemo(() => {
     if (typeof window === "undefined") return "https://exam.adi-muhamad.my.id/upload";
     return `${window.location.origin}/upload`;
   }, []);
 
-  // Fetch QR Image via authenticated API into a Blob URL so <img> can render it
   useEffect(() => {
     if (!isOpen || !ujian || !uploadUrl) return;
     let active = true;
@@ -141,21 +135,29 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
   const deadline = ujian.batas_upload_selesai || ujian.batas_waktu;
 
-  // ── Mode Proyektor Layar Penuh ──
+  // ── Mode Proyektor Layar Penuh (Yaru Warm Dark + Aubergine Ambient) ──
   if (isProjector) {
     return (
-      <div className="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-6 md:p-10 select-none animate-in fade-in duration-200">
+      <div
+        className="fixed inset-0 z-50 bg-[#1E1E1E] text-[#F7F7F7] flex flex-col justify-between p-6 md:p-10 select-none"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 12% 15%, rgba(233, 84, 32, 0.14), transparent 40%), radial-gradient(circle at 88% 20%, rgba(119, 33, 111, 0.22), transparent 42%)",
+        }}
+      >
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-center justify-between border-b border-[#3D3D3D] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
-              <GraduationCap size={22} />
-            </div>
+            <img
+              src="/logo-app.png"
+              alt="Logo AI Exam System"
+              className="w-10 h-10 object-contain shrink-0"
+            />
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-400">
-                UNIVERSITAS KUNINGAN &bull; PORTAL UJIAN
+              <p className="font-mono text-xs font-bold text-ubuntu-orange">
+                Universitas Kuningan · Portal Ujian
               </p>
-              <h1 className="text-xl md:text-2xl font-black text-white leading-tight">
+              <h1 className="text-xl md:text-2xl font-bold text-[#F7F7F7] leading-tight">
                 {ujian.nama}
               </h1>
             </div>
@@ -163,36 +165,35 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
           <div className="flex items-center gap-4">
             {currentTime && (
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-mono text-sm font-semibold">
-                <Clock size={15} className="text-blue-400" />
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#242424] border border-[#3D3D3D] text-[#D4D4D4] font-mono text-sm font-bold">
+                <Clock size={15} className="text-ubuntu-orange" />
                 {currentTime}
               </div>
             )}
             <button
               onClick={() => setIsProjector(false)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg border border-slate-700 transition-colors shadow-sm"
+              className="flex items-center gap-1.5 px-4 py-2 bg-[#2C2C2C] hover:bg-[#363636] text-[#F7F7F7] text-xs font-bold rounded-lg border border-[#3D3D3D] transition-colors"
               title="Keluar dari layar penuh"
             >
               <Minimize2 size={14} />
-              Tutup Layar Penuh (ESC)
+              Tutup Layar Penuh
             </button>
           </div>
         </div>
 
         {/* Center Stage: QR & Instructions */}
         <div className="flex-1 flex flex-col items-center justify-center my-6 text-center">
-          <div className="bg-white p-6 md:p-8 rounded-3xl shadow-2xl flex flex-col items-center max-w-md w-full border border-slate-200">
-            {/* Class Pill */}
+          {/* QR card intentionally stays crisp white for optimal camera scanning */}
+          <div className="bg-white p-6 md:p-8 rounded-xl shadow-2xl flex flex-col items-center max-w-md w-full border border-[#DCDCDC]">
             {availableClasses.length > 0 && (
-              <span className="mb-3 px-3.5 py-1 bg-slate-100 text-slate-800 font-bold text-xs uppercase tracking-wider rounded-full">
+              <span className="mb-3 px-3 py-1 bg-[#F2F2F2] text-[#111111] font-mono font-bold text-xs rounded-full border border-[#DCDCDC]">
                 Kelas: {availableClasses.join(", ")}
               </span>
             )}
 
-            {/* Giant QR Image */}
-            <div className="w-64 h-64 md:w-80 md:h-80 relative flex items-center justify-center bg-white rounded-2xl overflow-hidden shadow-inner">
+            <div className="w-64 h-64 md:w-80 md:h-80 relative flex items-center justify-center bg-white rounded-xl overflow-hidden">
               {loadingQr ? (
-                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-ubuntu-orange" />
               ) : qrBlobUrl ? (
                 <img
                   src={qrBlobUrl}
@@ -200,34 +201,30 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
                   className="w-full h-full object-contain"
                 />
               ) : (
-                <span className="text-xs text-slate-400">Gagal memuat QR Code</span>
+                <span className="text-xs text-[#5E5E5E]">Gagal memuat QR Code</span>
               )}
             </div>
 
-            <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
-              Mata Kuliah
-            </p>
-            <p className="text-base font-extrabold text-slate-900 mt-0.5">
-              {ujian.nama_mk}
-            </p>
+            <p className="mt-4 font-mono text-xs text-[#5E5E5E]">Mata Kuliah</p>
+            <p className="text-base font-bold text-[#111111] mt-0.5">{ujian.nama_mk}</p>
 
-            <div className="mt-3 w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-              <p className="text-xs text-slate-500 font-medium">Atau akses langsung via URL:</p>
-              <p className="font-mono text-xs font-bold text-blue-700 truncate select-all mt-0.5">
+            <div className="mt-3 w-full bg-[#F2F2F2] border border-[#DCDCDC] rounded-lg p-2.5">
+              <p className="text-xs text-[#5E5E5E]">Atau akses langsung via URL:</p>
+              <p className="font-mono text-xs font-bold text-ubuntu-orange truncate select-all mt-0.5">
                 {uploadUrl}
               </p>
             </div>
           </div>
 
-          <div className="mt-5 text-slate-300 max-w-lg">
-            <p className="text-sm md:text-base font-semibold flex items-center justify-center gap-2 text-white">
-              <Sparkles size={16} className="text-amber-400" />
+          <div className="mt-5 text-[#D4D4D4] max-w-lg">
+            <p className="text-sm md:text-base font-medium flex items-center justify-center gap-2 text-[#F7F7F7]">
+              <Sparkles size={16} className="text-[#F5C211]" />
               Arahkan kamera HP ke QR Code di layar untuk mengunggah lembar jawaban
             </p>
             {deadline && (
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#B0B0B0] mt-1">
                 Batas pengumpulan:{" "}
-                <span className="font-bold text-amber-300">
+                <span className="font-mono font-bold text-[#F5C211]">
                   {formatDate(deadline)}
                 </span>
               </p>
@@ -236,10 +233,10 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
-          <span>AI Exam Assessment System &bull; Universitas Kuningan</span>
-          <span className="font-medium text-emerald-400">
-            &bull; Status Form Upload: {ujian.status}
+        <div className="flex items-center justify-between text-xs text-[#B0B0B0] border-t border-[#3D3D3D] pt-3">
+          <span>AI Exam Assessment System · Universitas Kuningan</span>
+          <span className="font-mono font-bold text-[#26A269]">
+            ● Status Form Upload: {ujian.status}
           </span>
         </div>
       </div>
@@ -248,26 +245,27 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
   // ── Standard Modal Popup ──
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-gray-200 overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+      <div className="bg-surface-card rounded-xl shadow-yaru w-full max-w-md border border-line overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/80">
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-surface-elevated">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-ubuntu-orange/15 text-ubuntu-orange flex items-center justify-center">
               <QrCode size={18} />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-gray-900 leading-tight">
+              <h3 className="font-bold text-sm text-ink-primary leading-tight">
                 QR Code Akses Ujian
               </h3>
-              <p className="text-xs text-gray-500 truncate max-w-[240px]">
+              <p className="text-xs text-ink-muted truncate max-w-[240px]">
                 {ujian.nama}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors"
+            className="p-1 rounded-lg text-ink-muted hover:text-ink-primary hover:bg-surface-hover transition-colors"
+            aria-label="Tutup modal QR"
           >
             <X size={18} />
           </button>
@@ -275,14 +273,13 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
         {/* Content */}
         <div className="p-5 flex flex-col items-center">
-          {/* Class Info Badge */}
           {availableClasses.length > 0 && (
             <div className="w-full mb-4 flex items-center justify-center gap-1.5 flex-wrap">
-              <span className="text-xs text-gray-500 font-medium">Kelas Peserta:</span>
+              <span className="text-xs text-ink-muted font-medium">Kelas Peserta:</span>
               {availableClasses.map((k) => (
                 <span
                   key={k}
-                  className="px-2.5 py-0.5 text-xs rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold"
+                  className="px-2.5 py-0.5 font-mono text-xs rounded-md bg-ubuntu-orange/12 text-ubuntu-orange border border-ubuntu-orange/30 font-bold"
                 >
                   {k}
                 </span>
@@ -290,10 +287,10 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
             </div>
           )}
 
-          {/* QR Box */}
-          <div className="p-3 bg-white rounded-2xl border-2 border-gray-100 shadow-sm flex items-center justify-center w-64 h-64">
+          {/* QR Box stays pure white for scanning reliability */}
+          <div className="p-3 bg-white rounded-xl border border-line shadow-sm flex items-center justify-center w-64 h-64">
             {loadingQr ? (
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+              <Loader2 className="w-8 h-8 animate-spin text-ubuntu-orange" />
             ) : qrBlobUrl ? (
               <img
                 src={qrBlobUrl}
@@ -301,31 +298,31 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
                 className="w-56 h-56 object-contain rounded-lg"
               />
             ) : (
-              <span className="text-xs text-gray-400">Gagal memuat QR Code</span>
+              <span className="text-xs text-[#5E5E5E]">Gagal memuat QR Code</span>
             )}
           </div>
 
-          <p className="text-xs text-gray-500 text-center mt-3 leading-relaxed">
+          <p className="text-xs text-ink-muted text-center mt-3 leading-relaxed">
             Mahasiswa langsung diarahkan ke portal upload jawaban terpadu.
           </p>
 
           {/* URL Box & Copy */}
-          <div className="mt-3.5 w-full flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5">
+          <div className="mt-3.5 w-full flex items-center gap-1.5 bg-surface-elevated border border-line rounded-lg px-2.5 py-1.5">
             <input
               type="text"
               readOnly
               value={uploadUrl}
-              className="bg-transparent text-xs font-mono text-gray-600 flex-1 outline-none select-all truncate"
+              className="bg-transparent text-xs font-mono text-ink-secondary flex-1 outline-none select-all truncate border-none"
             />
             <button
               onClick={handleCopyLink}
-              className="flex items-center gap-1 text-xs px-2.5 py-1 bg-white border border-gray-200 rounded-md font-semibold text-gray-700 hover:bg-gray-100 transition-colors shrink-0"
+              className="flex items-center gap-1 text-xs px-2.5 py-1 bg-surface-card border border-line rounded-md font-medium text-ink-primary hover:bg-surface-hover transition-colors shrink-0"
               title="Salin URL upload"
             >
               {copied ? (
                 <>
-                  <Check size={12} className="text-emerald-600" />
-                  <span className="text-emerald-600">Tersalin</span>
+                  <Check size={12} className="text-[#0E8420] dark:text-[#26A269]" />
+                  <span className="text-[#0E8420] dark:text-[#26A269]">Tersalin</span>
                 </>
               ) : (
                 <>
@@ -338,10 +335,10 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-2">
+        <div className="p-4 bg-surface-elevated border-t border-line flex items-center justify-between gap-2">
           <button
             onClick={() => setIsProjector(true)}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors shadow-2xs"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-ubuntu-orange hover:bg-ubuntu-orangeHover text-white text-xs font-bold rounded-lg shadow-yaru-primary transition-colors"
             title="Buka tampilan fullscreen proyektor untuk kelas"
           >
             <Maximize2 size={13} />
@@ -351,7 +348,7 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
           <button
             onClick={handleDownloadPNG}
             disabled={downloading}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 text-xs font-bold rounded-lg transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-surface-card border border-line hover:bg-surface-hover text-ink-primary text-xs font-bold rounded-lg transition-colors disabled:opacity-50"
             title="Download gambar QR Code format PNG"
           >
             <Download size={13} />

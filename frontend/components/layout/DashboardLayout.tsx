@@ -1,4 +1,4 @@
-// components/layout/DashboardLayout.tsx — Layout wrapper untuk semua halaman dashboard
+// components/layout/DashboardLayout.tsx — Layout wrapper untuk semua halaman dashboard (Ubuntu Yaru Theme)
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { RefreshCw } from "lucide-react";
 import { authAPI } from "@/lib/api";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -52,15 +53,14 @@ export function DashboardLayout({
       router.push("/");
       return;
     }
-    
-    // Load local storage values as fast fallback
+
     const name = localStorage.getItem("admin_name");
     if (name) setAdminName(name);
     const avatar = localStorage.getItem("admin_avatar");
     if (avatar) setAdminAvatar(avatar);
 
-    // Fetch fresh info from backend
-    authAPI.me()
+    authAPI
+      .me()
       .then((res) => {
         const freshName = res.data.nama || "Admin";
         const freshAvatar = res.data.foto_profil || "";
@@ -100,7 +100,7 @@ export function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="yaru-dashboard min-h-screen flex text-ink-primary">
       <Sidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
 
       {/* Main content */}
@@ -109,57 +109,63 @@ export function DashboardLayout({
           sidebarCollapsed ? "ml-20" : "ml-64"
         }`}
       >
-        {/* Header */}
-        <header className="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <div>
+        {/* Header Sticky Yaru */}
+        <header
+          className="sticky top-0 z-30 border-b border-line backdrop-blur-md px-6 py-3.5 flex items-center justify-between gap-4"
+          style={{ backgroundColor: "var(--bg-navbar)" }}
+        >
+          <div className="min-w-0">
             {title && (
-              <h1 className="text-lg font-bold text-gray-900">{title}</h1>
+              <h1 className="text-lg font-bold text-ink-primary truncate">{title}</h1>
             )}
             {subtitle && (
-              <p className="text-sm text-gray-500 mt-0.5">{subtitle}</p>
+              <p className="text-xs sm:text-sm text-ink-muted mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {onRefresh && (
               <button
                 onClick={handleRefresh}
-                className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors"
+                className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink-primary transition-colors"
                 title="Refresh data"
               >
                 <RefreshCw
                   size={14}
-                  className={refreshing ? "animate-spin" : ""}
+                  className={refreshing ? "animate-spin text-ubuntu-orange" : ""}
                 />
                 {autoRefreshSeconds && (
-                  <span className="text-xs text-gray-400">
-                    Refresh dalam {countdown}s
+                  <span className="font-mono text-xs text-ink-muted hidden sm:inline">
+                    {countdown}s
                   </span>
                 )}
               </button>
             )}
-            {onRefresh && <div className="h-4 w-px bg-gray-200" />}
-            
+            {onRefresh && <div className="h-4 w-px bg-line" />}
+
+            {/* Theme Switcher (Yaru Light / Dark) */}
+            <ThemeToggle />
+
             {/* Admin profile indicator */}
             <Link
               href="/dashboard/profil"
-              className="flex items-center gap-3 bg-gray-50 border border-gray-100 rounded-full py-1 pl-1 pr-4 shadow-sm hover:bg-gray-100/80 transition-all cursor-pointer"
+              className="flex items-center gap-2.5 bg-surface-card border border-line rounded-full py-1 pl-1 pr-3.5 shadow-yaru hover:border-ubuntu-orange/50 hover:bg-surface-hover transition-all cursor-pointer"
               title="Buka Pengaturan Profil"
             >
-              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center overflow-hidden border border-gray-200 shadow-sm shrink-0">
+              <div className="w-8 h-8 rounded-full bg-ubuntu-orange flex items-center justify-center overflow-hidden border border-line shrink-0">
                 {adminAvatar ? (
                   <img src={adminAvatar} alt="Avatar" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-white text-xs font-black">
+                  <span className="text-white text-xs font-bold">
                     {adminName.charAt(0).toUpperCase()}
                   </span>
                 )}
               </div>
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-semibold text-gray-800 leading-tight">
+              <div className="hidden sm:flex flex-col text-left">
+                <span className="text-xs font-bold text-ink-primary leading-tight">
                   {adminName}
                 </span>
-                <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider leading-none mt-0.5">
+                <span className="font-mono text-[10px] text-ink-muted leading-none mt-0.5">
                   Dosen / Admin
                 </span>
               </div>

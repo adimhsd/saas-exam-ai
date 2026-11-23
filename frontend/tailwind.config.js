@@ -1,13 +1,12 @@
 /** @type {import('tailwindcss').Config} */
 
 // ============================================================
-// tailwind.config.js — Konfigurasi TailwindCSS
-// AI Exam Assessment System
+// tailwind.config.js — Konfigurasi TailwindCSS (Ubuntu Yaru Theme)
+// AI Exam Assessment System (exam.adi-muhamad.my.id)
 // ============================================================
 
 module.exports = {
-  darkMode: "class",
-  // Tentukan file yang menggunakan class Tailwind (untuk tree-shaking)
+  darkMode: ["selector", '[data-theme="dark"]'],
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -16,25 +15,49 @@ module.exports = {
 
   theme: {
     extend: {
-      // Warna kustom berdasarkan desain sistem
+      fontFamily: {
+        sans: ["Ubuntu", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        mono: ["Ubuntu Mono", "monospace"],
+      },
       colors: {
+        ubuntu: {
+          orange: "#E95420",
+          orangeHover: "#D44615",
+          orangeActive: "#C03D10",
+          aubergine: "#77216F",
+          aubergineMid: "#5E2750",
+          aubergineDark: "#2C001E",
+        },
+        surface: {
+          base: "var(--bg-base)",
+          card: "var(--bg-surface)",
+          elevated: "var(--bg-elevated)",
+          hover: "var(--bg-hover)",
+        },
+        ink: {
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+          disabled: "var(--text-disabled)",
+        },
+        line: "var(--border-subtle)",
+        // Mapped brand scale ke Ubuntu Orange untuk kompatibilitas kelas lama
         brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
+          50: "#fef3ee",
+          100: "#fde2d5",
+          200: "#fac2aa",
+          300: "#f69874",
+          400: "#f06f3e",
+          500: "#E95420",
+          600: "#D44615",
+          700: "#C03D10",
+          800: "#9a3110",
+          900: "#7c2a12",
         },
       },
-
-      // Font keluarga kustom
-      fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
+      boxShadow: {
+        yaru: "var(--shadow-card)",
+        "yaru-primary": "0 6px 16px -4px rgba(233, 84, 32, 0.45)",
       },
     },
   },

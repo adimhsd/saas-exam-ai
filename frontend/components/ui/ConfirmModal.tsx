@@ -1,8 +1,17 @@
-// components/ui/ConfirmModal.tsx — Komponen Pop-up Konfirmasi & Notifikasi Seragam
+// components/ui/ConfirmModal.tsx — Komponen Pop-up Konfirmasi & Notifikasi Seragam (Ubuntu Yaru Theme)
 "use client";
 
 import React from "react";
-import { AlertTriangle, Trash2, CheckCircle2, Info, Lock, Unlock, Zap, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Trash2,
+  CheckCircle2,
+  Info,
+  Lock,
+  Unlock,
+  Zap,
+  X,
+} from "lucide-react";
 
 export type ConfirmModalVariant = "danger" | "warning" | "success" | "primary";
 
@@ -30,20 +39,24 @@ const VARIANT_STYLES: Record<
   }
 > = {
   danger: {
-    iconWrap: "bg-red-50 border-red-200 text-red-600",
-    confirmBtn: "bg-red-600 hover:bg-red-700 text-white",
+    iconWrap:
+      "bg-[#C7162B]/12 border-[#C7162B]/30 text-[#C7162B] dark:bg-[#E01B24]/15 dark:border-[#E01B24]/40 dark:text-[#f87171]",
+    confirmBtn: "bg-[#C7162B] hover:bg-[#a81224] dark:bg-[#E01B24] dark:hover:bg-[#c5171f] text-white",
   },
   warning: {
-    iconWrap: "bg-amber-50 border-amber-200 text-amber-600",
-    confirmBtn: "bg-amber-600 hover:bg-amber-700 text-white",
+    iconWrap:
+      "bg-[#E99B00]/12 border-[#E99B00]/35 text-[#9a6700] dark:bg-[#F5C211]/15 dark:border-[#F5C211]/40 dark:text-[#F5C211]",
+    confirmBtn: "bg-[#E99B00] hover:bg-[#cf8a00] text-white",
   },
   success: {
-    iconWrap: "bg-emerald-50 border-emerald-200 text-emerald-600",
-    confirmBtn: "bg-emerald-600 hover:bg-emerald-700 text-white",
+    iconWrap:
+      "bg-[#0E8420]/12 border-[#0E8420]/30 text-[#0E8420] dark:bg-[#26A269]/15 dark:border-[#26A269]/40 dark:text-[#26A269]",
+    confirmBtn: "bg-[#0E8420] hover:bg-[#0b6b19] dark:bg-[#26A269] dark:hover:bg-[#1e8756] text-white",
   },
   primary: {
-    iconWrap: "bg-blue-50 border-blue-200 text-blue-600",
-    confirmBtn: "bg-blue-600 hover:bg-blue-700 text-white",
+    iconWrap: "bg-ubuntu-orange/12 border-ubuntu-orange/35 text-ubuntu-orange",
+    confirmBtn:
+      "bg-ubuntu-orange hover:bg-ubuntu-orangeHover active:bg-ubuntu-orangeActive text-white shadow-yaru-primary",
   },
 };
 
@@ -72,10 +85,10 @@ export function ConfirmModal({
       (variant === "danger"
         ? "trash"
         : variant === "warning"
-        ? "warning"
-        : variant === "success"
-        ? "check"
-        : "info");
+          ? "warning"
+          : variant === "success"
+            ? "check"
+            : "info");
 
     switch (iconType) {
       case "trash":
@@ -97,11 +110,11 @@ export function ConfirmModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-xl w-full max-w-sm p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+      <div className="bg-surface-card rounded-xl border border-line shadow-yaru w-full max-w-sm p-6 relative">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div
-            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${style.iconWrap}`}
+            className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${style.iconWrap}`}
           >
             {renderIcon()}
           </div>
@@ -109,18 +122,18 @@ export function ConfirmModal({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+            className="text-ink-muted hover:text-ink-primary p-1 rounded-lg hover:bg-surface-hover transition-colors disabled:opacity-50"
             aria-label="Tutup"
           >
             <X size={16} />
           </button>
         </div>
 
-        <h3 className="font-bold text-base text-gray-900 leading-tight">{title}</h3>
-        <div className="text-xs text-gray-500 mt-1.5 leading-relaxed">{description}</div>
+        <h3 className="font-bold text-base text-ink-primary leading-tight">{title}</h3>
+        <div className="text-xs text-ink-muted mt-1.5 leading-relaxed">{description}</div>
 
         {errorText && (
-          <div className="mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-600 font-medium">
+          <div className="mt-3 px-3 py-2 rounded-lg bg-[#C7162B]/10 dark:bg-[#E01B24]/15 border border-[#C7162B]/30 text-xs text-[#C7162B] dark:text-[#f87171] font-medium">
             {errorText}
           </div>
         )}
@@ -131,7 +144,7 @@ export function ConfirmModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 border border-line bg-surface-elevated rounded-lg text-xs font-medium text-ink-primary hover:bg-surface-hover transition-colors disabled:opacity-50"
             >
               {cancelText}
             </button>
@@ -140,7 +153,7 @@ export function ConfirmModal({
             type="button"
             onClick={onConfirm || onClose}
             disabled={loading}
-            className={`flex-1 px-4 py-2.5 rounded-lg text-xs font-bold shadow-2xs transition-colors disabled:opacity-50 ${style.confirmBtn}`}
+            className={`flex-1 px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 ${style.confirmBtn}`}
           >
             {loading ? loadingText : confirmText}
           </button>

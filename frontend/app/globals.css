@@ -1,54 +1,332 @@
-/* app/globals.css — Global styles dengan Tailwind */
+/* app/globals.css — Global styles berbasis Ubuntu Yaru Theme (Light & Dark) */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+/* ============================================================
+   1. Ubuntu Yaru Master CSS Variables (ubuntu-yaru-theme.md)
+   ============================================================ */
+:root {
+  /* Pengaturan Ukuran Responsif (Desktop) */
+  --fs-hero-name: 1.75rem;
+  --fs-hero-role: 1.05rem;
+  --fs-hero-bio: 1rem;
+  --fs-section-title: 1.75rem;
+  --fs-card-title: 1.12rem;
+  --fs-body: 0.92rem;
+  --fs-stat-val: 1.65rem;
+  --avatar-size: 240px;
+  --section-pad: 1.6rem;
 
-@layer base {
-  * {
-    border-color: hsl(var(--border));
-  }
-  html {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  body {
-    @apply bg-gray-50 text-gray-900;
-  }
+  /* Ubuntu Brand & Accent */
+  --color-primary: #e95420;
+  --color-primary-hover: #d44615;
+  --color-primary-active: #c03d10;
+  --color-aubergine: #77216f;
+  --color-aubergine-mid: #5e2750;
+  --color-aubergine-dark: #2c001e;
+  --focus-ring: rgba(233, 84, 32, 0.35);
+
+  /* Light Mode Surfaces (Yaru Light) */
+  --bg-base: #fafafa;
+  --bg-dark: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f2f2f2;
+  --bg-hover: #eaeaea;
+  --bg-navbar: rgba(242, 242, 242, 0.9);
+  --bg-card: #ffffff;
+  --bg-card-hover: #eaeaea;
+  --bg-tag: #f2f2f2;
+  --bg-quote: linear-gradient(135deg, rgba(233, 84, 32, 0.07), rgba(119, 33, 111, 0.08));
+
+  /* Light Mode Typography & Borders */
+  --text-primary: #111111;
+  --text-secondary: #3d3d3d;
+  --text-muted: #5e5e5e;
+  --text-disabled: #999999;
+  --border-subtle: #dcdcdc;
+  --border-highlight: rgba(233, 84, 32, 0.5);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.06);
+
+  /* Semantic & Mapped Accent Tokens (Light) */
+  --accent-cyan: #e95420;
+  --accent-blue: #e95420;
+  --accent-indigo: #77216f;
+  --accent-emerald: #0e8420;
+  --accent-amber: #e99b00;
+  --accent-danger: #c7162b;
+  --accent-info: #19b6ee;
+  --badge-aubergine-text: #77216f;
+}
+
+@media (max-width: 768px) {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --fs-hero-name: 1.12rem;
+    --fs-hero-role: 0.8rem;
+    --fs-hero-bio: 0.78rem;
+    --fs-section-title: 1.12rem;
+    --fs-card-title: 0.9rem;
+    --fs-body: 0.76rem;
+    --fs-stat-val: 1.15rem;
+    --avatar-size: 145px;
+    --section-pad: 0.95rem;
   }
 }
 
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Dark Mode Surfaces (Warm Dark Grey khas Yaru) */
+  --bg-base: #1e1e1e;
+  --bg-dark: #1e1e1e;
+  --bg-surface: #2c2c2c;
+  --bg-elevated: #242424;
+  --bg-hover: #363636;
+  --bg-navbar: rgba(36, 36, 36, 0.9);
+  --bg-card: #2c2c2c;
+  --bg-card-hover: #363636;
+  --bg-tag: #242424;
+  --bg-quote: linear-gradient(135deg, rgba(119, 33, 111, 0.24), rgba(44, 0, 30, 0.55));
+
+  /* Dark Mode Typography & Borders */
+  --text-primary: #f7f7f7;
+  --text-secondary: #d4d4d4;
+  --text-muted: #b0b0b0;
+  --text-disabled: #6e6e6e;
+  --border-subtle: #3d3d3d;
+  --border-highlight: rgba(233, 84, 32, 0.55);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  /* Semantic & Mapped Accent Tokens (Dark) */
+  --accent-cyan: #e95420;
+  --accent-blue: #e95420;
+  --accent-indigo: #77216f;
+  --accent-emerald: #26a269;
+  --accent-amber: #f5c211;
+  --accent-danger: #e01b24;
+  --accent-info: #3584e4;
+  --badge-aubergine-text: #e49ce0;
+}
+
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+  html {
+    font-family: "Ubuntu", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  body {
+    font-family: "Ubuntu", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-base);
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(233, 84, 32, 0.08), transparent 35%),
+      radial-gradient(circle at 90% 25%, rgba(119, 33, 111, 0.1), transparent 35%),
+      radial-gradient(circle at 50% 85%, rgba(44, 0, 30, 0.08), transparent 40%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  code, pre, kbd, samp {
+    font-family: "Ubuntu Mono", monospace;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================
+   2. Utility Scrollbar (Yaru Light & Dark)
+   ============================================================ */
 @layer utilities {
-  .scrollbar-thin {
+  .scrollbar-thin,
+  .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: #e5e7eb transparent;
+    scrollbar-color: var(--border-subtle) transparent;
   }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 4px;
+  .scrollbar-thin::-webkit-scrollbar,
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
   }
-  .scrollbar-thin::-webkit-scrollbar-track {
+  .scrollbar-thin::-webkit-scrollbar-track,
+  .custom-scrollbar::-webkit-scrollbar-track {
     background: transparent;
   }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: #e5e7eb;
+  .scrollbar-thin::-webkit-scrollbar-thumb,
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--border-subtle);
     border-radius: 999px;
   }
 }
 
-/* Smooth transitions for all interactive elements */
+/* Smooth transitions for interactive elements */
 button, a, input, select, textarea {
   transition-property: color, background-color, border-color, opacity, box-shadow, transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
+}
+
+/* ============================================================
+   3. Ubuntu Yaru Dashboard Bridge (Konsistensi seluruh sub-halaman)
+   Menyelaraskan seluruh halaman dashboard (light & dark) dengan
+   palet Yaru Warm Neutral + Ubuntu Orange (#E95420) & Aubergine.
+   ============================================================ */
+
+/* Remap primary blue accent -> Ubuntu Orange di dalam dashboard */
+.yaru-dashboard .bg-blue-600 {
+  background-color: var(--color-primary);
+}
+.yaru-dashboard .hover\:bg-blue-700:hover,
+.yaru-dashboard .hover\:bg-blue-500:hover {
+  background-color: var(--color-primary-hover);
+}
+.yaru-dashboard .active\:bg-blue-800:active {
+  background-color: var(--color-primary-active);
+}
+.yaru-dashboard .text-blue-600,
+.yaru-dashboard .text-blue-700 {
+  color: var(--color-primary);
+}
+.yaru-dashboard .hover\:text-blue-700:hover,
+.yaru-dashboard .hover\:text-blue-800:hover {
+  color: var(--color-primary-hover);
+}
+.yaru-dashboard .bg-blue-50,
+.yaru-dashboard .bg-blue-50\/40,
+.yaru-dashboard .bg-blue-100 {
+  background-color: rgba(233, 84, 32, 0.12);
+}
+.yaru-dashboard .hover\:bg-blue-50:hover,
+.yaru-dashboard .hover\:bg-blue-100:hover {
+  background-color: rgba(233, 84, 32, 0.18);
+}
+.yaru-dashboard .border-blue-200,
+.yaru-dashboard .border-blue-300 {
+  border-color: rgba(233, 84, 32, 0.35);
+}
+.yaru-dashboard .border-blue-500,
+.yaru-dashboard .border-blue-600,
+.yaru-dashboard .focus\:border-blue-500:focus {
+  border-color: var(--color-primary);
+}
+.yaru-dashboard .focus\:ring-blue-500:focus,
+.yaru-dashboard .focus\:ring-blue-500\/20:focus {
+  --tw-ring-color: var(--focus-ring);
+}
+
+/* Remap indigo accent -> Canonical Aubergine di dalam dashboard */
+.yaru-dashboard .text-indigo-600,
+.yaru-dashboard .text-indigo-700 {
+  color: var(--badge-aubergine-text);
+}
+.yaru-dashboard .bg-indigo-50,
+.yaru-dashboard .bg-indigo-100 {
+  background-color: rgba(119, 33, 111, 0.14);
+}
+.yaru-dashboard .border-indigo-200 {
+  border-color: rgba(119, 33, 111, 0.35);
+}
+
+/* Dark Mode Surface, Text, Border & Semantic Overrides untuk sub-halaman dashboard */
+[data-theme="dark"] .yaru-dashboard .bg-white {
+  background-color: var(--bg-surface);
+}
+[data-theme="dark"] .yaru-dashboard .bg-gray-50,
+[data-theme="dark"] .yaru-dashboard .bg-gray-50\/80,
+[data-theme="dark"] .yaru-dashboard .bg-slate-50 {
+  background-color: var(--bg-elevated);
+}
+[data-theme="dark"] .yaru-dashboard .bg-gray-100,
+[data-theme="dark"] .yaru-dashboard .bg-slate-100 {
+  background-color: var(--bg-hover);
+}
+[data-theme="dark"] .yaru-dashboard .hover\:bg-gray-50:hover,
+[data-theme="dark"] .yaru-dashboard .hover\:bg-gray-100:hover,
+[data-theme="dark"] .yaru-dashboard .hover\:bg-gray-200:hover {
+  background-color: var(--bg-hover);
+}
+[data-theme="dark"] .yaru-dashboard .border-gray-100,
+[data-theme="dark"] .yaru-dashboard .border-gray-200,
+[data-theme="dark"] .yaru-dashboard .border-gray-300,
+[data-theme="dark"] .yaru-dashboard .border-slate-200,
+[data-theme="dark"] .yaru-dashboard .border-white {
+  border-color: var(--border-subtle);
+}
+[data-theme="dark"] .yaru-dashboard .divide-gray-50 > :not([hidden]) ~ :not([hidden]),
+[data-theme="dark"] .yaru-dashboard .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+[data-theme="dark"] .yaru-dashboard .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--border-subtle);
+}
+[data-theme="dark"] .yaru-dashboard .text-gray-900,
+[data-theme="dark"] .yaru-dashboard .text-gray-800,
+[data-theme="dark"] .yaru-dashboard .text-slate-900 {
+  color: var(--text-primary);
+}
+[data-theme="dark"] .yaru-dashboard .text-gray-700,
+[data-theme="dark"] .yaru-dashboard .text-gray-600,
+[data-theme="dark"] .yaru-dashboard .text-slate-700,
+[data-theme="dark"] .yaru-dashboard .text-slate-600 {
+  color: var(--text-secondary);
+}
+[data-theme="dark"] .yaru-dashboard .text-gray-500,
+[data-theme="dark"] .yaru-dashboard .text-gray-400,
+[data-theme="dark"] .yaru-dashboard .text-slate-500,
+[data-theme="dark"] .yaru-dashboard .text-slate-400 {
+  color: var(--text-muted);
+}
+
+/* Dark mode form inputs inside dashboard */
+[data-theme="dark"] .yaru-dashboard input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] .yaru-dashboard select,
+[data-theme="dark"] .yaru-dashboard textarea {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+[data-theme="dark"] .yaru-dashboard input::placeholder,
+[data-theme="dark"] .yaru-dashboard textarea::placeholder {
+  color: var(--text-disabled);
+}
+
+/* Dark mode semantic soft boxes */
+[data-theme="dark"] .yaru-dashboard .bg-emerald-50,
+[data-theme="dark"] .yaru-dashboard .bg-green-50 {
+  background-color: rgba(38, 162, 105, 0.14);
+}
+[data-theme="dark"] .yaru-dashboard .border-emerald-200,
+[data-theme="dark"] .yaru-dashboard .border-green-200 {
+  border-color: rgba(38, 162, 105, 0.35);
+}
+[data-theme="dark"] .yaru-dashboard .text-emerald-700,
+[data-theme="dark"] .yaru-dashboard .text-emerald-800,
+[data-theme="dark"] .yaru-dashboard .text-green-700 {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .yaru-dashboard .bg-amber-50,
+[data-theme="dark"] .yaru-dashboard .bg-yellow-50 {
+  background-color: rgba(245, 194, 17, 0.13);
+}
+[data-theme="dark"] .yaru-dashboard .border-amber-200,
+[data-theme="dark"] .yaru-dashboard .border-yellow-200 {
+  border-color: rgba(245, 194, 17, 0.35);
+}
+[data-theme="dark"] .yaru-dashboard .text-amber-700,
+[data-theme="dark"] .yaru-dashboard .text-amber-800,
+[data-theme="dark"] .yaru-dashboard .text-yellow-700 {
+  color: #f5c211;
+}
+
+[data-theme="dark"] .yaru-dashboard .bg-red-50,
+[data-theme="dark"] .yaru-dashboard .bg-red-100 {
+  background-color: rgba(224, 27, 36, 0.15);
+}
+[data-theme="dark"] .yaru-dashboard .border-red-200 {
+  border-color: rgba(224, 27, 36, 0.38);
+}
+[data-theme="dark"] .yaru-dashboard .text-red-700,
+[data-theme="dark"] .yaru-dashboard .text-red-600 {
+  color: #f87171;
 }

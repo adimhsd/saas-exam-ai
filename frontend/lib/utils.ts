@@ -1,4 +1,4 @@
-// lib/utils.ts — Utility functions untuk seluruh frontend
+// lib/utils.ts — Utility functions untuk seluruh frontend (Ubuntu Yaru Semantic Colors)
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, formatDistanceToNow } from "date-fns";
@@ -17,61 +17,61 @@ export function formatDateRelative(date: string | Date): string {
   return formatDistanceToNow(new Date(date), { addSuffix: true, locale: id });
 }
 
-// ---- Status badge config ----
+// ---- Status badge config (Ubuntu Yaru Light & Dark) ----
 export const STATUS_CONFIG: Record<
   string,
   { label: string; color: string; bg: string; pulse?: boolean }
 > = {
   QUEUED: {
     label: "Antri",
-    color: "text-gray-600",
-    bg: "bg-gray-100",
+    color: "text-ink-secondary",
+    bg: "bg-surface-elevated border border-line",
   },
   PROCESSING: {
     label: "Diproses",
-    color: "text-blue-700",
-    bg: "bg-blue-100",
+    color: "text-ubuntu-orange",
+    bg: "bg-ubuntu-orange/12 border border-ubuntu-orange/30",
     pulse: true,
   },
   OCR_SUCCESS: {
     label: "OCR Sukses",
-    color: "text-emerald-700",
-    bg: "bg-emerald-100",
+    color: "text-[#0E8420] dark:text-[#26A269]",
+    bg: "bg-[#0E8420]/12 dark:bg-[#26A269]/15 border border-[#0E8420]/30 dark:border-[#26A269]/35",
   },
   NEEDS_REVIEW: {
     label: "Perlu Review",
-    color: "text-yellow-700",
-    bg: "bg-yellow-100",
+    color: "text-[#9a6700] dark:text-[#F5C211]",
+    bg: "bg-[#E99B00]/12 dark:bg-[#F5C211]/15 border border-[#E99B00]/35 dark:border-[#F5C211]/35",
   },
   FAILED_OCR: {
     label: "Gagal OCR",
-    color: "text-red-700",
-    bg: "bg-red-100",
+    color: "text-[#C7162B] dark:text-[#f87171]",
+    bg: "bg-[#C7162B]/12 dark:bg-[#E01B24]/15 border border-[#C7162B]/30 dark:border-[#E01B24]/35",
   },
   SCORED: {
     label: "Dinilai",
-    color: "text-green-700",
-    bg: "bg-green-100",
+    color: "text-[#77216F] dark:text-[#E49CE0]",
+    bg: "bg-[#77216F]/12 dark:bg-[#77216F]/25 border border-[#77216F]/35",
   },
   DONE: {
     label: "Selesai",
-    color: "text-emerald-800",
-    bg: "bg-emerald-200",
+    color: "text-[#0E8420] dark:text-[#26A269]",
+    bg: "bg-[#0E8420]/15 dark:bg-[#26A269]/20 border border-[#0E8420]/35 dark:border-[#26A269]/40",
   },
   FAILED_SCORING: {
     label: "Gagal Scoring",
-    color: "text-red-800",
-    bg: "bg-red-200",
+    color: "text-[#C7162B] dark:text-[#f87171]",
+    bg: "bg-[#C7162B]/15 dark:bg-[#E01B24]/20 border border-[#C7162B]/35",
   },
   FAILED_EMAIL: {
     label: "Gagal Email",
-    color: "text-orange-700",
-    bg: "bg-orange-100",
+    color: "text-ubuntu-orange",
+    bg: "bg-ubuntu-orange/15 border border-ubuntu-orange/35",
   },
   FAILED: {
     label: "Gagal",
-    color: "text-red-900",
-    bg: "bg-red-300",
+    color: "text-[#C7162B] dark:text-[#f87171]",
+    bg: "bg-[#C7162B]/15 dark:bg-[#E01B24]/20 border border-[#C7162B]/35",
   },
 };
 
@@ -82,21 +82,60 @@ export function getNilaiPredikat(persen: number): {
   bg: string;
 } {
   const p = Math.round(persen * 10000) / 10000;
-  if (p >= 81.0) return { label: "A", color: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200" };
-  if (p >= 75.0) return { label: "AB", color: "text-emerald-600", bg: "bg-emerald-50/70 border-emerald-200" };
-  if (p >= 69.0) return { label: "B", color: "text-blue-700", bg: "bg-blue-50 border-blue-200" };
-  if (p >= 63.0) return { label: "BC", color: "text-blue-600", bg: "bg-blue-50/70 border-blue-200" };
-  if (p >= 57.0) return { label: "C", color: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200" };
-  if (p >= 51.0) return { label: "CD", color: "text-amber-700", bg: "bg-amber-50 border-amber-200" };
-  if (p >= 45.0) return { label: "D", color: "text-orange-700", bg: "bg-orange-50 border-orange-200" };
-  return { label: "E", color: "text-red-700", bg: "bg-red-50 border-red-200" };
+  if (p >= 81.0)
+    return {
+      label: "A",
+      color: "text-[#0E8420] dark:text-[#26A269]",
+      bg: "bg-[#0E8420]/12 dark:bg-[#26A269]/15 border-[#0E8420]/30 dark:border-[#26A269]/35",
+    };
+  if (p >= 75.0)
+    return {
+      label: "AB",
+      color: "text-[#0E8420] dark:text-[#26A269]",
+      bg: "bg-[#0E8420]/10 dark:bg-[#26A269]/12 border-[#0E8420]/25 dark:border-[#26A269]/30",
+    };
+  if (p >= 69.0)
+    return {
+      label: "B",
+      color: "text-[#77216F] dark:text-[#E49CE0]",
+      bg: "bg-[#77216F]/12 dark:bg-[#77216F]/25 border-[#77216F]/30",
+    };
+  if (p >= 63.0)
+    return {
+      label: "BC",
+      color: "text-[#77216F] dark:text-[#E49CE0]",
+      bg: "bg-[#77216F]/10 dark:bg-[#77216F]/20 border-[#77216F]/25",
+    };
+  if (p >= 57.0)
+    return {
+      label: "C",
+      color: "text-[#9a6700] dark:text-[#F5C211]",
+      bg: "bg-[#E99B00]/12 dark:bg-[#F5C211]/15 border-[#E99B00]/30",
+    };
+  if (p >= 51.0)
+    return {
+      label: "CD",
+      color: "text-[#9a6700] dark:text-[#F5C211]",
+      bg: "bg-[#E99B00]/10 dark:bg-[#F5C211]/12 border-[#E99B00]/25",
+    };
+  if (p >= 45.0)
+    return {
+      label: "D",
+      color: "text-ubuntu-orange",
+      bg: "bg-ubuntu-orange/12 border-ubuntu-orange/30",
+    };
+  return {
+    label: "E",
+    color: "text-[#C7162B] dark:text-[#f87171]",
+    bg: "bg-[#C7162B]/12 dark:bg-[#E01B24]/15 border-[#C7162B]/30",
+  };
 }
 
 // ---- OCR confidence color ----
 export function getConfidenceColor(conf: number): string {
-  if (conf >= 0.8) return "text-emerald-600";
-  if (conf >= 0.6) return "text-yellow-600";
-  return "text-red-600";
+  if (conf >= 0.8) return "text-[#0E8420] dark:text-[#26A269]";
+  if (conf >= 0.6) return "text-[#9a6700] dark:text-[#F5C211]";
+  return "text-[#C7162B] dark:text-[#f87171]";
 }
 
 // ---- Currency / number formatter ----

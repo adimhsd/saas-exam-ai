@@ -1,26 +1,33 @@
-# 🎓 AI Exam Assessment System
+# 🎓 AI Exam Assessment System (`exam.adi-muhamad.my.id`)
 
-[![Tech Stack](https://img.shields.io/badge/Stack-Next.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Redis-blue)](https://github.com/adimhsd/exam-ai-system)
-[![License](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
+[![Tech Stack](https://img.shields.io/badge/Stack-Next.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Redis-E95420)](https://github.com/adimhsd/exam.adi-muhamad.my.id)
+[![Theme](https://img.shields.io/badge/UI%20Theme-Ubuntu%20Yaru%20Light%20%2F%20Dark-77216F)](ubuntu-yaru-theme.md)
 [![Cloudflare Turnstile](https://img.shields.io/badge/Security-Cloudflare%20Turnstile-orange)](https://www.cloudflare.com/products/turnstile/)
 [![Docker Compose](https://img.shields.io/badge/Deployment-Docker%20Compose-blueviolet)](docker-compose.yml)
 
-Platform modern berbasis kecerdasan buatan untuk mengotomatisasi pemeriksaan dan penilaian lembar jawaban ujian essay mahasiswa dalam format PDF. Dirancang khusus untuk efisiensi dosen, objektivitas penilaian, dan integrasi digital instan.
+Platform modern berbasis kecerdasan buatan untuk mengotomatisasi pemeriksaan dan penilaian lembar jawaban ujian essay mahasiswa dalam format PDF. Dirancang khusus untuk efisiensi dosen, objektivitas penilaian, dan integrasi digital instan pada ekosistem [adi-muhamad.my.id](https://adi-muhamad.my.id).
 
 ---
 
 ## 🌟 Fitur Utama & Pembaruan Sistem
 
-- **Form Upload PWA Pintar**: Portal pengunggahan lembar jawaban PDF untuk mahasiswa yang ramah perangkat seluler (*mobile-friendly*) dan mendukung kemampuan luring (*offline fallback*).
-- **Panduan Penulisan & Pemindaian Terpadu (`/upload/panduan`)**: Halaman panduan komprehensif bagi mahasiswa agar penulisan format jawaban (Nama, NIM, penanda `Jawaban No. X`) dan proses pemindaian menggunakan aplikasi CamScanner memenuhi standar pengenalan AI secara optimal.
-- **Pendeteksi Bot Terintegrasi (Cloudflare Turnstile)**: Proteksi keamanan tingkat tinggi non-interaktif pada halaman `/login` untuk menghalau serangan bot dan brute-force tanpa menurunkan kenyamanan pengguna asli.
+- **Desain Antarmuka Ubuntu Yaru Theme (Light & Dark Mode)**:
+  - Mengadopsi pedoman [ubuntu-yaru-theme.md](ubuntu-yaru-theme.md) secara konsisten di seluruh halaman publik maupun 14 halaman Dashboard Admin.
+  - Palet *Warm Neutral Grey* (`#FAFAFA` / `#FFFFFF` di Yaru Light; `#1E1E1E` / `#2C2C2C` / `#242424` di Yaru Dark), aksen identitas **Ubuntu Orange (`#E95420`)** dan **Canonical Aubergine (`#77216F` / `#2C001E`)**, serta tipografi **Ubuntu** & **Ubuntu Mono**.
+  - Tombol switcher tema (`ThemeToggle`) tersedia di Navbar Landing Page, Login, Portal Upload, Panduan, dan Topbar Dashboard Admin, dengan sinkronisasi preferensi (`adi_lp_theme`) lintas subdomain `.adi-muhamad.my.id` tanpa *flash of light theme*.
+- **Identitas Visual & Aset PWA Lengkap**:
+  - Logo aplikasi baru (`logo-app.png`), multi-resolusi `favicon.ico` (`16x16`, `32x32`, `48x48`), `apple-touch-icon.png` (`180x180`), icon PWA `any` (`192x192`, `512x512`) & `maskable` (`icon-maskable-512.png`), serta *splash screen* PWA (`splash-portrait.png`).
+  - Service Worker (`ai-exam-v2`) dengan halaman fallback luring (`/offline.html`) bertema Ubuntu Yaru.
+- **Form Upload PWA Pintar**: Portal pengunggahan lembar jawaban PDF untuk mahasiswa dengan lookup NIM otomatis (auto-fill nama, kelas, dan email kampus), validasi batas waktu ujian, serta dukungan *mobile-friendly* dan luring (*offline fallback*).
+- **Panduan Penulisan & Pemindaian Terpadu (`/upload/panduan`)**: Halaman panduan komprehensif bagi mahasiswa agar penulisan format jawaban (Nama, NIM, penanda `Jawaban No. X`) dan proses pemindaian menggunakan CamScanner memenuhi standar pengenalan AI secara optimal.
+- **Pendeteksi Bot Terintegrasi (Cloudflare Turnstile)**: Proteksi keamanan non-interaktif pada halaman `/login` dan `/upload` untuk menghalau serangan bot dan brute-force.
 - **Ekstraksi OCR & AI Scoring Otomatis**: Pipeline asinkron yang mengekstrak tulisan tangan menggunakan **Datalab API** dan menganalisis esensi jawaban menggunakan **OpenAI GPT-4.1 mini** berdasarkan rubrik penilaian dosen.
 - **Notifikasi Hasil Penilaian Instan**: Hasil koreksi berupa nilai numerik, persentase kecocokan, dan komentar umpan balik dikirimkan langsung ke email resmi mahasiswa via **Resend API**.
 - **Dashboard Admin & Kontrol Ujian Terpusat**:
-  - Manajemen ujian (pembuatan, aktivasi, penutupan, dan pengubahan nama ujian secara dinamis).
+  - Manajemen ujian (pembuatan, aktivasi, penutupan, QR Code + Mode Proyektor kelas, dan manajemen soal/rubrik).
   - Validasi kelas wajib dari database mahasiswa (tanpa input kelas manual).
-  - Mode Tema Dinamis (*Light / Dark Mode*) dengan deteksi preferensi sistem.
-  - Halaman Pengaturan Profil Admin untuk memodifikasi Nama, Email, Password secara manual, serta unggah Foto Profil berbasis enkripsi Base64 yang langsung merender avatar di header.
+  - Monitoring antrian sistem, review manual OCR, analytics grafik Recharts (distribusi nilai, performa soal, penggunaan token & estimasi biaya).
+  - Halaman Pengaturan Profil Admin untuk memodifikasi Nama, Email, Password, serta unggah Foto Profil.
 
 ---
 
@@ -28,7 +35,7 @@ Platform modern berbasis kecerdasan buatan untuk mengotomatisasi pemeriksaan dan
 
 | Layer | Teknologi | Deskripsi |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js (App Router) + TailwindCSS | Dashboard responsif & Web App PWA |
+| **Frontend** | Next.js 14 (App Router) + TailwindCSS | Dashboard responsif & Web App PWA (Ubuntu Yaru Theme) |
 | **Backend** | FastAPI (Python 3.11) | RESTful API berkinerja tinggi |
 | **Queue** | Celery + Redis | Manajemen antrian pemrosesan dokumen asinkron |
 | **Database** | PostgreSQL | Penyimpanan data relasional |
@@ -44,10 +51,11 @@ Platform modern berbasis kecerdasan buatan untuk mengotomatisasi pemeriksaan dan
 ## 📁 Struktur Folder
 
 ```text
-ai-exam-system/
+exam.adi-muhamad.my.id/
 ├── docker-compose.yml       # Konfigurasi orkestrasi seluruh service Docker
 ├── .env.example             # Template file environment variables
-├── .gitignore               # Aturan pengabaian Git (root & sub-direktori)
+├── .gitignore               # Aturan pengabaian Git
+├── ubuntu-yaru-theme.md     # Pedoman desain sistem Ubuntu Yaru (Light & Dark)
 ├── README.md                # Dokumentasi utama proyek
 │
 ├── backend/                 # Backend Service (FastAPI + Celery Workers)
@@ -66,16 +74,22 @@ ai-exam-system/
 │   ├── Dockerfile
 │   ├── package.json         # Dependensi node packages
 │   ├── next.config.js       # Konfigurasi routing & env Next.js
-│   ├── tailwind.config.js   # Kustomisasi tema warna CSS
+│   ├── tailwind.config.js   # Konfigurasi token warna & font Ubuntu Yaru
 │   ├── public/
-│   │   ├── manifest.json    # Konfigurasi aplikasi PWA
-│   │   └── sw.js            # Service worker untuk offline caching
+│   │   ├── favicon.ico      # Favicon multi-resolusi (16/32/48px)
+│   │   ├── logo-app.png     # Logo utama aplikasi (256x256 PNG transparan)
+│   │   ├── manifest.json    # Konfigurasi aplikasi PWA (Yaru Dark #1E1E1E & #E95420)
+│   │   ├── offline.html     # Halaman fallback offline bertema Ubuntu Yaru
+│   │   ├── sw.js            # Service worker offline caching (ai-exam-v2)
+│   │   └── icons/           # Aset PWA (192, 512, maskable-512, apple-touch, splash)
 │   ├── app/
+│   │   ├── globals.css      # Master CSS variables Ubuntu Yaru Light & Dark
+│   │   ├── layout.tsx       # Root layout, Google Fonts Ubuntu, meta PWA & anti-FOUC
 │   │   ├── page.tsx         # Landing Page utama
-│   │   ├── login/           # Halaman login berproteksi Turnstile
-│   │   ├── upload/          # Halaman portal pengumpulan berkas mahasiswa
+│   │   ├── login/           # Halaman login dosen berproteksi Turnstile
+│   │   ├── upload/          # Portal pengumpulan berkas mahasiswa & panduan scan
 │   │   └── dashboard/       # Area administrasi dosen & asisten
-│   └── components/          # Reusable React components (Sidebar, badge, dll.)
+│   └── components/          # Reusable React components (Sidebar, ThemeToggle, Modal, dll.)
 │
 └── nginx/
     └── nginx.conf           # Konfigurasi reverse proxy & routing upstream
@@ -89,8 +103,8 @@ ai-exam-system/
 
 ```bash
 # Kloning repositori
-git clone https://github.com/adimhsd/exam-ai-system.git
-cd exam-ai-system/ai-exam-system
+git clone https://github.com/adimhsd/exam.adi-muhamad.my.id.git
+cd exam.adi-muhamad.my.id
 
 # Salin template file environment variable
 cp .env.example .env
