@@ -2,7 +2,7 @@
 import OfflinePage from "../offline";
 
 export const metadata = {
-  title: "Offline | AI Exam",
+  title: "Offline | Exam AI",
   description: "Koneksi internet terputus.",
 };
 

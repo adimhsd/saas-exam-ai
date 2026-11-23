@@ -26,12 +26,12 @@ export default function Home() {
           <div className="flex items-center gap-2.5">
             <img
               src="/logo-app.png"
-              alt="Logo AI Exam System"
+              alt="Logo Exam AI"
               className="w-9 h-9 object-contain shrink-0"
             />
             <div>
               <span className="text-ink-primary font-bold text-sm tracking-tight block leading-tight">
-                AI Exam System
+                Exam AI
               </span>
               <span className="font-mono text-[11px] text-ink-muted block leading-tight">
                 exam.adi-muhamad.my.id
@@ -61,7 +61,7 @@ export default function Home() {
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-ink-primary max-w-3xl mx-auto leading-[1.15] mb-5">
-          Koreksi Lembar Jawaban Essay Lebih Cepat Dengan Exam AI System
+          Koreksi Lembar Jawaban Essay Lebih Cepat Dengan Exam AI
         </h1>
 
         <p className="text-ink-secondary text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8">
@@ -223,7 +223,7 @@ export default function Home() {
       <footer className="relative z-10 border-t border-line py-6 bg-surface-elevated text-ink-muted text-xs">
         <div className="max-w-6xl mx-auto px-4 flex flex-col items-center justify-center text-center space-y-1">
           <p className="text-ink-secondary">
-            © 2026 AI Exam Assessment System · Universitas Kuningan
+            © 2026 Exam AI · Universitas Kuningan
           </p>
           <p className="font-mono text-[11px] text-ink-muted">
             Developed by{" "}

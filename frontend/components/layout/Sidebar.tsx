@@ -124,14 +124,14 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         >
           <img
             src="/logo-app.png"
-            alt="Logo AI Exam System"
-            title="AI Exam System — Universitas Kuningan"
+            alt="Logo Exam AI"
+            title="Exam AI — Universitas Kuningan"
             className="w-9 h-9 object-contain shrink-0"
           />
           {!collapsed && (
             <div className="overflow-hidden">
               <p className="text-[#F7F7F7] font-bold text-sm leading-tight truncate">
-                AI Exam System
+                Exam AI
               </p>
               <p className="font-mono text-[#B0B0B0] text-[11px] truncate mt-0.5">
                 Universitas Kuningan

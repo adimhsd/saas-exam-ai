@@ -109,14 +109,14 @@ export default function LoginPage() {
           <div className="text-center mb-7">
             <img
               src="/logo-app.png"
-              alt="Logo AI Exam System"
+              alt="Logo Exam AI"
               className="w-16 h-16 mx-auto mb-4 object-contain drop-shadow-md"
             />
             <h1 className="text-2xl font-bold text-ink-primary tracking-tight">
               Masuk Dashboard Dosen
             </h1>
             <p className="text-ink-secondary text-sm mt-1">
-              AI Exam Assessment System
+              Exam AI
             </p>
             <p className="font-mono text-xs text-ink-muted mt-1">
               Universitas Kuningan
@@ -241,7 +241,7 @@ export default function LoginPage() {
 
       {/* Footer */}
       <p className="text-center font-mono text-ink-muted text-xs pb-2">
-        © 2026 AI Exam Assessment System · Universitas Kuningan
+        © 2026 Exam AI · Universitas Kuningan
       </p>
     </div>
   );

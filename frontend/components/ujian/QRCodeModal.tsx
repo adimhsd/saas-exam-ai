@@ -150,7 +150,7 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
           <div className="flex items-center gap-3">
             <img
               src="/logo-app.png"
-              alt="Logo AI Exam System"
+              alt="Logo Exam AI"
               className="w-10 h-10 object-contain shrink-0"
             />
             <div>
@@ -234,7 +234,7 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
 
         {/* Footer */}
         <div className="flex items-center justify-between text-xs text-[#B0B0B0] border-t border-[#3D3D3D] pt-3">
-          <span>AI Exam Assessment System · Universitas Kuningan</span>
+          <span>Exam AI · Universitas Kuningan</span>
           <span className="font-mono font-bold text-[#26A269]">
             ● Status Form Upload: {ujian.status}
           </span>

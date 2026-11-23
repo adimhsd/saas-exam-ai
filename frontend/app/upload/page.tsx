@@ -323,7 +323,7 @@ export default function UnifiedUploadPage() {
               "Tidak ada ujian yang sedang aktif saat ini. Silakan hubungi dosen Anda untuk informasi lebih lanjut."}
           </p>
           <div className="font-mono text-xs text-ink-muted">
-            AI Exam Assessment System · Universitas Kuningan
+            Exam AI · Universitas Kuningan
           </div>
         </div>
       </main>
@@ -434,7 +434,7 @@ export default function UnifiedUploadPage() {
           <div className="flex justify-center mb-2.5">
             <img
               src="/logo-app.png"
-              alt="Logo AI Exam System"
+              alt="Logo Exam AI"
               className="h-16 w-16 object-contain drop-shadow-sm"
             />
           </div>

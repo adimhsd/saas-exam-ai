@@ -1,5 +1,5 @@
 {
-  "name": "AI Exam Assessment System",
+  "name": "Exam AI",
   "short_name": "Exam AI",
   "description": "Form upload lembar jawaban ujian dan dashboard penilaian berbasis AI",
   "start_url": "/",
@@ -28,6 +28,8 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["education"],
+  "categories": [
+    "education"
+  ],
   "screenshots": []
 }

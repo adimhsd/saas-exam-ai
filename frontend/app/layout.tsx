@@ -4,8 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "AI Exam Assessment System",
-    template: "%s | AI Exam",
+    default: "Exam AI",
+    template: "%s | Exam AI",
   },
   description:
     "Sistem penilaian ujian otomatis berbasis AI untuk Universitas Kuningan. Upload lembar jawaban dan terima hasil penilaian langsung ke email kampus.",
