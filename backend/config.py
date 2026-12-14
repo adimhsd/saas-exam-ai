@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # ----------------------------------------------------------
     openai_api_key: str = ""
     datalab_api_key: str = ""
+    # Mode OCR Datalab: lite | fast | balanced | accurate
+    datalab_ocr_mode: str = "fast"
+    datalab_monthly_limit_usd: float = 10.0
+    datalab_initial_credits_usd: float = 20.0
     resend_api_key: str = ""
     turnstile_secret_key: str = ""
 

@@ -1,6 +1,6 @@
 // app/dashboard/review/page.tsx — Review Manual (Split-Screen PDF vs Koreksi AI)
 "use client";
-import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -67,15 +67,41 @@ function ReviewPageContent() {
   const [showQueueDrawer, setShowQueueDrawer] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingDetail, setLoadingDetail] = useState(false);
   const [actionMsg, setActionMsg] = useState("");
   const [loading, setLoading] = useState(true);
+  const detailReqIdRef = useRef(0);
+
+  const loadSubmissionDetail = useCallback(async (s: Record<string, unknown>) => {
+    const reqId = ++detailReqIdRef.current;
+    setSelected(s);
+    setOcrText("");
+    setActiveTab(s.status === "FAILED_OCR" ? "ocr" : "scoring");
+    setLoadingDetail(true);
+
+    try {
+      const detailRes = await submissionAPI.getById(s.id as number);
+      if (reqId !== detailReqIdRef.current) return;
+      const detail = detailRes.data as Record<string, unknown>;
+      setSelected({ ...s, ...detail });
+      setOcrText((detail.ocr_text as string) || "");
+    } catch {
+      if (reqId === detailReqIdRef.current) {
+        setActionMsg("❌ Gagal memuat detail submission dan berkas PDF");
+      }
+    } finally {
+      if (reqId === detailReqIdRef.current) {
+        setLoadingDetail(false);
+      }
+    }
+  }, []);
 
   const fetchPending = useCallback(async () => {
     setLoading(true);
     try {
       const res = await submissionAPI.list({
         status: "NEEDS_REVIEW,FAILED_OCR",
-        limit: 100,
+        size: 100,
       });
       const items = (res.data.items || []) as Record<string, unknown>[];
       setSubmissions(items);
@@ -88,16 +114,14 @@ function ReviewPageContent() {
       }
 
       if (target) {
-        setSelected(target);
-        setOcrText((target.ocr_text as string) || "");
-        setActiveTab(target.status === "FAILED_OCR" ? "ocr" : "scoring");
+        await loadSubmissionDetail(target);
       } else {
         setSelected(null);
       }
     } finally {
       setLoading(false);
     }
-  }, [preselectedId]);
+  }, [preselectedId, loadSubmissionDetail]);
 
   useEffect(() => {
     fetchPending();
@@ -116,11 +140,9 @@ function ReviewPageContent() {
   }, [selected, filteredSubmissions]);
 
   const selectSubmission = (s: Record<string, unknown>) => {
-    setSelected(s);
-    setOcrText((s.ocr_text as string) || "");
     setActionMsg("");
-    setActiveTab(s.status === "FAILED_OCR" ? "ocr" : "scoring");
     setShowQueueDrawer(false);
+    void loadSubmissionDetail(s);
   };
 
   const navigateSubmission = (direction: "prev" | "next") => {
@@ -375,7 +397,12 @@ function ReviewPageContent() {
                 </div>
 
                 <div className="flex-1 bg-slate-900 min-h-[580px] relative">
-                  {embedPdfUrl ? (
+                  {loadingDetail ? (
+                    <div className="flex flex-col items-center justify-center h-full min-h-[400px] text-gray-300 p-6 text-center gap-3">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400" />
+                      <p className="text-sm font-medium">Memuat berkas PDF...</p>
+                    </div>
+                  ) : embedPdfUrl ? (
                     <iframe
                       src={embedPdfUrl}
                       className="w-full h-full min-h-[580px] border-none"

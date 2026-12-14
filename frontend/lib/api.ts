@@ -155,6 +155,8 @@ export const analyticsAPI = {
   getByUjian: (ujianId: number) =>
     api.get(`/api/analytics/ujian/${ujianId}`),
   getTokenUsage: () => api.get("/api/analytics/token-usage"),
+  getOcrUsage: (month?: string) =>
+    api.get("/api/analytics/ocr-usage", { params: month ? { month } : undefined }),
 };
 
 // Student Upload (Public Endpoints)

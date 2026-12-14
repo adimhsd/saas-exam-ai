@@ -112,6 +112,41 @@ def _log_token_usage(db, submission_id: int, token_data: dict) -> None:
             pass
 
 
+def _log_ocr_usage(
+    db,
+    submission_id: int | None,
+    ujian_id: int | None,
+    mode: str,
+    pages: int,
+    cost_usd: float,
+    status: str = "SUCCESS",
+    duration_ms: int = 0,
+    error_message: str | None = None,
+) -> None:
+    """Catat penggunaan dan biaya OCR Datalab ke tabel ocr_usage_log."""
+    from models.ocr_usage_log import OcrUsageLog
+
+    try:
+        log = OcrUsageLog(
+            submission_id=submission_id,
+            ujian_id=ujian_id,
+            mode=mode or "fast",
+            pages=pages or 0,
+            cost_usd=cost_usd or 0.0,
+            status=status,
+            duration_ms=duration_ms,
+            error_message=str(error_message)[:500] if error_message else None,
+        )
+        db.add(log)
+        db.commit()
+    except Exception as e:
+        logger.error(f"Gagal mencatat ocr_usage_log: {e}")
+        try:
+            db.rollback()
+        except Exception:
+            pass
+
+
 # ============================================================
 # TASK 1: OCR Processing
 # ============================================================
@@ -144,12 +179,14 @@ def process_ocr_task(self, submission_id: int):
     import time
     import httpx
 
+    from config import get_settings
     from models.submission import Submission
     from services.datalab_service import (
         extract_text_from_pdf,
         evaluate_confidence,
     )
     from utils.exceptions import (
+        DataLabCreditsExhaustedError,
         DataLabRateLimitError,
         DataLabServerError,
         DataLabTimeoutError,
@@ -158,6 +195,8 @@ def process_ocr_task(self, submission_id: int):
 
     start_time = time.time()
     db = _get_db()
+    submission_ujian_id = None
+    active_ocr_mode = get_settings().datalab_ocr_mode
 
     logger.info(f"[OCR Task] Memulai OCR untuk submission_id={submission_id}")
 
@@ -169,6 +208,8 @@ def process_ocr_task(self, submission_id: int):
 
         if not submission:
             raise ValueError(f"Submission {submission_id} tidak ditemukan di database")
+
+        submission_ujian_id = submission.ujian_id
 
         # ---- 2. Update status → PROCESSING ----
         submission.status = "PROCESSING"
@@ -188,7 +229,6 @@ def process_ocr_task(self, submission_id: int):
                 f"File URL tidak valid untuk submission {submission_id}: {file_url}"
             )
 
-        from config import get_settings
         _settings = get_settings()
         upload_dir = getattr(_settings, "upload_dir", "/app/uploads")
 
@@ -257,7 +297,7 @@ def process_ocr_task(self, submission_id: int):
         submission.updated_at = datetime.now(timezone.utc)
         db.commit()
 
-        # ---- 7. Catat di job_log ----
+        # ---- 7. Catat di job_log & ocr_usage_log ----
         duration_ms = int((time.time() - start_time) * 1000)
         _log_job(
             db, submission_id, "OCR", "SUCCESS",
@@ -268,6 +308,16 @@ def process_ocr_task(self, submission_id: int):
                 "pages": pages,
                 "text_length": len(ocr_text),
             }
+        )
+        _log_ocr_usage(
+            db,
+            submission_id=submission_id,
+            ujian_id=submission_ujian_id,
+            mode=ocr_result.get("mode", active_ocr_mode),
+            pages=pages,
+            cost_usd=ocr_result.get("cost_usd", 0.0),
+            status="SUCCESS",
+            duration_ms=duration_ms,
         )
 
         # ---- 8. Pipeline logic ----
@@ -314,12 +364,53 @@ def process_ocr_task(self, submission_id: int):
             countdown=10 * (self.request.retries + 1),
         )
 
+    except DataLabCreditsExhaustedError as e:
+        # Kredit habis / spend limit tercapai (HTTP 402) — tidak retry
+        logger.error(f"[OCR Task] Kredit Datalab habis / limit tercapai: {e}")
+        duration_ms = int((time.time() - start_time) * 1000)
+        _log_job(db, submission_id, "OCR", "FAILED",
+                 duration_ms=duration_ms, error_message=str(e))
+        _log_ocr_usage(
+            db,
+            submission_id=submission_id,
+            ujian_id=submission_ujian_id,
+            mode=active_ocr_mode,
+            pages=0,
+            cost_usd=0.0,
+            status="CREDITS_EXHAUSTED",
+            duration_ms=duration_ms,
+            error_message=str(e),
+        )
+
+        try:
+            submission = db.query(Submission).filter(
+                Submission.id == submission_id
+            ).first()
+            if submission:
+                submission.status = "FAILED_OCR"
+                db.commit()
+        except Exception:
+            pass
+
+        return {"status": "FAILED_OCR", "error": str(e)}
+
     except DataLabParseError as e:
         # Parse error — tidak retry
         logger.error(f"[OCR Task] Parse error Datalab: {e}")
         duration_ms = int((time.time() - start_time) * 1000)
         _log_job(db, submission_id, "OCR", "FAILED",
                  duration_ms=duration_ms, error_message=str(e))
+        _log_ocr_usage(
+            db,
+            submission_id=submission_id,
+            ujian_id=submission_ujian_id,
+            mode=active_ocr_mode,
+            pages=0,
+            cost_usd=0.0,
+            status="FAILED",
+            duration_ms=duration_ms,
+            error_message=str(e),
+        )
 
         # Update submission status
         try:

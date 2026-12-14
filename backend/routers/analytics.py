@@ -5,6 +5,7 @@ AI Exam Assessment System
 
 import math
 import logging
+from datetime import datetime, timezone
 from typing import Optional, List
 from decimal import Decimal
 
@@ -12,12 +13,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from config import get_settings
 from database import get_db
 from models.admin import Admin
+from models.mahasiswa import Mahasiswa
 from models.ujian import Ujian
 from models.submission import Submission
 from models.hasil_penilaian import HasilPenilaian
 from models.token_usage_log import TokenUsageLog
+from models.ocr_usage_log import OcrUsageLog
 from schemas.analytics import (
     AnalyticsResponse,
     AnalyticsStatistik,
@@ -27,6 +31,9 @@ from schemas.analytics import (
     TokenUsageSummary,
     TokenUsageDetail,
     TokenUsageResponse,
+    OcrUsageSummary,
+    OcrUsageLogItem,
+    OcrUsageResponse,
 )
 from services.auth_service import get_current_admin
 
@@ -239,3 +246,151 @@ def get_token_usage(
         summary=summary,
         logs=logs
     )
+
+
+@router.get(
+    "/ocr-usage",
+    response_model=OcrUsageResponse,
+    summary="Monitoring Penggunaan & Biaya OCR Datalab",
+    description="Mendapatkan ringkasan biaya bulanan, progress spend limit, estimasi sisa kredit, dan log proses OCR Datalab.",
+)
+def get_ocr_usage(
+    month: Optional[str] = Query(default=None, description="Format YYYY-MM (default bulan UTC saat ini)"),
+    db: Session = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+) -> OcrUsageResponse:
+    settings = get_settings()
+    now_utc = datetime.now(timezone.utc)
+
+    if month:
+        try:
+            parsed = datetime.strptime(month.strip(), "%Y-%m")
+            year, mon = parsed.year, parsed.month
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Format parameter month harus YYYY-MM (contoh: 2026-12).",
+            )
+    else:
+        year, mon = now_utc.year, now_utc.month
+
+    month_str = f"{year:04d}-{mon:02d}"
+    month_start = datetime(year, mon, 1, tzinfo=timezone.utc)
+    if mon == 12:
+        next_month_start = datetime(year + 1, 1, 1, tzinfo=timezone.utc)
+    else:
+        next_month_start = datetime(year, mon + 1, 1, tzinfo=timezone.utc)
+
+    # Agregasi bulan terpilih
+    month_agg = (
+        db.query(
+            func.coalesce(func.sum(OcrUsageLog.cost_usd), 0),
+            func.coalesce(func.sum(OcrUsageLog.pages), 0),
+            func.count(OcrUsageLog.id),
+        )
+        .filter(
+            OcrUsageLog.created_at >= month_start,
+            OcrUsageLog.created_at < next_month_start,
+        )
+        .first()
+    )
+    month_cost_usd = float(month_agg[0] or 0.0)
+    month_pages = int(month_agg[1] or 0)
+    month_requests = int(month_agg[2] or 0)
+
+    month_success_count = (
+        db.query(func.count(OcrUsageLog.id))
+        .filter(
+            OcrUsageLog.created_at >= month_start,
+            OcrUsageLog.created_at < next_month_start,
+            OcrUsageLog.status == "SUCCESS",
+        )
+        .scalar()
+        or 0
+    )
+    month_failed_count = max(0, month_requests - int(month_success_count))
+
+    # Agregasi keseluruhan untuk estimasi sisa kredit awal
+    all_agg = db.query(
+        func.coalesce(func.sum(OcrUsageLog.cost_usd), 0),
+        func.coalesce(func.sum(OcrUsageLog.pages), 0),
+    ).first()
+    total_cost_usd = float(all_agg[0] or 0.0)
+    total_pages = int(all_agg[1] or 0)
+
+    monthly_limit = float(settings.datalab_monthly_limit_usd or 10.0)
+    initial_credits = float(settings.datalab_initial_credits_usd or 20.0)
+    usage_percent = round((month_cost_usd / monthly_limit) * 100.0, 2) if monthly_limit > 0 else 0.0
+    estimated_remaining = round(max(0.0, initial_credits - total_cost_usd), 6)
+
+    # Status kesehatan berdasarkan log terbaru & persentase spend limit
+    latest_log = (
+        db.query(OcrUsageLog)
+        .order_by(OcrUsageLog.created_at.desc(), OcrUsageLog.id.desc())
+        .first()
+    )
+    last_error_message = None
+    last_error_at = None
+    if latest_log and latest_log.status == "CREDITS_EXHAUSTED":
+        health_status = "CREDITS_EXHAUSTED"
+        last_error_message = latest_log.error_message
+        last_error_at = latest_log.created_at
+    elif usage_percent >= 80.0:
+        health_status = "LIMIT_WARNING"
+    else:
+        health_status = "OK"
+
+    summary = OcrUsageSummary(
+        month=month_str,
+        active_mode=settings.datalab_ocr_mode,
+        monthly_limit_usd=monthly_limit,
+        initial_credits_usd=initial_credits,
+        month_cost_usd=round(month_cost_usd, 6),
+        month_pages=month_pages,
+        month_requests=month_requests,
+        month_success_count=int(month_success_count),
+        month_failed_count=int(month_failed_count),
+        usage_percent=usage_percent,
+        total_cost_usd=round(total_cost_usd, 6),
+        total_pages=total_pages,
+        estimated_remaining_credits_usd=estimated_remaining,
+        health_status=health_status,
+        last_error_message=last_error_message,
+        last_error_at=last_error_at,
+    )
+
+    # 50 log terbaru
+    rows = (
+        db.query(
+            OcrUsageLog,
+            Mahasiswa.nim,
+            Mahasiswa.nama,
+            Ujian.nama,
+        )
+        .outerjoin(Submission, OcrUsageLog.submission_id == Submission.id)
+        .outerjoin(Mahasiswa, Submission.mahasiswa_id == Mahasiswa.id)
+        .outerjoin(Ujian, OcrUsageLog.ujian_id == Ujian.id)
+        .order_by(OcrUsageLog.created_at.desc(), OcrUsageLog.id.desc())
+        .limit(50)
+        .all()
+    )
+
+    logs = [
+        OcrUsageLogItem(
+            id=log.id,
+            submission_id=log.submission_id,
+            nim=nim,
+            nama_mahasiswa=nama_mhs,
+            nama_ujian=nama_ujian,
+            mode=log.mode,
+            pages=log.pages,
+            cost_usd=float(log.cost_usd),
+            status=log.status,
+            duration_ms=log.duration_ms,
+            error_message=log.error_message,
+            created_at=log.created_at,
+        )
+        for log, nim, nama_mhs, nama_ujian in rows
+    ]
+
+    return OcrUsageResponse(summary=summary, logs=logs)

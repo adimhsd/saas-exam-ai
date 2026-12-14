@@ -11,17 +11,18 @@ Threshold confidence (sesuai PRD):
   < 0.60 → FAILED_OCR
 
 Datalab API Docs: https://www.datalab.to/docs/
-Endpoint: POST /api/v1/marker
+Endpoint: POST /api/v1/convert
 """
 
 import logging
 import time
-from typing import Tuple
+from typing import Optional, Tuple
 
 import httpx
 
 from config import get_settings
 from utils.exceptions import (
+    DataLabCreditsExhaustedError,
     DataLabParseError,
     DataLabRateLimitError,
     DataLabServerError,
@@ -31,18 +32,28 @@ from utils.exceptions import (
 settings = get_settings()
 logger = logging.getLogger(__name__)
 
-# Endpoint Datalab OCR (Marker endpoint)
+# Endpoint Datalab OCR (Convert endpoint)
 DATALAB_BASE_URL = "https://www.datalab.to/api/v1"
-DATALAB_MARKER_URL = f"{DATALAB_BASE_URL}/marker"
+DATALAB_CONVERT_URL = f"{DATALAB_BASE_URL}/convert"
+VALID_OCR_MODES = ("lite", "fast", "balanced", "accurate")
+MODE_FALLBACK_COST_PER_PAGE = {
+    "lite": 0.0005,
+    "fast": 0.00133,
+    "balanced": 0.003,
+    "accurate": 0.0075,
+}
 
 # Polling config — Datalab API bersifat async (submit → poll)
 POLL_INTERVAL_SECONDS = 3
 POLL_MAX_ATTEMPTS = 20  # 20 × 3s = 60 detik max
 
 
-async def extract_text_from_pdf(file_content: bytes) -> dict:
+async def extract_text_from_pdf(
+    file_content: bytes,
+    mode: Optional[str] = None,
+) -> dict:
     """
-    Mengirim file PDF ke Datalab Marker API dan menunggu hasil OCR.
+    Mengirim file PDF ke Datalab Convert API dan menunggu hasil OCR.
 
     Datalab bekerja secara async:
     1. POST file → dapatkan request_check_url
@@ -51,6 +62,8 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
 
     Args:
         file_content: Konten file PDF dalam bytes
+        mode: Override mode OCR ('lite' | 'fast' | 'balanced' | 'accurate').
+              Jika None, menggunakan settings.datalab_ocr_mode.
 
     Returns:
         dict berisi:
@@ -64,6 +77,13 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
         DataLabTimeoutError: Timeout / koneksi gagal
         DataLabParseError: Response format tidak sesuai
     """
+    ocr_mode = (mode or settings.datalab_ocr_mode or "fast").strip().lower()
+    if ocr_mode not in VALID_OCR_MODES:
+        logger.warning(
+            f"Mode OCR Datalab tidak valid: '{ocr_mode}'. Fallback ke 'fast'."
+        )
+        ocr_mode = "fast"
+
     headers = {
         "X-Api-Key": settings.datalab_api_key,
     }
@@ -71,20 +91,28 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             # ---- STEP 1: Submit PDF ke Datalab ----
-            logger.info(f"Mengirim PDF ke Datalab API ({len(file_content)} bytes)...")
+            logger.info(
+                f"Mengirim PDF ke Datalab API ({len(file_content)} bytes, mode={ocr_mode})..."
+            )
 
             response = await client.post(
-                DATALAB_MARKER_URL,
+                DATALAB_CONVERT_URL,
                 headers=headers,
                 files={"file": ("document.pdf", file_content, "application/pdf")},
                 data={
                     "output_format": "json",
+                    "mode": ocr_mode,
                     "force_ocr": True,
                     "langs": "id,en",  # Bahasa Indonesia + English
                 },
             )
 
             # Handle error HTTP
+            if response.status_code == 402:
+                raise DataLabCreditsExhaustedError(
+                    f"Kredit Datalab habis atau batas pengeluaran bulanan tercapai (HTTP 402). "
+                    f"Response: {response.text[:300]}"
+                )
             if response.status_code == 429:
                 raise DataLabRateLimitError(
                     f"Datalab API rate limit exceeded (HTTP 429). "
@@ -118,7 +146,7 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
                 )
                 if has_content:
                     logger.info("Datalab mengembalikan hasil langsung (no polling needed)")
-                    return parse_ocr_result(initial_data)
+                    return parse_ocr_result(initial_data, mode=ocr_mode)
 
             # ---- STEP 2: Polling untuk hasil async ----
             request_check_url = initial_data.get("request_check_url")
@@ -130,7 +158,7 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
                         f"Datalab API menolak request: {initial_data.get('error', 'Unknown error')}"
                     )
                 # Mungkin response langsung dalam format lain
-                return _parse_fallback_response(initial_data)
+                return _parse_fallback_response(initial_data, mode=ocr_mode)
 
             logger.info(f"Polling hasil OCR dari: {request_check_url}")
 
@@ -160,7 +188,7 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
 
                 if status == "complete":
                     logger.info("OCR selesai — parsing hasil...")
-                    return parse_ocr_result(poll_data)
+                    return parse_ocr_result(poll_data, mode=ocr_mode)
 
                 if status in ("error", "failed"):
                     raise DataLabServerError(
@@ -174,8 +202,8 @@ async def extract_text_from_pdf(file_content: bytes) -> dict:
                 f"File mungkin terlalu besar atau server overloaded."
             )
 
-    except (DataLabRateLimitError, DataLabServerError,
-            DataLabTimeoutError, DataLabParseError):
+    except (DataLabCreditsExhaustedError, DataLabRateLimitError,
+            DataLabServerError, DataLabTimeoutError, DataLabParseError):
         raise
     except httpx.TimeoutException as e:
         raise DataLabTimeoutError(f"Koneksi ke Datalab timeout: {e}")
@@ -191,7 +219,18 @@ async def _async_sleep(seconds: float) -> None:
     await asyncio.sleep(seconds)
 
 
-def parse_ocr_result(raw_response: dict) -> dict:
+def _extract_cost_usd(raw_response: dict, pages: int, mode: str) -> float:
+    """Ambil biaya aktual USD dari cost_breakdown Datalab, atau fallback tarif per halaman."""
+    cost_breakdown = raw_response.get("cost_breakdown")
+    if isinstance(cost_breakdown, dict) and cost_breakdown.get("final_cost_cents") is not None:
+        try:
+            return round(float(cost_breakdown["final_cost_cents"]) / 100.0, 6)
+        except (ValueError, TypeError):
+            pass
+    return round(pages * MODE_FALLBACK_COST_PER_PAGE.get(mode, 0.00133), 6)
+
+
+def parse_ocr_result(raw_response: dict, mode: str = "fast") -> dict:
     """
     Parse dan normalisasi response dari Datalab API.
 
@@ -257,10 +296,11 @@ def parse_ocr_result(raw_response: dict) -> dict:
                     )
             text = "\n\n".join(page_texts)
 
-        # Hitung jumlah halaman
+        # Hitung jumlah halaman dan biaya aktual
         pages = output.get("page_count", 1)
         if isinstance(output.get("pages"), list):
             pages = max(pages, len(output["pages"]))
+        cost_usd = _extract_cost_usd(raw_response, pages, mode)
 
         # Jika tidak ada teks — log warning dan kembalikan confidence rendah
         # (bukan error fatal — mungkin PDF adalah gambar murni)
@@ -274,6 +314,8 @@ def parse_ocr_result(raw_response: dict) -> dict:
                 "text": "[Teks tidak dapat diekstrak oleh OCR]",
                 "confidence": 0.1,
                 "pages": pages,
+                "cost_usd": cost_usd,
+                "mode": mode,
             }
 
         # Ekstrak confidence score
@@ -281,13 +323,15 @@ def parse_ocr_result(raw_response: dict) -> dict:
 
         logger.info(
             f"OCR parsing selesai: "
-            f"{len(text)} karakter, confidence={confidence:.2f}, pages={pages}"
+            f"{len(text)} karakter, confidence={confidence:.2f}, pages={pages}, cost_usd=${cost_usd:.6f}"
         )
 
         return {
             "text": text.strip(),
             "confidence": round(confidence, 4),
             "pages": pages,
+            "cost_usd": cost_usd,
+            "mode": mode,
         }
 
 
@@ -355,7 +399,7 @@ def _extract_confidence(output: dict, text: str) -> float:
     return 0.5  # Default moderate confidence
 
 
-def _parse_fallback_response(data: dict) -> dict:
+def _parse_fallback_response(data: dict, mode: str = "fast") -> dict:
     """
     Coba parse response Datalab dengan format yang tidak dikenal.
     Digunakan sebagai fallback jika format utama gagal.
@@ -367,6 +411,8 @@ def _parse_fallback_response(data: dict) -> dict:
                 "text": data[key].strip(),
                 "confidence": 0.6,  # Moderate confidence untuk format tidak dikenal
                 "pages": 1,
+                "cost_usd": round(MODE_FALLBACK_COST_PER_PAGE.get(mode, 0.00133), 6),
+                "mode": mode,
             }
 
     raise DataLabParseError(

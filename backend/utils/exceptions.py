@@ -39,6 +39,14 @@ class DataLabParseError(Exception):
     pass
 
 
+class DataLabCreditsExhaustedError(Exception):
+    """
+    Datalab API mengembalikan HTTP 402 (kredit habis atau batas pengeluaran tercapai).
+    Tidak akan di-retry — catat ke job_log dan ocr_usage_log.
+    """
+    pass
+
+
 class OpenAIParseError(Exception):
     """
     Output JSON dari OpenAI tidak sesuai struktur yang diharapkan.

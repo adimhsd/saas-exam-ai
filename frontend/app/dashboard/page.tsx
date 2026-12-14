@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { dashboardAPI } from "@/lib/api";
+import { analyticsAPI, dashboardAPI } from "@/lib/api";
 import { formatDateRelative, formatUSD } from "@/lib/utils";
 import {
   Upload,
@@ -44,18 +44,28 @@ interface ServiceHealth {
   status: "up" | "down" | "unknown";
 }
 
+interface OcrUsageAlertSummary {
+  health_status: "OK" | "LIMIT_WARNING" | "CREDITS_EXHAUSTED";
+  month_cost_usd: number;
+  monthly_limit_usd: number;
+  usage_percent: number;
+  last_error_message: string | null;
+}
+
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [recentSubmissions, setRecentSubmissions] = useState<Submission[]>([]);
   const [serviceHealth, setServiceHealth] = useState<ServiceHealth[]>([]);
+  const [ocrUsageAlert, setOcrUsageAlert] = useState<OcrUsageAlertSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
     try {
-      const [statsRes, recentRes, healthRes] = await Promise.allSettled([
+      const [statsRes, recentRes, healthRes, ocrRes] = await Promise.allSettled([
         dashboardAPI.getStats(),
         dashboardAPI.getRecentSubmissions(10),
         dashboardAPI.getServiceHealth(),
+        analyticsAPI.getOcrUsage(),
       ]);
 
       if (statsRes.status === "fulfilled") setStats(statsRes.value.data);
@@ -63,6 +73,8 @@ export default function DashboardPage() {
         setRecentSubmissions(recentRes.value.data);
       if (healthRes.status === "fulfilled")
         setServiceHealth(healthRes.value.data);
+      if (ocrRes.status === "fulfilled" && ocrRes.value.data?.summary)
+        setOcrUsageAlert(ocrRes.value.data.summary);
     } finally {
       setLoading(false);
     }
@@ -98,6 +110,48 @@ export default function DashboardPage() {
               className="underline font-bold text-ubuntu-orange hover:text-ubuntu-orangeHover"
             >
               Buka halaman Review
+            </Link>
+          </p>
+        </div>
+      )}
+
+      {/* Alert Kuota / Spend Limit Datalab */}
+      {ocrUsageAlert && ocrUsageAlert.health_status !== "OK" && (
+        <div
+          className={`mb-6 flex items-center gap-3 px-5 py-4 rounded-xl border ${
+            ocrUsageAlert.health_status === "CREDITS_EXHAUSTED"
+              ? "bg-[#C7162B]/10 dark:bg-[#E01B24]/15 border-[#C7162B]/30 dark:border-[#E01B24]/40"
+              : "bg-[#E99B00]/12 dark:bg-[#F5C211]/15 border-[#E99B00]/35"
+          }`}
+        >
+          <AlertTriangle
+            className={
+              ocrUsageAlert.health_status === "CREDITS_EXHAUSTED"
+                ? "text-[#C7162B] dark:text-[#f87171] shrink-0"
+                : "text-[#9a6700] dark:text-[#F5C211] shrink-0"
+            }
+            size={20}
+          />
+          <p className="text-sm text-ink-primary">
+            {ocrUsageAlert.health_status === "CREDITS_EXHAUSTED" ? (
+              <>
+                <span className="font-bold text-[#C7162B] dark:text-[#f87171]">
+                  Kredit OCR Datalab habis atau spend limit tercapai.
+                </span>{" "}
+              </>
+            ) : (
+              <>
+                <span className="font-bold text-[#9a6700] dark:text-[#F5C211]">
+                  Biaya OCR bulan ini mencapai {ocrUsageAlert.usage_percent.toFixed(1)}%
+                </span>{" "}
+                ({formatUSD(ocrUsageAlert.month_cost_usd)} / {formatUSD(ocrUsageAlert.monthly_limit_usd)}).{" "}
+              </>
+            )}
+            <Link
+              href="/dashboard/analytics?tab=ocr"
+              className="underline font-bold text-ubuntu-orange hover:text-ubuntu-orangeHover"
+            >
+              Buka Monitoring OCR &amp; Biaya
             </Link>
           </p>
         </div>

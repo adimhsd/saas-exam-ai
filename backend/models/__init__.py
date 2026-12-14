@@ -26,6 +26,7 @@ from models.hasil_penilaian import HasilPenilaian
 from models.job_log import JobLog
 from models.email_log import EmailLog
 from models.token_usage_log import TokenUsageLog
+from models.ocr_usage_log import OcrUsageLog
 
 __all__ = [
     "Admin",
@@ -38,4 +39,5 @@ __all__ = [
     "JobLog",
     "EmailLog",
     "TokenUsageLog",
+    "OcrUsageLog",
 ]
