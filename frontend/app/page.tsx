@@ -34,7 +34,7 @@ export default function Home() {
                 Exam AI
               </span>
               <span className="font-mono text-[11px] text-ink-muted block leading-tight">
-                exam.adi-muhamad.my.id
+                exam-ai.febuniku.dpdns.org
               </span>
             </div>
           </div>

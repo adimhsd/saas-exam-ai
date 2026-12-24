@@ -85,7 +85,7 @@ def send_result_email(submission_id: int, db) -> dict:
         "tanggal_ujian": submission.created_at,
         "hasil_json": hasil.hasil_json or {},
         "file_url": (
-            f"https://exam.adi-muhamad.my.id{submission.file_url}"
+            f"https://exam-ai.febuniku.dpdns.org{submission.file_url}"
             if submission.file_url and submission.file_url.startswith("/")
             else (submission.file_url or "#")
         ),

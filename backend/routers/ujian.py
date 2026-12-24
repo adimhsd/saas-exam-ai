@@ -332,7 +332,7 @@ def get_ujian_qr_code(
             detail=f"Ujian dengan ID {id} tidak ditemukan.",
         )
 
-    target_url = url or "https://exam.adi-muhamad.my.id/upload"
+    target_url = url or "https://exam-ai.febuniku.dpdns.org/upload"
 
     qr = qrcode.QRCode(
         version=None,

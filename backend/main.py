@@ -90,6 +90,8 @@ app.add_middleware(
         "http://localhost:3000",
         "http://localhost:8000",
         "https://exam.adi-muhamad.my.id",
+        "https://exam-ai.febuniku.dpdns.org",
+        "http://exam-ai.febuniku.dpdns.org",
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],

@@ -73,7 +73,7 @@ export const QRCodeModal: FC<QRCodeModalProps> = ({ ujian, isOpen, onClose }) =>
   }, [ujian?.kelas]);
 
   const uploadUrl = useMemo(() => {
-    if (typeof window === "undefined") return "https://exam.adi-muhamad.my.id/upload";
+    if (typeof window === "undefined") return "https://exam-ai.febuniku.dpdns.org/upload";
     return `${window.location.origin}/upload`;
   }, []);
 
